@@ -124,6 +124,7 @@ set(libsolidity_sources
     libsolidity/ViewPureChecker.cpp
     libsolidity/analysis/FunctionCallGraph.cpp
     libsolidity/interface/FileReader.cpp
+    libsolidity/interface/input/CompilerInputTests.cpp
     libsolidity/ASTPropertyTest.h
     libsolidity/ASTPropertyTest.cpp
 )
