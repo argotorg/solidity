@@ -141,7 +141,10 @@ set(libsolidity_util_sources
     libsolidity/util/ContractABIUtils.h
 	libsolidity/util/SoltestErrors.h
     libsolidity/util/SoltestTypes.h
-	libsolidity/util/TestFileParser.cpp
+    libsolidity/util/TestFileParser.cpp
+	libsolidity/util/CompilerHost.h
+	libsolidity/util/CompilerOutputExt.cpp
+	libsolidity/util/CompilerOutputExt.h
     libsolidity/util/TestFileParser.h
     libsolidity/util/TestFileParserTests.cpp
     libsolidity/util/ContractLookupName.h
