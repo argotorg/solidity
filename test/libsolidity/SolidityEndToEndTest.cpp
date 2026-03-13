@@ -2800,9 +2800,16 @@ BOOST_AUTO_TEST_CASE(include_creation_bytecode_only_once)
 		}
 	)";
 	compileAndRun(sourceCode, 0, "Single");
+	auto const& output = m_compiler.output();
+	auto const* contractDouble = output.contract(std::string_view{"Double"});
+	auto const* contractSingle = output.contract("Single");
+	solAssert(contractDouble);
+	solAssert(contractSingle);
+	auto const& bytecodeDouble = std::get<solidity::bytes>(contractDouble->evm.bytecode.object);
+	auto const& bytecodeSingle = std::get<solidity::bytes>(contractSingle->evm.bytecode.object);
 	BOOST_CHECK_LE(
-		double(m_compiler.object("Double").bytecode.size()),
-		1.2 * double(m_compiler.object("Single").bytecode.size())
+		static_cast<double>(bytecodeDouble.size()),
+		1.2 * static_cast<double>(bytecodeSingle.size())
 	);
 }
 
