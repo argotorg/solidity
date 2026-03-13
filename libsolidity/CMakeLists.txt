@@ -161,6 +161,8 @@ set(sources
 	interface/StandardCompiler.h
 	interface/input/CompilerInput.h
 	interface/input/CompilerInputJSON.h
+	interface/output/CompilerOutput.h
+	interface/output/CompilerOutputJSON.h
 	interface/StorageLayout.cpp
 	interface/StorageLayout.h
 	interface/UniversalCallback.h
