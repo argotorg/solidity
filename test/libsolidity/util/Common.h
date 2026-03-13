@@ -17,6 +17,7 @@
 // SPDX-License-Identifier: GPL-3.0
 
 /// Utilities shared by multiple libsolidity tests.
+#pragma once
 
 #include <libsolidity/interface/CompilerStack.h>
 

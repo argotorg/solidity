@@ -144,6 +144,8 @@ set(libsolidity_util_sources
 	libsolidity/util/TestFileParser.cpp
     libsolidity/util/TestFileParser.h
     libsolidity/util/TestFileParserTests.cpp
+    libsolidity/util/ContractLookupName.h
+    libsolidity/util/ContractLookupNameTests.cpp
     libsolidity/util/TestFunctionCall.cpp
     libsolidity/util/TestFunctionCall.h
     libsolidity/util/TestFunctionCallTests.cpp
