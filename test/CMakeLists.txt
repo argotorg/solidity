@@ -143,6 +143,7 @@ set(libsolidity_util_sources
     libsolidity/util/SoltestTypes.h
     libsolidity/util/TestFileParser.cpp
 	libsolidity/util/CompilerHost.h
+	libsolidity/util/CompilerAdapter.h
 	libsolidity/util/CompilerOutputExt.cpp
 	libsolidity/util/CompilerOutputExt.h
     libsolidity/util/TestFileParser.h

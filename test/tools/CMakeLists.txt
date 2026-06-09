@@ -23,6 +23,7 @@ add_executable(isoltest
 	../libsolidity/util/BytesUtils.cpp
 	../libsolidity/util/Common.cpp
 	../libsolidity/util/ContractABIUtils.cpp
+	../libsolidity/util/CompilerAdapter.h
 	../libsolidity/util/CompilerOutputExt.cpp
 	../libsolidity/util/TestFileParser.cpp
 	../libsolidity/util/TestFunctionCall.cpp

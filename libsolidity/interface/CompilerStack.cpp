@@ -1720,7 +1720,7 @@ std::string CompilerStack::createMetadata(Contract const& _contract, bool _forIR
 		meta["settings"]["metadata"]["appendCBOR"] = false;
 	if (m_metadataLiteralSources)
 		meta["settings"]["metadata"]["useLiteralContent"] = true;
-	meta["settings"]["metadata"]["bytecodeHash"] = metadataHashToString(m_metadataHash);
+	meta["settings"]["metadata"]["bytecodeHash"] = util::enums::toString(m_metadataHash, metadataHashStrings);
 
 	if (_forIR)
 		meta["settings"]["viaIR"] = _forIR;

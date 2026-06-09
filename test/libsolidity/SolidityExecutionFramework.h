@@ -47,9 +47,9 @@ public:
 	SolidityExecutionFramework():
 		m_showMetadata(CommonOptions::get().showMetadata)
 	{
-		auto externalCompiler = CommonOptions::get().solcPath;
-		if (externalCompiler)
-			m_compiler = CompilerHost<CompilerOutputExt>{*externalCompiler};
+		auto solcPath = CommonOptions::get().solcPath;
+		if (solcPath)
+			m_compiler = CompilerHost<CompilerOutputExt>::external(*solcPath);
 	}
 
 	explicit SolidityExecutionFramework(
@@ -61,9 +61,9 @@ public:
 		m_showMetadata(CommonOptions::get().showMetadata),
 		m_appendCBORMetadata(_appendCBORMetadata)
 	{
-		auto externalCompiler = CommonOptions::get().solcPath;
-		if (externalCompiler)
-			m_compiler = CompilerHost<CompilerOutputExt>{*externalCompiler};
+		auto solcPath = CommonOptions::get().solcPath;
+		if (solcPath)
+			m_compiler = CompilerHost<CompilerOutputExt>::external(*solcPath);
 	}
 
 	bytes const& compileAndRunWithoutCheck(
@@ -109,7 +109,8 @@ protected:
 	void reportCompilationErrors(CompilerOutputExt const& _output) const;
 
 	input::CompilerInput m_compilerInput;
-	CompilerHost<CompilerOutputExt> m_compiler;
+	CompilerHost<CompilerOutputExt> m_compiler =
+		CompilerHost<CompilerOutputExt>::internal();
 	bool m_compileViaYul = false;
 	bool m_compileViaSSACFG = false;
 	bool m_experimental = false;
