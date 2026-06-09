@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include <libsolutil/JSON.h>
+#include <libsolidity/interface/StandardCompiler.h>
 #include <libsolidity/interface/input/CompilerInput.h>
 #include <libsolidity/interface/input/CompilerInputJSON.h>
 #include <libsolidity/interface/output/CompilerOutput.h>
@@ -25,8 +27,8 @@
 
 #include <liblangutil/Exceptions.h>
 
-#include <libsolutil/JSON.h>
-#include <libsolidity/interface/StandardCompiler.h>
+
+#include <boost/filesystem.hpp>
 
 #include <concepts>
 #include <optional>
@@ -44,6 +46,14 @@ template<OutputCompatible Output = output::CompilerOutput>
 class CompilerHost
 {
 public:
+	CompilerHost() = default;
+
+	/// Constructs a host that routes compilations to the external compiler at that path.
+	/// @param _externalPath the path of the solc-compatible binary to call.
+	explicit CompilerHost(boost::filesystem::path _externalPath):
+		m_externalPath(std::move(_externalPath))
+	{}
+
 	/// Takes the current compiler input, requests the compiler under test to compile
 	/// and stores its output, replacing the output of the previous compilation.
 	/// @returns the stored output
@@ -55,6 +65,8 @@ public:
 	[[nodiscard]] Output const& output() const;
 
 private:
+	/// If a path is set, this instance will try to call the external compiler via IPC.
+	std::optional<boost::filesystem::path> m_externalPath;
 	/// Last generated output. Will be none before initial compilation.
 	std::optional<Output> m_output;
 };
