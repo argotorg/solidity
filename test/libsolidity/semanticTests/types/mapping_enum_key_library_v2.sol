@@ -18,6 +18,8 @@ contract test {
         L.set(table, k, v);
     }
 }
+// ====
+// targetContract: test
 // ----
 // library: L
 // get(uint8): 0 -> 0

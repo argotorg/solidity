@@ -22,6 +22,7 @@ contract C {
 }
 // ====
 // revertStrings: debug
+// targetContract: C
 // ----
 // constructor(), 1 ether ->
 // gas irOptimized: 98682

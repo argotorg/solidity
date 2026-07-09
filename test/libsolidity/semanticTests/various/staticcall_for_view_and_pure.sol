@@ -31,6 +31,8 @@ contract D {
         return (CPure(address(new C()))).f();
     }
 }
+// ====
+// targetContract: D
 // ----
 // f() -> 0x1 # This should work, next should throw #
 // gas legacy: 76495

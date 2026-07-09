@@ -16,6 +16,8 @@ contract C {
         return 1 + c;
     }
 }
+// ====
+// targetContract: C
 // ----
 // f(uint256): 0 -> FAILURE
 // f(uint256): 1 -> FAILURE
