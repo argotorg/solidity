@@ -23,6 +23,9 @@ Compiler Features:
 * Standard JSON Interface: Report an error when the experimental `viaSSACFG` setting is used with `optimizer.details.yulDetails.stackAllocation` disabled.
 * Yul Optimizer: Use a separate default step sequence for the experimental SSA CFG pipeline when no sequence is given.
 
+Bugfixes:
+* Type Checker: Disallow `super` calls that would resolve to an implemented `external` function in the linearization of the most derived contract.
+  Such calls previously caused an ICE via IR and jumped into the external function's body with the legacy pipeline.
 
 ### 0.8.39 (2026-11-19)
 
