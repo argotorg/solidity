@@ -125,6 +125,8 @@ private:
 	bool m_gasCostFailure = false;
 	bool m_enforceGasCost = false;
 	RequiresYulOptimizer m_requiresYulOptimizer{};
+	/// What the SSA CFG run requires of the Yul optimizer. Defaults to what the Yul run requires.
+	RequiresYulOptimizer m_requiresYulOptimizerSSACFG{};
 	u256 m_enforceGasCostMinValue;
 };
 
