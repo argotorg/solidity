@@ -37,20 +37,36 @@ std::string solidity::evmasm::disassemble(bytes const& _mem, langutil::EVMVersio
 			InstructionInfo info = instructionInfo(instr, _evmVersion);
 			u256 data{};
 
+			auto immediateIt = it;
 			// fill the data with the additional data bytes from the instruction stream
 			int additional = info.additional;
-			while (additional > 0 && std::next(it) < _mem.end())
+			while (additional > 0 && std::next(immediateIt) < _mem.end())
 			{
 				data <<= 8;
-				data |= *++it;
+				data |= *++immediateIt;
 				--additional;
 			}
 
 			// pad the remaining number of additional octets with zeros
 			data <<= 8 * additional;
 
+			if (!isValidImmediateData(instr, data))
+			{
+				// This currently only happens for DUPN/SWAPN when an immediate is in [0x5b, 0x7f] (JUMPDEST, PUSH*).
+				// EIP-8024 disallows these values so that JUMPDEST analysis stays unchanged
+				// (https://eips.ethereum.org/EIPS/eip-8024#disallowed-immediate-range).
+				// The immediate byte is not consumed and gets decoded as the next instruction,
+				// e.g. `e65b` -> `INVALID_DUPN JUMPDEST`, `e6605b` -> `INVALID_DUPN PUSH1 0x5B`
+				// (see https://eips.ethereum.org/EIPS/eip-8024#assemblydisassembly).
+				ret << "INVALID_" << info.name << _delimiter;
+				continue;
+			}
+			it = immediateIt;
+
 			ret << info.name;
-			if (info.additional)
+			if (instr == Instruction::DUPN || instr == Instruction::SWAPN)
+				ret << " " << std::dec << decodeDupSwapNImmediate(static_cast<uint8_t>(data));
+			else if (info.additional)
 				ret << " 0x" << std::uppercase << std::hex << data;
 			ret << _delimiter;
 		}
