@@ -6,6 +6,7 @@ Important Bugfixes:
 Language Features:
 
 Compiler Features:
+* Code Generator: Use `DUPN` and `SWAPN` when compiling for the Amsterdam EVM version ([EIP-8024](https://eips.ethereum.org/EIPS/eip-8024)).
 * Yul IR Code Generation: Check for `callvalue()` only once in the dispatcher if the contract has no payable functions in order to reduce the code size.
 * Yul Optimizer: Shorten the default step sequence of the experimental SSA CFG pipeline, which reduces gas usage and compilation time.
 
