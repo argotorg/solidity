@@ -23,9 +23,14 @@
 #pragma once
 
 #include <liblangutil/Exceptions.h>
+#include <libsolutil/EnumStrings.h>
+
 #include <libsolidity/ast/ASTForward.h>
 
+#include <array>
 #include <string>
+#include <string_view>
+#include <utility>
 
 namespace solidity::frontend
 {
@@ -33,29 +38,29 @@ namespace solidity::frontend
 /// Possible lookups for function resolving
 enum class VirtualLookup { Static, Virtual, Super };
 
-// How a function can mutate the EVM state.
-enum class StateMutability { Pure, View, NonPayable, Payable };
-
 /// Visibility ordered from restricted to unrestricted.
 enum class Visibility { Default, Private, Internal, Public, External };
 
 enum class Arithmetic { Checked, Wrapping };
 
-inline std::string stateMutabilityToString(StateMutability const& _stateMutability)
+// How a function can mutate the EVM state.
+enum class StateMutability { Pure, View, NonPayable, Payable };
+
+/// Map from `StateMutability` enum values to their ABI string values.
+inline constexpr auto stateMutabilities = util::enums::validated(
+	std::array<std::pair<StateMutability, std::string_view>, 4>{{
+		{StateMutability::Pure, "pure"},
+		{StateMutability::View, "view"},
+		{StateMutability::NonPayable, "nonpayable"},
+		{StateMutability::Payable, "payable"},
+	}}
+);
+
+/// @param _stateMutability The state mutability enum value to convert.
+/// @return The string value of the state mutability.
+inline constexpr std::string stateMutabilityToString(StateMutability _stateMutability)
 {
-	switch (_stateMutability)
-	{
-	case StateMutability::Pure:
-		return "pure";
-	case StateMutability::View:
-		return "view";
-	case StateMutability::NonPayable:
-		return "nonpayable";
-	case StateMutability::Payable:
-		return "payable";
-	default:
-		solAssert(false, "Unknown state mutability.");
-	}
+	return std::string{util::enums::toString(_stateMutability, stateMutabilities)};
 }
 
 class Type;
