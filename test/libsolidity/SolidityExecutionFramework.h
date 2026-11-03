@@ -83,6 +83,20 @@ public:
 	);
 
 protected:
+	/// Prepares @ref m_compilerInput from these and the framework's settings,
+	/// preserving any settings fields set beforehand.
+	/// @param _sourceCode The test sources keyed by source name.
+	/// @param _libraryAddresses The deployed library addresses keyed by "source:library".
+	void prepareCompilerInput(
+		StringMap const& _sourceCode,
+		std::map<std::string, Address> const& _libraryAddresses
+	);
+
+	/// Reports the failure: rethrows code-generation errors in via-IR mode, otherwise
+	/// prints the formatted errors, without aborting the test.
+	/// @param _output The failed compilation output.
+	void reportCompilationErrors(CompilerOutputExt const& _output) const;
+
 	input::CompilerInput m_compilerInput;
 	CompilerHost<CompilerOutputExt> m_compiler;
 	bool m_compileViaYul = false;

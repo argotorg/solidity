@@ -121,19 +121,47 @@ namespace
 		return metadata;
 	}
 
-	/// @param _name The (optionally source-qualified) contract name given by the test.
+	/// @param _contractName The (optionally source-qualified) contract name given by the test.
 	/// @param _mainSourceName The framework's main source name.
 	/// @returns the lookup name for @p _name, with @p _mainSourceName substituted for
 	/// names that carry no source prefix (unqualified ones, or empty ones like ":C").
 	ContractLookupName resolveLookupName(
-		std::string_view _name,
+		std::string_view _contractName,
 		std::optional<std::string> const& _mainSourceName
 	)
 	{
-		ContractLookupName const parsed{_name};
-		if (parsed.source.value_or("").empty())
-			return ContractLookupName{std::string{_mainSourceName.value_or("")}, parsed.contract};
-		return parsed;
+		ContractLookupName const lookupName{_contractName};
+		if (lookupName.source.value_or("").empty())
+			return ContractLookupName{std::string{_mainSourceName.value_or("")}, lookupName.contract};
+		return lookupName;
+	}
+
+	/// @param _output The compiler output to search.
+	/// @param _name The lookup name to find.
+	/// @returns the contract designated by @p _name; aborts the test when absent.
+	output::Contract const& requireContract(
+		CompilerOutputExt const& _output,
+		ContractLookupName const& _name
+	)
+	{
+		auto const* contract = _output.contract(_name);
+		soltestAssert(contract);
+		return *contract;
+	}
+
+	/// @param _contract The contract whose creation bytecode to extract.
+	/// @param _displayName The contract name as given by the test, for diagnostics.
+	/// @returns the linked creation bytecode of @p _contract; aborts the test when
+	/// library placeholders remain.
+	output::LinkedBytecode const& requireLinkedBytecode(output::Contract const& _contract)
+	{
+		auto const* linked = std::get_if<output::LinkedBytecode>(&_contract.evm.bytecode.object);
+		soltestAssert(
+			linked,
+			"Contract '" + _contract.name.value + "' is unlinked (library placeholders present); libraries"
+			" must be deployed first and their addresses passed as libraryAddresses."
+		);
+		return *linked;
 	}
 }
 
@@ -147,6 +175,39 @@ bytes SolidityExecutionFramework::multiSourceCompileContract(
 	if (_mainSourceName.has_value())
 		solAssert(_sourceCode.find(_mainSourceName.value()) != _sourceCode.end(), "");
 
+	prepareCompilerInput(_sourceCode, _libraryAddresses);
+
+	CompilerOutputExt const& output = m_compiler.compile(m_compilerInput);
+	if (!output.success())
+		reportCompilationErrors(output);
+
+	// Qualify the given contract name with the main source when it carries none.
+	auto const& contract = requireContract(output, resolveLookupName(_contractName, _mainSourceName));
+	if (m_showMetadata)
+		std::cout << "metadata: " << contract.metadata << std::endl;
+
+	return requireLinkedBytecode(contract);
+}
+
+bytes SolidityExecutionFramework::compileContract(
+	std::string const& _sourceCode,
+	std::string const& _contractName,
+	std::map<std::string, Address> const& _libraryAddresses
+)
+{
+	return multiSourceCompileContract(
+		{{"", _sourceCode}},
+		_contractName,
+		_libraryAddresses,
+		std::nullopt
+	);
+}
+
+void SolidityExecutionFramework::prepareCompilerInput(
+	StringMap const& _sourceCode,
+	std::map<std::string, Address> const& _libraryAddresses
+)
+{
 	auto sourceContents = withPreamble(_sourceCode);
 	auto sources = sourceContents | ranges::views::transform([&](auto const& source) {
 		return std::pair{input::SourceName{source.first}, input::Source{.content = source.second}};
@@ -178,57 +239,26 @@ bytes SolidityExecutionFramework::multiSourceCompileContract(
 				"metadata"
 			}}}}
 	};
-
-	CompilerOutputExt const& output = m_compiler.compile(m_compilerInput);
-	if (!output.success())
-	{
-		// The testing framework expects an exception for "unimplemented" yul IR generation.
-		auto codeGenError = ranges::find_if(output.errors(), [](auto const& e) {
-			return e.type == langutil::Error::Type::CodeGenerationError;
-		});
-
-		if (m_compileViaYul && codeGenError != output.errors().end())
-			BOOST_THROW_EXCEPTION(*convertError(*codeGenError));
-
-		auto errors = output.errors() | ranges::views::transform(convertError) | ranges::to<langutil::ErrorList>();
-		for (auto const& [name, code]: m_compilerInput.sources)
-			fmt::print("\n{}\n", SourceReferenceFormatter::formatErrorInformation(
-				errors,
-				SingletonCharStreamProvider{CharStream{code.content.value_or(""), name.value}},
-				true,
-				false
-			));
-
-		BOOST_ERROR("Compiling contract failed");
-	}
-
-	// Qualify the given contract name with the main source when it carries none.
-	auto const* contract = output.contract(resolveLookupName(_contractName, _mainSourceName));
-	soltestAssert(contract);
-
-	auto const* linked = std::get_if<output::LinkedBytecode>(&contract->evm.bytecode.object);
-	soltestAssert(
-		linked,
-		"Contract '" + _contractName + "' is unlinked (library placeholders present); libraries"
-		" must be deployed first and their addresses passed as libraryAddresses."
-	);
-
-	if (m_showMetadata)
-		std::cout << "metadata: " << contract->metadata << std::endl;
-
-	return *linked;
 }
 
-bytes SolidityExecutionFramework::compileContract(
-	std::string const& _sourceCode,
-	std::string const& _contractName,
-	std::map<std::string, Address> const& _libraryAddresses
-)
+void SolidityExecutionFramework::reportCompilationErrors(CompilerOutputExt const& _output) const
 {
-	return multiSourceCompileContract(
-		{{"", _sourceCode}},
-		_contractName,
-		_libraryAddresses,
-		std::nullopt
-	);
+	// The testing framework expects an exception for "unimplemented" yul IR generation.
+	auto codeGenError = ranges::find_if(_output.errors(), [](auto const& e) {
+		return e.type == langutil::Error::Type::CodeGenerationError;
+	});
+
+	if (m_compileViaYul && codeGenError != _output.errors().end())
+		BOOST_THROW_EXCEPTION(*convertError(*codeGenError));
+
+	auto errors = _output.errors() | ranges::views::transform(convertError) | ranges::to<langutil::ErrorList>();
+	for (auto const& [name, code]: m_compilerInput.sources)
+		fmt::print("\n{}\n", SourceReferenceFormatter::formatErrorInformation(
+			errors,
+			SingletonCharStreamProvider{CharStream{code.content.value_or(""), name.value}},
+			true,
+			false
+		));
+
+	BOOST_ERROR("Compiling contract failed");
 }
