@@ -540,11 +540,11 @@ BOOST_AUTO_TEST_CASE(ethdebug_type_specifier_unique_ownership)
 	static_assert(std::is_move_constructible_v<Type::Specifier>);
 
 	auto inlineType = std::make_unique<Type const>(Type{Type::Array{
-		.contains = {
+		{
 			.name = std::nullopt,
 			.type = Type::Specifier{std::make_unique<Type const>(Type{Type::UInt{128}})},
 		},
-		.count = std::nullopt,
+		std::nullopt,
 	}});
 	Type const* inlineTypeAddress = inlineType.get();
 	Type::Specifier originalSpecifier{std::move(inlineType)};

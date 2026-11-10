@@ -1,0 +1,5 @@
+{
+    "t": {"kind": "contract", "library": true, "interface": true}
+}
+// ----
+// Invalid ETHDebug JSON: types.t cannot be both a library and an interface.
