@@ -68,7 +68,12 @@ TestCase::TestResult EthdebugResourcesTest::run(std::ostream& _stream, std::stri
 
 	try
 	{
-		Json const output = schema::info::typesFromJSON(input, "types");
+		requireOnlyMembers(input, {"types", "pointers"}, "resources");
+		Json output = Json::object();
+		if (input.contains("types"))
+			output["types"] = schema::info::typesFromJSON(input.at("types"), "resources.types");
+		if (input.contains("pointers"))
+			output["pointers"] = schema::info::pointersFromJSON(input.at("pointers"), "resources.pointers");
 		Json const changes = Json::diff(input, output);
 		if (changes.empty())
 			m_obtainedResult = "Input and output are identical.\n";

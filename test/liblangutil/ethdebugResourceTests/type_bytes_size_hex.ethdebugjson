@@ -1,5 +1,7 @@
 {
-    "t": {"kind": "bytes", "size": "0x01"}
+    "types": {
+        "t": {"kind": "bytes", "size": "0x01"}
+    }
 }
 // ----
-// Invalid ETHDebug JSON: types.t.size must be an unsigned 64-bit integer.
+// Invalid ETHDebug JSON: resources.types.t.size must be an unsigned 64-bit integer.

@@ -1,10 +1,12 @@
 {
-    "t": {
-        "kind": "function",
-        "internal": true,
-        "external": true,
-        "contains": {"parameters": {"type": {"kind": "tuple", "contains": []}}}
+    "types": {
+        "t": {
+            "kind": "function",
+            "internal": true,
+            "external": true,
+            "contains": {"parameters": {"type": {"kind": "tuple", "contains": []}}}
+        }
     }
 }
 // ----
-// Invalid ETHDebug JSON: types.t must be either internal or external.
+// Invalid ETHDebug JSON: resources.types.t must be either internal or external.

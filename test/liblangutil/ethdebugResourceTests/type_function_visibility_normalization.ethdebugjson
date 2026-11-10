@@ -1,19 +1,21 @@
 {
-    "t_external": {
-        "kind": "function",
-        "external": true,
-        "internal": false,
-        "contains": {"parameters": {"type": {"kind": "tuple", "contains": []}}}
-    },
-    "t_internal": {
-        "kind": "function",
-        "external": false,
-        "internal": true,
-        "contains": {"parameters": {"type": {"kind": "tuple", "contains": []}}}
+    "types": {
+        "t_external": {
+            "kind": "function",
+            "external": true,
+            "internal": false,
+            "contains": {"parameters": {"type": {"kind": "tuple", "contains": []}}}
+        },
+        "t_internal": {
+            "kind": "function",
+            "external": false,
+            "internal": true,
+            "contains": {"parameters": {"type": {"kind": "tuple", "contains": []}}}
+        }
     }
 }
 // ----
 // Input and output differ: [
-//     {"op":"remove","path":"/t_external/internal"},
-//     {"op":"remove","path":"/t_internal/external"}
+//     {"op":"remove","path":"/types/t_external/internal"},
+//     {"op":"remove","path":"/types/t_internal/external"}
 // ]

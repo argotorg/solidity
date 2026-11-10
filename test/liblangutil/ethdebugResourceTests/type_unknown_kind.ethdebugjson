@@ -1,5 +1,7 @@
 {
-    "t": {"kind": "matrix"}
+    "types": {
+        "t": {"kind": "matrix"}
+    }
 }
 // ----
-// Invalid ETHDebug JSON: types.t.kind has the unknown value "matrix".
+// Invalid ETHDebug JSON: resources.types.t.kind has the unknown value "matrix".

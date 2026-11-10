@@ -1,5 +1,7 @@
 {
-    "t": {"kind": "enum", "values": ["Red", "Green", "Red"]}
+    "types": {
+        "t": {"kind": "enum", "values": ["Red", "Green", "Red"]}
+    }
 }
 // ----
-// Unsupported ETHDebug input: types.t.values[2] duplicates "Red". Solidity enum member names must be unique.
+// Unsupported ETHDebug input: resources.types.t.values[2] duplicates "Red". Solidity enum member names must be unique.

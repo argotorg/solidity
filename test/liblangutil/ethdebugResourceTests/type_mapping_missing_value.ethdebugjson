@@ -1,5 +1,7 @@
 {
-    "t": {"kind": "mapping", "contains": {"key": {"type": {"kind": "bool"}}}}
+    "types": {
+        "t": {"kind": "mapping", "contains": {"key": {"type": {"kind": "bool"}}}}
+    }
 }
 // ----
-// Invalid ETHDebug JSON: types.t.contains.value is required.
+// Invalid ETHDebug JSON: resources.types.t.contains.value is required.

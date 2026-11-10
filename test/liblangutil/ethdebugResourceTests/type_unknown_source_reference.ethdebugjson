@@ -1,8 +1,10 @@
 {
-    "T": {
-        "kind": "contract",
-        "definition": {"location": {"source": {"id": "a.sol", "type": "contract"}}}
+    "types": {
+        "T": {
+            "kind": "contract",
+            "definition": {"location": {"source": {"id": "a.sol", "type": "contract"}}}
+        }
     }
 }
 // ----
-// Invalid ETHDebug JSON: types.T.definition.location.source.type has an unknown value: "contract".
+// Invalid ETHDebug JSON: resources.types.T.definition.location.source.type has an unknown value: "contract".

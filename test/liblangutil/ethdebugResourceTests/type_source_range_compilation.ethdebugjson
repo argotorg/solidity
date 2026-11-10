@@ -1,13 +1,15 @@
 {
-    "t": {
-        "kind": "contract",
-        "definition": {
-            "location": {
-                "compilation": {"id": "build", "type": "compilation"},
-                "source": {"id": "a.sol", "type": "source"}
+    "types": {
+        "t": {
+            "kind": "contract",
+            "definition": {
+                "location": {
+                    "compilation": {"id": "build", "type": "compilation"},
+                    "source": {"id": "a.sol", "type": "source"}
+                }
             }
         }
     }
 }
 // ----
-// Unsupported ETHDebug input: types.t.definition.location.compilation is not supported by solc.
+// Unsupported ETHDebug input: resources.types.t.definition.location.compilation is not supported by solc.

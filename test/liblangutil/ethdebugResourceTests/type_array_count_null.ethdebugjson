@@ -1,5 +1,7 @@
 {
-    "t": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": null}
+    "types": {
+        "t": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": null}
+    }
 }
 // ----
-// Invalid ETHDebug JSON: types.t.count must be an unsigned 64-bit integer or a 0x-prefixed hex string.
+// Invalid ETHDebug JSON: resources.types.t.count must be an unsigned 64-bit integer or a 0x-prefixed hex string.

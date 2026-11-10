@@ -1,5 +1,7 @@
 {
-    "t": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": 18446744073709551616}
+    "types": {
+        "t": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": 18446744073709551616}
+    }
 }
 // ----
-// Unsupported ETHDebug input: types.t.count must be encoded as an unsigned 64-bit integer or a 0x-prefixed hex string in solc.
+// Unsupported ETHDebug input: resources.types.t.count must be encoded as an unsigned 64-bit integer or a 0x-prefixed hex string in solc.

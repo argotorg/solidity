@@ -1,5 +1,7 @@
 {
-    "t": {"kind": "enum", "values": [1]}
+    "types": {
+        "t": {"kind": "enum", "values": [1]}
+    }
 }
 // ----
-// Unsupported ETHDebug input: types.t.values[0] must be a string. Solidity enum members are named.
+// Unsupported ETHDebug input: resources.types.t.values[0] must be a string. Solidity enum members are named.

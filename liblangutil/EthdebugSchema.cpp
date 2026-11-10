@@ -783,6 +783,21 @@ uint64_t unsignedIntegerFromJSON(Json const& _json, std::string_view _path)
 	solThrow(JSONValidationError, std::string(_path) + " must be an unsigned 64-bit integer.");
 }
 
+std::string identifierFromJSON(Json const& _json, std::string_view _path)
+{
+	requireValueOfType<std::string>(_json, _path);
+	std::string identifier = get<std::string>(_json);
+	if (!schema::Pointer::isIdentifier(identifier))
+		solThrow(JSONValidationError, std::string(_path) + " must be an identifier.");
+	return identifier;
+}
+
+void requireIdentifierKey(std::string const& _key, std::string_view _path)
+{
+	if (!schema::Pointer::isIdentifier(_key))
+		solThrow(JSONValidationError, std::string(_path) + " has the member \"" + _key + "\", which is not an identifier.");
+}
+
 /// A `0x`-prefixed string of at least one hex digit.
 bool isHexString(std::string_view _text)
 {
@@ -804,6 +819,17 @@ void requireSupportedMembers(Json const& _json, std::set<std::string_view> const
 			schema::UnsupportedEthdebugFeature,
 			appendMemberToPath(_path, name) + " is not supported by solc."
 		);
+}
+
+/// A decimal number without leading zeros.
+bool isCanonicalDecimal(std::string_view _text)
+{
+	if (_text.empty() || (_text.size() > 1 && _text.front() == '0'))
+		return false;
+	for (char const c: _text)
+		if (!std::isdigit(static_cast<unsigned char>(c)))
+			return false;
+	return true;
 }
 
 schema::Type::Definition definitionFromJSON(Json const& _json, std::string_view _path)
@@ -1130,6 +1156,265 @@ schema::Type typeFromJSON(Json const& _json, std::string_view _path, size_t _dep
 	solThrow(JSONValidationError, appendMemberToPath(_path, "kind") + " has the unknown value \"" + kind + "\".");
 }
 
+schema::Pointer::Expression expressionFromJSON(Json const& _json, std::string_view _path, size_t _depth);
+schema::Pointer pointerFromJSON(Json const& _json, std::string_view _path, size_t _depth);
+schema::Pointer::Template templateFromJSON(Json const& _json, std::string_view _path, size_t _depth);
+
+std::string regionReferenceFromJSON(Json const& _json, std::string_view _path)
+{
+	requireValueOfType<std::string>(_json, _path);
+	std::string reference = get<std::string>(_json);
+	if (reference != "~this" && !schema::Pointer::isIdentifier(reference))
+		solThrow(JSONValidationError, std::string(_path) + " must name a region.");
+	return reference;
+}
+
+schema::Pointer::Operands operandsFromJSON(Json const& _json, std::string_view _path, size_t _depth, std::optional<size_t> _arity)
+{
+	requireArray(_json, _path);
+	if (_arity.has_value() && _json.size() != *_arity)
+		solThrow(JSONValidationError, std::string(_path) + " must have exactly " + std::to_string(*_arity) + " operands.");
+	schema::Pointer::Operands operands;
+	for (size_t index = 0; index < _json.size(); ++index)
+		operands.emplace_back(expressionFromJSON(_json.at(index), appendIndexToPath(_path, index), _depth + 1));
+	return operands;
+}
+
+schema::Pointer::Expression expressionFromJSON(Json const& _json, std::string_view _path, size_t _depth)
+{
+	using Pointer = schema::Pointer;
+	requireDepthBelow(_depth, _path);
+
+	if (_json.is_string())
+	{
+		std::string identifier = get<std::string>(_json);
+		std::optional<Pointer::Constant> const constant = findEnumValue(Pointer::constantNames, identifier);
+		if (constant.has_value())
+			return Pointer::Expression{*constant};
+		if (Pointer::isIdentifier(identifier))
+			return Pointer::Expression{Pointer::Variable{std::move(identifier)}};
+	}
+	if (_json.is_number_integer() || _json.is_string())
+		return Pointer::Expression{Pointer::Literal{schema::data::unsignedFromJSON(_json, _path)}};
+
+	requireObject(_json, _path);
+	if (_json.size() != 1)
+		solThrow(JSONValidationError, std::string(_path) + " must have exactly one member.");
+	std::string const key = _json.begin().key();
+	Json const& value = _json.begin().value();
+	std::string const valuePath = appendMemberToPath(_path, key);
+
+	std::optional<Pointer::Lookup::Property> const property = findEnumValue(Pointer::Lookup::propertyNames, key);
+	if (property.has_value())
+		return Pointer::Expression{Pointer::Lookup{*property, regionReferenceFromJSON(value, valuePath)}};
+	if (key == "~read")
+		return Pointer::Expression{Pointer::Read{regionReferenceFromJSON(value, valuePath)}};
+	std::optional<Pointer::Arithmetic::Operator> const arithmeticOperator = findEnumValue(Pointer::Arithmetic::operatorNames, key);
+	if (arithmeticOperator.has_value())
+	{
+		using Operator = Pointer::Arithmetic::Operator;
+		bool const binary = *arithmeticOperator == Operator::Difference || *arithmeticOperator == Operator::Quotient || *arithmeticOperator == Operator::Remainder;
+		std::optional<size_t> const arity = binary ? std::optional<size_t>{2} : std::nullopt;
+		return Pointer::Expression{Pointer::Arithmetic{*arithmeticOperator, operandsFromJSON(value, valuePath, _depth, arity)}};
+	}
+	if (key == "~keccak256")
+		return Pointer::Expression{Pointer::Keccak256{operandsFromJSON(value, valuePath, _depth, std::nullopt)}};
+	if (key == "~concat")
+		return Pointer::Expression{Pointer::Concat{operandsFromJSON(value, valuePath, _depth, std::nullopt)}};
+	if (key == "~wordsized")
+		return Pointer::Expression{Pointer::Resize{std::nullopt, std::make_unique<Pointer::Expression const>(expressionFromJSON(value, valuePath, _depth + 1))}};
+	if (key.starts_with("~sized"))
+	{
+		std::string const width = key.substr(6);
+		if (!isCanonicalDecimal(width) || width == "0")
+			solThrow(JSONValidationError, std::string(_path) + " has the malformed resize key \"" + key + "\".");
+		std::uint64_t size = 0;
+		try
+		{
+			size = std::stoull(width);
+		}
+		catch (std::out_of_range const&)
+		{
+			solThrow(JSONValidationError, std::string(_path) + " has the malformed resize key \"" + key + "\".");
+		}
+		return Pointer::Expression{Pointer::Resize{size, std::make_unique<Pointer::Expression const>(expressionFromJSON(value, valuePath, _depth + 1))}};
+	}
+	solThrow(JSONValidationError, std::string(_path) + " has the unknown expression key \"" + key + "\".");
+}
+
+std::optional<schema::Pointer::Expression> optionalExpression(Json const& _json, std::string_view _name, std::string_view _path, size_t _depth)
+{
+	if (_json.contains(_name))
+		return expressionFromJSON(_json.at(_name), appendMemberToPath(_path, _name), _depth + 1);
+	return std::nullopt;
+}
+
+schema::Pointer::Region regionFromJSON(Json const& _json, std::string_view _path, size_t _depth)
+{
+	using Location = schema::Pointer::Location;
+	requireOnlyMembers(_json, {"name", "location", "slot", "offset", "length"}, _path);
+	std::optional<std::string> name;
+	if (_json.contains("name"))
+		name = identifierFromJSON(_json.at("name"), appendMemberToPath(_path, "name"));
+	requireMemberOfType<std::string>(_json, "location", _path);
+	std::string const locationName = get<std::string>(_json.at("location"));
+	std::optional<Location> const location = findEnumValue(schema::Pointer::locationNames, locationName);
+	if (!location.has_value())
+		solThrow(JSONValidationError, appendMemberToPath(_path, "location") + " has the unknown value \"" + locationName + "\".");
+	bool const wordOriented = *location == Location::Stack || *location == Location::Storage || *location == Location::Transient;
+	std::optional<schema::Pointer::Expression> slot = optionalExpression(_json, "slot", _path, _depth);
+	std::optional<schema::Pointer::Expression> offset = optionalExpression(_json, "offset", _path, _depth);
+	std::optional<schema::Pointer::Expression> length = optionalExpression(_json, "length", _path, _depth);
+	// Word-oriented locations address by slot, byte-oriented ones by offset and length.
+	if (wordOriented && !slot.has_value())
+		solThrow(JSONValidationError, std::string(_path) + " must address its slot.");
+	if (!wordOriented && (slot.has_value() || !offset.has_value() || !length.has_value()))
+		solThrow(JSONValidationError, std::string(_path) + " must address its offset and length, and has no slot.");
+	return schema::Pointer::Region{std::move(name), *location, std::move(slot), std::move(offset), std::move(length)};
+}
+
+schema::Pointer pointerFromJSON(Json const& _json, std::string_view _path, size_t _depth)
+{
+	using Pointer = schema::Pointer;
+	requireDepthBelow(_depth, _path);
+	requireObject(_json, _path);
+	auto const subPointer = [&](Json const& _sub, std::string const& _subPath) {
+		return std::make_unique<Pointer const>(pointerFromJSON(_sub, _subPath, _depth + 1));
+	};
+
+	if (_json.contains("location"))
+		return Pointer{regionFromJSON(_json, _path, _depth)};
+	if (_json.contains("group"))
+	{
+		requireOnlyMembers(_json, {"group"}, _path);
+		Json const& members = _json.at("group");
+		std::string const groupPath = appendMemberToPath(_path, "group");
+		requireArray(members, groupPath);
+		if (members.empty())
+			solThrow(JSONValidationError, groupPath + " must have at least one member.");
+		std::vector<Pointer> groupMembers;
+		for (size_t index = 0; index < members.size(); ++index)
+			groupMembers.emplace_back(pointerFromJSON(members.at(index), appendIndexToPath(groupPath, index), _depth + 1));
+		return Pointer{Pointer::Group{std::move(groupMembers)}};
+	}
+	if (_json.contains("list"))
+	{
+		requireOnlyMembers(_json, {"list"}, _path);
+		std::string const listPath = appendMemberToPath(_path, "list");
+		Json const& list = _json.at("list");
+		requireOnlyMembers(list, {"count", "each", "is"}, listPath);
+		requireMember(list, "count", listPath);
+		requireMember(list, "each", listPath);
+		requireMember(list, "is", listPath);
+		return Pointer{Pointer::List{
+			expressionFromJSON(list.at("count"), appendMemberToPath(listPath, "count"), _depth + 1),
+			identifierFromJSON(list.at("each"), appendMemberToPath(listPath, "each")),
+			subPointer(list.at("is"), appendMemberToPath(listPath, "is")),
+		}};
+	}
+	if (_json.contains("if"))
+	{
+		requireOnlyMembers(_json, {"if", "then", "else"}, _path);
+		requireMember(_json, "then", _path);
+		Pointer::Conditional conditional{
+			expressionFromJSON(_json.at("if"), appendMemberToPath(_path, "if"), _depth + 1),
+			subPointer(_json.at("then"), appendMemberToPath(_path, "then")),
+			nullptr,
+		};
+		if (_json.contains("else"))
+			conditional.otherwise = subPointer(_json.at("else"), appendMemberToPath(_path, "else"));
+		return Pointer{std::move(conditional)};
+	}
+	if (_json.contains("define"))
+	{
+		// A define/in chain is folded into one ordered definition list. The
+		// members of one define object cannot reference each other, so their
+		// order within that object does not matter.
+		std::vector<std::pair<std::string, Pointer::Expression>> definitions;
+		Json const* current = &_json;
+		std::string path(_path);
+		size_t depth = _depth;
+		while (current->contains("define"))
+		{
+			requireDepthBelow(depth, path);
+			requireOnlyMembers(*current, {"define", "in"}, path);
+			Json const& define = current->at("define");
+			std::string const definePath = appendMemberToPath(path, "define");
+			requireObject(define, definePath);
+			if (define.empty())
+				solThrow(JSONValidationError, definePath + " must define at least one variable.");
+			for (auto const& [name, value]: define.items())
+			{
+				requireIdentifierKey(name, definePath);
+				definitions.emplace_back(name, expressionFromJSON(value, appendMemberToPath(definePath, name), depth + 1));
+			}
+			requireMember(*current, "in", path);
+			current = &current->at("in");
+			path = appendMemberToPath(path, "in");
+			++depth;
+		}
+		return Pointer{Pointer::Scope{std::move(definitions), std::make_unique<Pointer const>(pointerFromJSON(*current, path, depth))}};
+	}
+	if (_json.contains("template"))
+	{
+		requireOnlyMembers(_json, {"template", "yields"}, _path);
+		std::string name = identifierFromJSON(_json.at("template"), appendMemberToPath(_path, "template"));
+		std::vector<std::pair<std::string, std::string>> yields;
+		if (_json.contains("yields"))
+		{
+			Json const& yieldsJson = _json.at("yields");
+			std::string const yieldsPath = appendMemberToPath(_path, "yields");
+			requireObject(yieldsJson, yieldsPath);
+			for (auto const& [producedName, newName]: yieldsJson.items())
+			{
+				requireIdentifierKey(producedName, yieldsPath);
+				yields.emplace_back(producedName, identifierFromJSON(newName, appendMemberToPath(yieldsPath, producedName)));
+			}
+		}
+		return Pointer{Pointer::TemplateReference{std::move(name), std::move(yields)}};
+	}
+	if (_json.contains("templates"))
+	{
+		requireOnlyMembers(_json, {"templates", "in"}, _path);
+		requireMember(_json, "in", _path);
+		std::vector<std::pair<std::string, Pointer::Template>> templates;
+		Json const& definitions = _json.at("templates");
+		std::string const templatesPath = appendMemberToPath(_path, "templates");
+		requireObject(definitions, templatesPath);
+		for (auto const& [templateName, definition]: definitions.items())
+		{
+			requireIdentifierKey(templateName, templatesPath);
+			templates.emplace_back(templateName, templateFromJSON(definition, appendMemberToPath(templatesPath, templateName), _depth + 1));
+		}
+		return Pointer{Pointer::Templates{std::move(templates), subPointer(_json.at("in"), appendMemberToPath(_path, "in"))}};
+	}
+	solThrow(JSONValidationError, std::string(_path) + " is not a pointer: expected one of location, group, list, if, define, template or templates.");
+}
+
+schema::Pointer::Template templateFromJSON(Json const& _json, std::string_view _path, size_t _depth)
+{
+	requireDepthBelow(_depth, _path);
+	requireOnlyMembers(_json, {"expect", "for"}, _path);
+	std::vector<std::string> expect;
+	std::set<std::string> parameters;
+	requireMember(_json, "expect", _path);
+	requireMember(_json, "for", _path);
+	Json const& expectJson = _json.at("expect");
+	std::string const expectPath = appendMemberToPath(_path, "expect");
+	requireArray(expectJson, expectPath);
+	for (size_t index = 0; index < expectJson.size(); ++index)
+	{
+		std::string parameter = identifierFromJSON(expectJson.at(index), appendIndexToPath(expectPath, index));
+		if (!parameters.insert(parameter).second)
+			solThrow(JSONValidationError, expectPath + " has the duplicate parameter " + parameter + ".");
+		expect.emplace_back(std::move(parameter));
+	}
+	return schema::Pointer::Template{
+		std::move(expect),
+		std::make_unique<schema::Pointer const>(pointerFromJSON(_json.at("for"), appendMemberToPath(_path, "for"), _depth + 1)),
+	};
+}
+
 }
 
 schema::data::Unsigned schema::data::unsignedFromJSON(Json const& _json, std::string_view _path)
@@ -1214,6 +1499,21 @@ schema::Type::Wrapper schema::typeWrapperFromJSON(Json const& _json, std::string
 	return ::typeWrapperFromJSON(_json, _path, 0);
 }
 
+schema::Pointer::Expression schema::expressionFromJSON(Json const& _json, std::string_view _path)
+{
+	return ::expressionFromJSON(_json, _path, 0);
+}
+
+schema::Pointer schema::pointerFromJSON(Json const& _json, std::string_view _path)
+{
+	return ::pointerFromJSON(_json, _path, 0);
+}
+
+schema::Pointer::Template schema::templateFromJSON(Json const& _json, std::string_view _path)
+{
+	return ::templateFromJSON(_json, _path, 0);
+}
+
 std::map<std::string, schema::Type> schema::info::typesFromJSON(Json const& _json, std::string_view _path)
 {
 	requireObject(_json, _path);
@@ -1221,4 +1521,16 @@ std::map<std::string, schema::Type> schema::info::typesFromJSON(Json const& _jso
 	for (auto const& [id, document]: _json.items())
 		types.emplace(id, ::typeFromJSON(document, appendMemberToPath(_path, id), 0));
 	return types;
+}
+
+std::map<std::string, schema::Pointer::Template> schema::info::pointersFromJSON(Json const& _json, std::string_view _path)
+{
+	requireObject(_json, _path);
+	std::map<std::string, Pointer::Template> pointers;
+	for (auto const& [name, definition]: _json.items())
+	{
+		requireIdentifierKey(name, _path);
+		pointers.emplace(name, ::templateFromJSON(definition, appendMemberToPath(_path, name), 0));
+	}
+	return pointers;
 }

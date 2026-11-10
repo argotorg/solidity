@@ -1,5 +1,7 @@
 {
-    "t": {"class": "complex", "kind": "uint", "bits": 8}
+    "types": {
+        "t": {"class": "complex", "kind": "uint", "bits": 8}
+    }
 }
 // ----
-// Invalid ETHDebug JSON: types.t.class must be "elementary" for kind "uint".
+// Invalid ETHDebug JSON: resources.types.t.class must be "elementary" for kind "uint".
