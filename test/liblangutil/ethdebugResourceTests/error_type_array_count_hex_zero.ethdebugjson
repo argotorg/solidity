@@ -1,0 +1,5 @@
+{
+    "t": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": "0x0000"}
+}
+// ----
+// Error: types.t.count must be greater than zero.

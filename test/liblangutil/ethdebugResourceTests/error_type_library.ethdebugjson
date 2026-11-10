@@ -1,0 +1,5 @@
+{
+    "t": {"kind": "contract", "library": true, "definition": {"name": "L"}}
+}
+// ----
+// Error: types.t.library must be false. Libraries are not Solidity types.
