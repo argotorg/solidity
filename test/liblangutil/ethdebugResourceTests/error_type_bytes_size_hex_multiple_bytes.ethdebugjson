@@ -1,5 +1,7 @@
 {
-    "t": {"kind": "bytes", "size": "0x0101"}
+    "types": {
+        "t": {"kind": "bytes", "size": "0x0101"}
+    }
 }
 // ----
-// Error: types.t.size must be between 1 and 32.
+// Error: resources.types.t.size must be between 1 and 32.
