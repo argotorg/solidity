@@ -469,7 +469,7 @@ bool ASTJsonExporter::visit(FunctionDefinition const& _node)
 		std::make_pair("nameLocation", sourceLocationToString(_node.nameLocation())),
 		std::make_pair("documentation", _node.documentation() ? toJson(*_node.documentation()) : Json()),
 		std::make_pair("kind", _node.isFree() ? "freeFunction" : TokenTraits::toString(_node.kind())),
-		std::make_pair("stateMutability", stateMutabilityToString(_node.stateMutability())),
+		std::make_pair("stateMutability", stateMutabilityToABIString(_node.stateMutability())),
 		std::make_pair("virtual", _node.markedVirtual()),
 		std::make_pair("overrides", _node.overrides() ? toJson(*_node.overrides()) : Json()),
 		std::make_pair("parameters", toJson(_node.parameterList())),
@@ -605,7 +605,7 @@ bool ASTJsonExporter::visit(ElementaryTypeName const& _node)
 	};
 
 	if (_node.stateMutability())
-		attributes.emplace_back(std::make_pair("stateMutability", stateMutabilityToString(*_node.stateMutability())));
+		attributes.emplace_back(std::make_pair("stateMutability", stateMutabilityToABIString(*_node.stateMutability())));
 
 	setJsonNode(_node, "ElementaryTypeName", std::move(attributes));
 	return false;
@@ -625,7 +625,7 @@ bool ASTJsonExporter::visit(FunctionTypeName const& _node)
 {
 	setJsonNode(_node, "FunctionTypeName", {
 		std::make_pair("visibility", Declaration::visibilityToString(_node.visibility())),
-		std::make_pair("stateMutability", stateMutabilityToString(_node.stateMutability())),
+		std::make_pair("stateMutability", stateMutabilityToABIString(_node.stateMutability())),
 		std::make_pair("parameterTypes", toJson(*_node.parameterTypeList())),
 		std::make_pair("returnParameterTypes", toJson(*_node.returnParameterTypeList())),
 		std::make_pair("typeDescriptions", typePointerToJson(_node.annotation().type, true))

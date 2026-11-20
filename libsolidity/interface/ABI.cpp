@@ -60,7 +60,7 @@ Json ABI::generate(ContractDefinition const& _contractDef)
 		Json method;
 		method["type"] = "function";
 		method["name"] = it.second->declaration().name();
-		method["stateMutability"] = stateMutabilityToString(externalFunctionType->stateMutability());
+		method["stateMutability"] = stateMutabilityToABIString(externalFunctionType->stateMutability());
 		method["inputs"] = formatTypeList(
 			externalFunctionType->parameterNames(),
 			externalFunctionType->parameterTypes(),
@@ -83,7 +83,7 @@ Json ABI::generate(ContractDefinition const& _contractDef)
 		solAssert(!!externalFunctionType, "");
 		Json method;
 		method["type"] = "constructor";
-		method["stateMutability"] = stateMutabilityToString(externalFunctionType->stateMutability());
+		method["stateMutability"] = stateMutabilityToABIString(externalFunctionType->stateMutability());
 		method["inputs"] = formatTypeList(
 			externalFunctionType->parameterNames(),
 			externalFunctionType->parameterTypes(),
@@ -99,7 +99,7 @@ Json ABI::generate(ContractDefinition const& _contractDef)
 			solAssert(!!externalFunctionType, "");
 			Json method;
 			method["type"] = TokenTraits::toString(fallbackOrReceive->kind());
-			method["stateMutability"] = stateMutabilityToString(externalFunctionType->stateMutability());
+			method["stateMutability"] = stateMutabilityToABIString(externalFunctionType->stateMutability());
 			abi.emplace(std::move(method));
 		}
 	for (auto const& it: _contractDef.interfaceEvents())

@@ -57,9 +57,19 @@ inline constexpr auto stateMutabilities = util::enums::validated(
 );
 
 /// @param _stateMutability The state mutability enum value to convert.
-/// @return The string value of the state mutability.
+/// @return The ABI string value, also mandated by the AST JSON interchange format and
+/// canonical type identifiers.
+inline constexpr std::string stateMutabilityToABIString(StateMutability _stateMutability)
+{
+	return std::string{util::enums::toString(_stateMutability, stateMutabilities)};
+}
+
+/// @param _stateMutability The state mutability enum value to convert.
+/// @return The keyword string value used by the source grammar; non-payability has no
+/// keyword and must not be asked for here.
 inline constexpr std::string stateMutabilityToString(StateMutability _stateMutability)
 {
+	solAssert(_stateMutability != StateMutability::NonPayable, "Non-payability has no keyword");
 	return std::string{util::enums::toString(_stateMutability, stateMutabilities)};
 }
 

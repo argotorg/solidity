@@ -213,7 +213,7 @@ void ContractLevelChecker::checkReceiveFunction(ContractDefinition const& _contr
 					7793_error,
 					function->location(),
 					"Receive ether function must be payable, but is \"" +
-					stateMutabilityToString(function->stateMutability()) +
+					stateMutabilityToABIString(function->stateMutability()) +
 					"\"."
 				);
 			if (function->visibility() != Visibility::External)

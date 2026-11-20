@@ -262,7 +262,7 @@ void ViewPureChecker::reportMutability(
 			8961_error,
 			_location,
 			"Function cannot be declared as " +
-			stateMutabilityToString(m_currentFunction->stateMutability()) +
+			stateMutabilityToABIString(m_currentFunction->stateMutability()) +
 			" because this expression (potentially) modifies the state."
 		);
 		m_errors = true;
