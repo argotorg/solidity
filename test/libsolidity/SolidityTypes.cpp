@@ -26,6 +26,7 @@
 #include <libsolidity/ast/Types.h>
 #include <libsolidity/ast/TypeProvider.h>
 #include <libsolidity/ast/AST.h>
+#include <libsolidity/ast/ASTEnums.h>
 #include <libsolidity/interface/CompilerStack.h>
 #include <libsolutil/Keccak256.h>
 #include <boost/test/unit_test.hpp>
@@ -380,6 +381,35 @@ BOOST_FIXTURE_TEST_CASE(type_can_contain_value_of, AnalysisFramework)
 	ArrayType const* staticNodeArray = TypeProvider::array(DataLocation::Storage, structType("Node"), 5);
 	BOOST_CHECK(!staticNodeArray->canContainValueOf(*staticNodeArray));
 	BOOST_CHECK(!staticNodeArray->hasCyclicDefinition());
+}
+
+BOOST_AUTO_TEST_CASE(state_mutability_string_conversions)
+{
+	// Keyword string values, as used where the source grammar is referred to.
+	BOOST_CHECK_EQUAL(stateMutabilityToString(StateMutability::Pure), "pure");
+	BOOST_CHECK_EQUAL(stateMutabilityToString(StateMutability::View), "view");
+	BOOST_CHECK_EQUAL(stateMutabilityToString(StateMutability::Payable), "payable");
+	// Non-payability has no keyword and must be rejected loudly.
+	BOOST_CHECK_THROW(stateMutabilityToString(StateMutability::NonPayable), InternalCompilerError);
+
+	// The ABI string values cover all values, including "nonpayable".
+	BOOST_CHECK_EQUAL(stateMutabilityToABIString(StateMutability::Pure), "pure");
+	BOOST_CHECK_EQUAL(stateMutabilityToABIString(StateMutability::View), "view");
+	BOOST_CHECK_EQUAL(stateMutabilityToABIString(StateMutability::NonPayable), "nonpayable");
+	BOOST_CHECK_EQUAL(stateMutabilityToABIString(StateMutability::Payable), "payable");
+
+	// Parsing accepts exactly the ABI string values.
+	BOOST_CHECK(stateMutabilityFromABIString("pure").value() == StateMutability::Pure);
+	BOOST_CHECK(stateMutabilityFromABIString("view").value() == StateMutability::View);
+	BOOST_CHECK(stateMutabilityFromABIString("nonpayable").value() == StateMutability::NonPayable);
+	BOOST_CHECK(stateMutabilityFromABIString("payable").value() == StateMutability::Payable);
+	BOOST_CHECK(!stateMutabilityFromABIString("non-payable").has_value());
+	BOOST_CHECK(!stateMutabilityFromABIString("Pure").has_value());
+	BOOST_CHECK(!stateMutabilityFromABIString("").has_value());
+
+	// Round trip through the ABI string values.
+	for (auto mutability: {StateMutability::Pure, StateMutability::View, StateMutability::NonPayable, StateMutability::Payable})
+		BOOST_CHECK(stateMutabilityFromABIString(stateMutabilityToABIString(mutability)).value() == mutability);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
