@@ -332,7 +332,13 @@ schema::Pointer::Templates::Templates(std::vector<std::pair<std::string, Templat
 
 void schema::data::to_json(Json& _json, HexValue const& _hexValue)
 {
-	_json = toHex(_hexValue.value, HexPrefix::Add);
+	std::string hex = toHex(_hexValue.value, HexPrefix::Add);
+	if (_hexValue.oddDigitCount)
+	{
+		solAssert(hex.size() > 2 && hex[2] == '0', "An odd-length hex value must start with a padded half byte.");
+		hex.erase(2, 1);
+	}
+	_json = std::move(hex);
 }
 
 void schema::data::to_json(Json& _json, Unsigned const& _unsigned)
@@ -1500,8 +1506,9 @@ schema::data::Unsigned schema::data::unsignedFromJSON(Json const& _json, std::st
 	if (_json.is_string())
 	{
 		auto const& hex = _json.get_ref<Json::string_t const&>();
+		// Odd-digit pointer literals are integers, not width-bearing byte values.
 		if (isHexString(hex))
-			return Unsigned{HexValue{fromHex(hex)}};
+			return Unsigned{HexValue{fromHex(hex), hex.size() % 2 != 0}};
 	}
 	if (isNonNegativeWholeFloat(_json))
 		solThrow(
