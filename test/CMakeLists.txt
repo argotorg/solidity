@@ -65,6 +65,7 @@ set(liblangutil_sources
     liblangutil/EVMVersion.cpp
     liblangutil/EthdebugResourcesTest.cpp
     liblangutil/EthdebugResourcesTest.h
+    liblangutil/EthdebugSchema.cpp
     liblangutil/JSONValidation.cpp
     liblangutil/Scanner.cpp
     liblangutil/SourceLocation.cpp
