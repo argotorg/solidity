@@ -69,6 +69,7 @@ std::map<schema::Pointer::Location, std::string> const schema::Pointer::location
 	{Location::Returndata, "returndata"},
 	{Location::Transient, "transient"},
 	{Location::Code, "code"},
+	{Location::Virtual, "virtual"},
 };
 
 std::map<schema::Program::Environment, std::string> const schema::Program::environmentNames = {
@@ -196,6 +197,8 @@ schema::Pointer::Region::Region(
 		// Byte-oriented locations address by offset and length.
 		solAssert(!slot.has_value() && offset.has_value() && length.has_value(), "A memory, calldata, returndata or code region must address its offset and length.");
 		break;
+	case Location::Virtual:
+		solUnimplemented("ETHDebug virtual regions are not supported yet.");
 	}
 }
 
@@ -519,6 +522,7 @@ void schema::to_json(Json& _json, Pointer::Expression const& _expression)
 
 void schema::to_json(Json& _json, Pointer::Region const& _region)
 {
+	solUnimplementedAssert(_region.location != Pointer::Location::Virtual, "ETHDebug virtual regions are not supported yet.");
 	_json = Json::object();
 	if (_region.name.has_value())
 		_json["name"] = *_region.name;
@@ -557,8 +561,7 @@ void schema::to_json(Json& _json, Pointer const& _pointer)
 		},
 		[&](Pointer::Scope const& _scope)
 		{
-			// Definitions are ordered while JSON object members are not, so each
-			// definition becomes its own define/in level.
+			// Keep sequential visibility and shadowing by giving each binding its own scope.
 			Json inner = *_scope.in;
 			for (auto definition = _scope.definitions.rbegin(); definition != _scope.definitions.rend(); ++definition)
 				inner = Json{{"define", Json{{definition->first, definition->second}}}, {"in", std::move(inner)}};

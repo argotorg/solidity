@@ -468,12 +468,14 @@ struct Pointer
 		Returndata,
 		Transient,
 		Code,
+		Virtual,
 	};
 	static std::map<Location, std::string> const locationNames;
 
 	/// ethdebug/format/pointer/region. Stack, storage and transient regions are
 	/// addressed by @a slot (offset and length within the slot optional); the
 	/// byte-oriented locations by @a offset and @a length.
+	/// Virtual regions require an expression and are not supported here yet.
 	struct Region
 	{
 		/// @a _name, if set, must satisfy isIdentifier(). A stack, storage or
