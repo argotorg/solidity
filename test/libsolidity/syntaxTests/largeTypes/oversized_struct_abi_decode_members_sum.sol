@@ -9,3 +9,4 @@ contract C {
     }
 }
 // ----
+// TypeError 6118: (182-183): Type too large for memory.

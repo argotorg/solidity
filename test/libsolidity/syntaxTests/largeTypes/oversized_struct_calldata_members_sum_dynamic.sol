@@ -8,3 +8,4 @@ contract C {
     function f(P calldata) external pure {}
 }
 // ----
+// TypeError 1534: (146-156): Type too large for calldata.

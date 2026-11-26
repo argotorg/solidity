@@ -14,3 +14,5 @@ contract C {
     function g(S calldata) external pure {}
 }
 // ----
+// TypeError 1534: (208-218): Type too large for memory.
+// TypeError 1534: (252-262): Type too large for calldata.

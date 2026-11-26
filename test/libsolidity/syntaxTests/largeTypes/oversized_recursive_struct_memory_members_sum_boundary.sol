@@ -9,3 +9,4 @@ contract C {
     }
 }
 // ----
+// TypeError 1534: (113-123): Type too large for memory.

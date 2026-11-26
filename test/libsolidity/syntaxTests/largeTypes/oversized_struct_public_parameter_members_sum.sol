@@ -7,3 +7,4 @@ contract C {
     function f(P memory) public pure {}
 }
 // ----
+// TypeError 1534: (129-137): Type too large for memory.
