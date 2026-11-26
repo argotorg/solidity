@@ -1,0 +1,11 @@
+struct S {
+    S[] recursive;
+    uint[2**27 - 1] array;
+}
+contract C {
+    function f() internal pure {
+        S memory s;
+        s;
+    }
+}
+// ----
