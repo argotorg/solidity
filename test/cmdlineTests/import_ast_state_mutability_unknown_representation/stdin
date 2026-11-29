@@ -1,0 +1,48 @@
+{
+    "language": "SolidityAST",
+    "sources": {
+        "input.sol": {
+            "AST": {
+                "absolutePath": "input.sol",
+                "id": 19,
+                "nodeType": "SourceUnit",
+                "nodes": [
+                    {
+                        "body": {
+                            "id": 16,
+                            "nodeType": "Block",
+                            "src": "148:2:0",
+                            "statements": []
+                        },
+                        "functionSelector": "e5aa3d58",
+                        "id": 17,
+                        "implemented": true,
+                        "kind": "function",
+                        "modifiers": [],
+                        "name": "i",
+                        "nameLocation": "129:1:0",
+                        "nodeType": "FunctionDefinition",
+                        "parameters": {
+                            "id": 14,
+                            "nodeType": "ParameterList",
+                            "parameters": [],
+                            "src": "130:2:0"
+                        },
+                        "returnParameters": {
+                            "id": 15,
+                            "nodeType": "ParameterList",
+                            "parameters": [],
+                            "src": "148:0:0"
+                        },
+                        "scope": 18,
+                        "src": "120:30:0",
+                        "stateMutability": "whatever",
+                        "virtual": false,
+                        "visibility": "public"
+                    }
+                ],
+                "src": "0:153:0"
+            }
+        }
+    }
+}

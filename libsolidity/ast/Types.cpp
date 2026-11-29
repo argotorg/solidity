@@ -3120,7 +3120,7 @@ std::string FunctionType::richIdentifier() const
 	case Kind::MetaType: id += "metatype"; break;
 	case Kind::ERC7201: id += "erc7201"; break;
 	}
-	id += "_" + stateMutabilityToString(m_stateMutability);
+	id += "_" + stateMutabilityToABIString(m_stateMutability);
 	id += identifierList(m_parameterTypes) + "returns" + identifierList(m_returnParameterTypes);
 	if (gasSet())
 		id += "gas";

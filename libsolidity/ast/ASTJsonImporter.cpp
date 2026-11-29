@@ -39,6 +39,8 @@
 
 #include <range/v3/algorithm/find_if.hpp>
 
+#include <optional>
+
 namespace solidity::frontend
 {
 
@@ -1251,19 +1253,9 @@ StateMutability ASTJsonImporter::stateMutability(Json const& _node)
 	astAssert(member(_node, "stateMutability").is_string(), "StateMutability' expected to be string.");
 	std::string const mutabilityStr = member(_node, "stateMutability").get<std::string>();
 
-	if (mutabilityStr == "pure")
-		return StateMutability::Pure;
-	else if (mutabilityStr == "view")
-		return StateMutability::View;
-	else if (mutabilityStr == "nonpayable")
-		return StateMutability::NonPayable;
-	else if (mutabilityStr == "payable")
-		return StateMutability::Payable;
-	else
-		astAssert(false, "Unknown stateMutability");
-
-	// FIXME: Workaround for spurious GCC 12.1 warning (https://gcc.gnu.org/bugzilla/show_bug.cgi?id=105794)
-	util::unreachable();
+	std::optional<StateMutability> const mutability = stateMutabilityFromABIString(mutabilityStr);
+	astAssert(mutability.has_value(), "Unknown state mutability");
+	return *mutability;
 }
 
 }

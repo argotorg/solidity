@@ -1935,7 +1935,7 @@ void TypeChecker::typeCheckFallbackFunction(FunctionDefinition const& _function)
 			4575_error,
 			_function.location(),
 			"Fallback function must be payable or non-payable, but is \"" +
-			stateMutabilityToString(_function.stateMutability()) +
+			stateMutabilityToABIString(_function.stateMutability()) +
 			"\"."
 		);
 	if (_function.visibility() != Visibility::External)
@@ -1969,7 +1969,7 @@ void TypeChecker::typeCheckConstructor(FunctionDefinition const& _function)
 			1558_error,
 			_function.location(),
 			"Constructor must be payable or non-payable, but is \"" +
-			stateMutabilityToString(_function.stateMutability()) +
+			stateMutabilityToABIString(_function.stateMutability()) +
 			"\"."
 		);
 	if (!_function.noVisibilitySpecified())

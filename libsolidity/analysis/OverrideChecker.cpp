@@ -653,9 +653,9 @@ void OverrideChecker::checkOverride(OverrideProxy const& _overriding, OverridePr
 				"Overriding " +
 				_overriding.astNodeName() +
 				" changes state mutability from \"" +
-				stateMutabilityToString(_super.stateMutability()) +
+				stateMutabilityToABIString(_super.stateMutability()) +
 				"\" to \"" +
-				stateMutabilityToString(_overriding.stateMutability()) +
+				stateMutabilityToABIString(_overriding.stateMutability()) +
 				"\"."
 			);
 	}

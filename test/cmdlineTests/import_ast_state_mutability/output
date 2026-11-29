@@ -1,0 +1,4 @@
+
+======= input.sol:C =======
+Contract JSON ABI
+[{"inputs":[],"name":"f","outputs":[],"stateMutability":"pure","type":"function"},{"inputs":[],"name":"g","outputs":[],"stateMutability":"view","type":"function"},{"inputs":[],"name":"h","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"i","outputs":[],"stateMutability":"payable","type":"function"}]
