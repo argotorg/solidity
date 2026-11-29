@@ -977,19 +977,22 @@ Token Scanner::scanNumber(char _charSeen)
 				if (!m_source.isPastEndOfInput(1) && m_source.get(1) == '_')
 				{
 					// Assume the input may be a floating point number with leading '_' in fraction part.
-					// Recover by consuming it all but returning `Illegal` right away.
+					// Recover by consuming the fraction part; the underscore is reported by the SyntaxChecker.
 					addLiteralCharAndAdvance(); // '.'
 					addLiteralCharAndAdvance(); // '_'
 					scanDecimalDigits();
 				}
-				if (m_source.isPastEndOfInput() || !isDecimalDigit(m_source.get(1)))
+				else
 				{
-					// A '.' has to be followed by a number.
-					literal.complete();
-					return Token::Number;
+					if (m_source.isPastEndOfInput() || !isDecimalDigit(m_source.get(1)))
+					{
+						// A '.' has to be followed by a number.
+						literal.complete();
+						return Token::Number;
+					}
+					addLiteralCharAndAdvance();
+					scanDecimalDigits();
 				}
-				addLiteralCharAndAdvance();
-				scanDecimalDigits();
 			}
 		}
 	}
