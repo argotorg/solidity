@@ -105,23 +105,20 @@ void YulStack::optimize(bool _viaSSACFG)
 			if (!m_optimiserSettings.runYulOptimiser)
 			{
 				// Yul optimizer disabled, but empty sequence (:) explicitly provided
-				if (OptimiserSuite::isEmptyOptimizerSequence(m_optimiserSettings.yulOptimiserSteps + ":" + m_optimiserSettings.yulOptimiserCleanupSteps))
+				if (OptimiserSuite::isEmptyOptimizerSequence(m_optimiserSettings.yulOptimiserSequence.toString()))
 					return std::make_tuple(true, "", "");
 				// Yul optimizer disabled, and no sequence explicitly provided (assumes default sequence)
 				else
 				{
-					yulAssert(
-						m_optimiserSettings.yulOptimiserSteps == OptimiserSettings::DefaultYulOptimiserSteps &&
-						m_optimiserSettings.yulOptimiserCleanupSteps == OptimiserSettings::DefaultYulOptimiserCleanupSteps
-					);
+					yulAssert(m_optimiserSettings.yulOptimiserSequence.isDefault());
 					// Defaults are the minimum necessary to avoid running into "Stack too deep" constantly.
 					return std::make_tuple(true, "u", "");
 				}
 			}
 			return std::make_tuple(
 				m_optimiserSettings.optimizeStackAllocation,
-				m_optimiserSettings.yulOptimiserSteps,
-				m_optimiserSettings.yulOptimiserCleanupSteps
+				std::string(m_optimiserSettings.yulOptimiserSequence.steps()),
+				std::string(m_optimiserSettings.yulOptimiserSequence.cleanupSteps())
 			);
 		}();
 

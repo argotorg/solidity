@@ -270,16 +270,7 @@ OptimiserSettings CommandLineOptions::optimiserSettings() const
 		settings.expectedExecutionsPerDeployment = optimizer.expectedExecutionsPerDeployment.value();
 
 	if (optimizer.yulSteps.has_value())
-	{
-		std::string const fullSequence = optimizer.yulSteps.value();
-		auto const delimiterPos = fullSequence.find(":");
-		settings.yulOptimiserSteps = fullSequence.substr(0, delimiterPos);
-
-		if (delimiterPos != std::string::npos)
-			settings.yulOptimiserCleanupSteps = fullSequence.substr(delimiterPos + 1);
-		else
-			solAssert(settings.yulOptimiserCleanupSteps == OptimiserSettings::DefaultYulOptimiserCleanupSteps);
-	}
+		settings.yulOptimiserSequence = OptimiserSettings::YulOptimiserSequence::parse(optimizer.yulSteps.value());
 
 	return settings;
 }

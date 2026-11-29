@@ -546,8 +546,8 @@ void CompilerContext::optimizeYul(yul::Object& _object, OptimiserSettings const&
 		&meter,
 		_object,
 		_optimiserSettings.optimizeStackAllocation,
-		_optimiserSettings.yulOptimiserSteps,
-		_optimiserSettings.yulOptimiserCleanupSteps,
+		_optimiserSettings.yulOptimiserSequence.steps(),
+		_optimiserSettings.yulOptimiserSequence.cleanupSteps(),
 		isCreation? std::nullopt : std::make_optional(_optimiserSettings.expectedExecutionsPerDeployment),
 		_externalIdentifiers
 	);
