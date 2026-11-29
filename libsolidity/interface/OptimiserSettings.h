@@ -76,13 +76,13 @@ struct OptimiserSettings
 
 		"Trpeu"                        // Run functional expression inliner
 		"xcL"                          // Split expressions and simplify
-		"vi"                           // Run full inliner
+		"viu"                          // Run full inliner and prune unused code
 		"caLSsTFtDnca[r]uc"            // SSA plus simplify
 
 		"sCTUt"
-		"vif"                          // Run full inliner
+		"viuf"                         // Run full inliner and prune unused code
 		"x[scCTUt] TtnDu"              // Perform structural simplification
-		"vi"                           // Run full inliner
+		"viu"                          // Run full inliner and prune unused code
 		"xa[r]cE"                      // Turn into SSA once more and share subexpressions
 
 		"jul[j] O";                    // Join expressions and prune unused code
