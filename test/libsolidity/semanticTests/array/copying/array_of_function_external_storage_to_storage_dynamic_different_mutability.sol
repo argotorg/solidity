@@ -48,6 +48,6 @@ contract C {
 // gas irOptimized: 104235
 // gas legacy: 110911
 // gas legacyOptimized: 104365
-// gas ssaCFGOptimized: 104375
+// gas ssaCFGOptimized: 104454
 // copyInternalArrayOfFunctionType() -> true
 // gas legacy: 36121

@@ -542,12 +542,14 @@ void CompilerContext::optimizeYul(yul::Object& _object, OptimiserSettings const&
 
 	bool const isCreation = runtimeContext() != nullptr;
 	yul::GasMeter meter(*evmDialect, isCreation, _optimiserSettings.expectedExecutionsPerDeployment);
+	// The legacy pipeline shares its default sequence with the IR pipeline
+	OptimiserSettings::YulOptimiserSequence::Pipeline constexpr pipeline = OptimiserSettings::YulOptimiserSequence::Pipeline::IR;
 	yul::OptimiserSuite::run(
 		&meter,
 		_object,
 		_optimiserSettings.optimizeStackAllocation,
-		_optimiserSettings.yulOptimiserSequence.steps(),
-		_optimiserSettings.yulOptimiserSequence.cleanupSteps(),
+		_optimiserSettings.yulOptimiserSequence.steps(pipeline),
+		_optimiserSettings.yulOptimiserSequence.cleanupSteps(pipeline),
 		isCreation? std::nullopt : std::make_optional(_optimiserSettings.expectedExecutionsPerDeployment),
 		_externalIdentifiers
 	);

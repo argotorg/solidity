@@ -507,7 +507,9 @@ BOOST_AUTO_TEST_CASE(metadata_optimiser_sequence)
 		BOOST_CHECK(metadataJson["settings"]["optimizer"]["details"]["yulDetails"].contains("optimizerSteps"));
 
 		std::string const metadataOptimizerSteps = metadataJson["settings"]["optimizer"]["details"]["yulDetails"]["optimizerSteps"].get<std::string>();
-		std::string const expectedMetadataOptimiserSteps = _optimizerSettings.yulOptimiserSequence.toString();
+		std::string const expectedMetadataOptimiserSteps = _optimizerSettings.yulOptimiserSequence.toString(
+			OptimiserSettings::YulOptimiserSequence::Pipeline::IR
+		);
 		BOOST_CHECK_EQUAL(metadataOptimizerSteps, expectedMetadataOptimiserSteps);
 	};
 
