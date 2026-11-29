@@ -124,6 +124,8 @@ set(libsolidity_sources
     libsolidity/ViewPureChecker.cpp
     libsolidity/analysis/FunctionCallGraph.cpp
     libsolidity/interface/FileReader.cpp
+    libsolidity/interface/input/CompilerInputTests.cpp
+    libsolidity/interface/output/CompilerOutputTests.cpp
     libsolidity/ASTPropertyTest.h
     libsolidity/ASTPropertyTest.cpp
 )
@@ -137,9 +139,9 @@ set(libsolidity_util_sources
     libsolidity/util/Common.h
     libsolidity/util/ContractABIUtils.cpp
     libsolidity/util/ContractABIUtils.h
-    libsolidity/util/SoltestErrors.h
+	libsolidity/util/SoltestErrors.h
     libsolidity/util/SoltestTypes.h
-    libsolidity/util/TestFileParser.cpp
+	libsolidity/util/TestFileParser.cpp
     libsolidity/util/TestFileParser.h
     libsolidity/util/TestFileParserTests.cpp
     libsolidity/util/TestFunctionCall.cpp
