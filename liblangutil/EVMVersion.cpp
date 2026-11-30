@@ -44,6 +44,8 @@ bool EVMVersion::hasOpcode(Instruction _opcode) const
 		return hasBlobBaseFee();
 	case Instruction::SLOTNUM:
 		return hasSlotNum();
+	case Instruction::PUSH0:
+		return hasPush0();
 	case Instruction::MCOPY:
 		return hasMcopy();
 	case Instruction::TSTORE:
