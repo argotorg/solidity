@@ -86,16 +86,19 @@ BOOST_AUTO_TEST_CASE(metadata_hash_conversions)
 
 	for (auto&& [value, name]: metadataHashStrings.entries)
 	{
-		BOOST_CHECK_EQUAL(metadataHashToString(value), name);
-		BOOST_CHECK(metadataHashFromString(name) == value);
+		BOOST_CHECK_EQUAL(util::enums::toString(value, metadataHashStrings), name);
+		BOOST_CHECK(
+			util::enums::fromString<MetadataHash>(name, metadataHashStrings) ==
+			std::optional{value}
+		);
 	}
 
 	// Unknown strings (wrong case, empty, old CLI alias) must not parse.
-	BOOST_CHECK(!metadataHashFromString("").has_value());
-	BOOST_CHECK(!metadataHashFromString("IPFS").has_value());
-	BOOST_CHECK(!metadataHashFromString("swarm").has_value());
-	BOOST_CHECK(!metadataHashFromString("bzzr0").has_value());
-	BOOST_CHECK(!metadataHashFromString("ipfs ").has_value());
+	BOOST_CHECK(!util::enums::fromString<MetadataHash>("", metadataHashStrings).has_value());
+	BOOST_CHECK(!util::enums::fromString<MetadataHash>("IPFS", metadataHashStrings).has_value());
+	BOOST_CHECK(!util::enums::fromString<MetadataHash>("swarm", metadataHashStrings).has_value());
+	BOOST_CHECK(!util::enums::fromString<MetadataHash>("bzzr0", metadataHashStrings).has_value());
+	BOOST_CHECK(!util::enums::fromString<MetadataHash>("ipfs ", metadataHashStrings).has_value());
 }
 
 BOOST_AUTO_TEST_CASE(metadata_stamp)

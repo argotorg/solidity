@@ -573,7 +573,7 @@ std::optional<Json> checkMetadataKeys(Json const& _input, std::optional<Metadata
 
 		if (_input.contains("bytecodeHash"))
 		{
-			auto metadataHash = metadataHashFromString(_input["bytecodeHash"].get<std::string>());
+			auto metadataHash = util::enums::fromString<MetadataHash>(_input["bytecodeHash"].get<std::string>(), metadataHashStrings);
 			if (!metadataHash)
 				return formatFatalError(
 					Error::Type::JSONError,
