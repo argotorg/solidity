@@ -663,8 +663,6 @@ bool CompilerStack::analyzeLegacy(bool _noErrorsSoFar)
 		// Run SMTChecker
 
 		auto allSources = util::applyMap(m_sourceOrder, [](Source const* _source) { return _source->ast; });
-		if (ModelChecker::isPragmaPresent(allSources))
-			m_modelCheckerSettings.engine = ModelCheckerEngine::All();
 
 		// m_modelCheckerSettings is spread to engines and solver interfaces,
 		// so we need to check whether the enabled ones are available before building the classes.
@@ -1524,14 +1522,6 @@ void CompilerStack::generateIR(ContractDefinition const& _contract, bool _unopti
 		return;
 	}
 
-	if (!*_contract.sourceUnit().annotation().useABICoderV2)
-		m_errorReporter.warning(
-			2066_error,
-			_contract.location(),
-			"Contract requests the ABI coder v1, which is incompatible with the IR. "
-			"Using ABI coder v2 instead."
-		);
-
 	std::string dependenciesSource;
 	for (auto const& [dependency, referencee]: _contract.annotation().contractDependencies)
 		generateIR(*dependency, _unoptimizedOnly);
@@ -1681,10 +1671,14 @@ std::string CompilerStack::createMetadata(Contract const& _contract, bool _forIR
 	static_assert(std::is_same_v<decltype(m_optimiserSettings.expectedExecutionsPerDeployment), Json::number_unsigned_t>);
 	meta["settings"]["optimizer"]["runs"] = m_optimiserSettings.expectedExecutionsPerDeployment;
 
+	using Pipeline = OptimiserSettings::YulOptimiserSequence::Pipeline;
+	Pipeline const yulOptimiserPipeline = m_viaSSACFG ? Pipeline::SSACFG : Pipeline::IR;
 	/// Backwards compatibility: If set to one of the default settings, do not provide details.
 	OptimiserSettings settingsWithoutRuns = m_optimiserSettings;
 	// reset to default
 	settingsWithoutRuns.expectedExecutionsPerDeployment = OptimiserSettings::minimal().expectedExecutionsPerDeployment;
+	if (m_optimiserSettings.yulOptimiserSequence.isDefault(yulOptimiserPipeline))
+		settingsWithoutRuns.yulOptimiserSequence = {};
 	if (settingsWithoutRuns == OptimiserSettings::minimal())
 		meta["settings"]["optimizer"]["enabled"] = false;
 	else if (settingsWithoutRuns == OptimiserSettings::standard())
@@ -1706,9 +1700,9 @@ std::string CompilerStack::createMetadata(Contract const& _contract, bool _forIR
 		{
 			details["yulDetails"] = Json::object();
 			details["yulDetails"]["stackAllocation"] = m_optimiserSettings.optimizeStackAllocation;
-			details["yulDetails"]["optimizerSteps"] = m_optimiserSettings.yulOptimiserSteps + ":" + m_optimiserSettings.yulOptimiserCleanupSteps;
+			details["yulDetails"]["optimizerSteps"] = m_optimiserSettings.yulOptimiserSequence.toString(yulOptimiserPipeline);
 		}
-		else if (OptimiserSuite::isEmptyOptimizerSequence(m_optimiserSettings.yulOptimiserSteps + ":" + m_optimiserSettings.yulOptimiserCleanupSteps))
+		else if (OptimiserSuite::isEmptyOptimizerSequence(m_optimiserSettings.yulOptimiserSequence.toString(yulOptimiserPipeline)))
 		{
 			solAssert(m_optimiserSettings.optimizeStackAllocation == false);
 			details["yulDetails"] = Json::object();
@@ -1717,8 +1711,7 @@ std::string CompilerStack::createMetadata(Contract const& _contract, bool _forIR
 		else
 		{
 			solAssert(m_optimiserSettings.optimizeStackAllocation == false);
-			solAssert(m_optimiserSettings.yulOptimiserSteps == OptimiserSettings::DefaultYulOptimiserSteps);
-			solAssert(m_optimiserSettings.yulOptimiserCleanupSteps == OptimiserSettings::DefaultYulOptimiserCleanupSteps);
+			solAssert(m_optimiserSettings.yulOptimiserSequence.isDefault(yulOptimiserPipeline));
 		}
 
 		meta["settings"]["optimizer"]["details"] = std::move(details);

@@ -490,7 +490,7 @@ std::optional<Json> checkSettingsKeys(Json const& _input)
 
 std::optional<Json> checkModelCheckerSettingsKeys(Json const& _input)
 {
-	static std::set<std::string> keys{"bmcLoopIterations", "contracts", "divModNoSlacks", "engine", "extCalls", "invariants", "printQuery", "showProvedSafe", "showUnproved", "showUnsupported", "solvers", "targets", "timeout"};
+	static std::set<std::string> keys{"contracts", "divModNoSlacks", "engine", "extCalls", "invariants", "printQuery", "showProvedSafe", "showUnproved", "showUnsupported", "solvers", "targets", "timeout"};
 	return checkKeys(_input, keys, "modelChecker");
 }
 
@@ -517,7 +517,7 @@ std::optional<Json> checkOptimizerDetail(Json const& _details, std::string const
 	return {};
 }
 
-std::optional<Json> checkOptimizerDetailSteps(Json const& _details, std::string const& _name, std::string& _optimiserSetting, std::string& _cleanupSetting, bool _runYulOptimizer)
+std::optional<Json> checkOptimizerDetailSteps(Json const& _details, std::string const& _name, OptimiserSettings::YulOptimiserSequence& _setting, bool _runYulOptimizer)
 {
 	if (_details.contains(_name))
 	{
@@ -544,13 +544,7 @@ std::optional<Json> checkOptimizerDetailSteps(Json const& _details, std::string 
 				);
 			}
 
-			auto const delimiterPos = fullSequence.find(":");
-			_optimiserSetting = fullSequence.substr(0, delimiterPos);
-
-			if (delimiterPos != std::string::npos)
-				_cleanupSetting = fullSequence.substr(delimiterPos + 1);
-			else
-				solAssert(_cleanupSetting == OptimiserSettings::DefaultYulOptimiserCleanupSteps);
+			_setting = OptimiserSettings::YulOptimiserSequence::parse(fullSequence);
 		}
 		else
 			return formatFatalError(Error::Type::JSONError, "\"settings.optimizer.details." + _name + "\" must be a string");
@@ -674,7 +668,7 @@ std::variant<OptimiserSettings, Json> parseOptimizerSettings(std::string_view co
 			{
 				if (checkKeys(details["yulDetails"], {"optimizerSteps"}, "settings.optimizer.details.yulDetails"))
 					return formatFatalError(Error::Type::JSONError, "Only optimizerSteps can be set in yulDetails when Yul optimizer is disabled.");
-				if (auto error = checkOptimizerDetailSteps(details["yulDetails"], "optimizerSteps", settings.yulOptimiserSteps, settings.yulOptimiserCleanupSteps, settings.runYulOptimiser))
+				if (auto error = checkOptimizerDetailSteps(details["yulDetails"], "optimizerSteps", settings.yulOptimiserSequence, settings.runYulOptimiser))
 					return *error;
 				return {std::move(settings)};
 			}
@@ -683,7 +677,7 @@ std::variant<OptimiserSettings, Json> parseOptimizerSettings(std::string_view co
 				return *result;
 			if (auto error = checkOptimizerDetail(details["yulDetails"], "stackAllocation", settings.optimizeStackAllocation))
 				return *error;
-			if (auto error = checkOptimizerDetailSteps(details["yulDetails"], "optimizerSteps", settings.yulOptimiserSteps, settings.yulOptimiserCleanupSteps, settings.runYulOptimiser))
+			if (auto error = checkOptimizerDetailSteps(details["yulDetails"], "optimizerSteps", settings.yulOptimiserSequence, settings.runYulOptimiser))
 				return *error;
 		}
 	}
@@ -1000,6 +994,12 @@ std::variant<StandardCompiler::InputsAndSettings, Json> StandardCompiler::parseI
 	else
 		ret.optimiserSettings = OptimiserSettings::minimal();
 
+	if (ret.viaSSACFG && ret.optimiserSettings.runYulOptimiser && !ret.optimiserSettings.optimizeStackAllocation)
+		return formatFatalError(
+			Error::Type::JSONError,
+			"\"settings.viaSSACFG\" cannot be used with \"settings.optimizer.details.yulDetails.stackAllocation\" disabled."
+		);
+
 	Json const& jsonLibraries = settings.value("libraries", Json::object());
 	if (!jsonLibraries.is_object())
 		return formatFatalError(Error::Type::JSONError, "\"libraries\" is not a JSON object.");
@@ -1136,16 +1136,6 @@ std::variant<StandardCompiler::InputsAndSettings, Json> StandardCompiler::parseI
 		if (!engine)
 			return formatFatalError(Error::Type::JSONError, "Invalid model checker engine requested.");
 		ret.modelCheckerSettings.engine = *engine;
-	}
-
-	if (modelCheckerSettings.contains("bmcLoopIterations"))
-	{
-		if (!ret.modelCheckerSettings.engine.bmc)
-			return formatFatalError(Error::Type::JSONError, "settings.modelChecker.bmcLoopIterations requires the BMC engine to be enabled.");
-		if (modelCheckerSettings["bmcLoopIterations"].is_number_unsigned())
-			ret.modelCheckerSettings.bmcLoopIterations = modelCheckerSettings["bmcLoopIterations"].get<unsigned>();
-		else
-			return formatFatalError(Error::Type::JSONError, "settings.modelChecker.bmcLoopIterations must be an unsigned integer.");
 	}
 
 	if (modelCheckerSettings.contains("extCalls"))

@@ -1,4 +1,4 @@
-pragma solidity >=0.4.0 <0.9.0;
+pragma solidity >=0.4.0 <0.10.0;
 
 contract ERC20 {
     event Transfer(address indexed from, address indexed to, uint256 value);
@@ -102,8 +102,8 @@ contract ERC20 {
 // gas legacy code: 647600
 // gas legacyOptimized: 126934
 // gas legacyOptimized code: 282000
-// gas ssaCFGOptimized: 122043
-// gas ssaCFGOptimized code: 241000
+// gas ssaCFGOptimized: 121589
+// gas ssaCFGOptimized code: 235400
 // totalSupply() -> 20
 // gas irOptimized: 23331
 // gas legacy: 23519

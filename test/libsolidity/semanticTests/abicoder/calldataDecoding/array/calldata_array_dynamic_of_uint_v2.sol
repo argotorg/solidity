@@ -14,8 +14,6 @@ contract C {
         return true;
     }
 }
-// ====
-// EVMVersion: >homestead
 // ----
 // f(uint256[][1]): 32, 32, 0 -> true
 // f(uint256[][1]): 32, 32, 1, 42 -> true
@@ -23,4 +21,4 @@ contract C {
 // gas irOptimized: 120969
 // gas legacy: 98324
 // gas legacyOptimized: 94348
-// gas ssaCFGOptimized: 118963
+// gas ssaCFGOptimized: 115084

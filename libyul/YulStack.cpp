@@ -91,6 +91,8 @@ void YulStack::optimize(bool _viaSSACFG)
 {
 	yulAssert(m_stackState >= AnalysisSuccessful, "Analysis was not successful.");
 	yulAssert(m_parserResult);
+	if (_viaSSACFG && m_optimiserSettings.runYulOptimiser)
+		yulAssert(m_optimiserSettings.optimizeStackAllocation, "The SSA CFG code transform requires stack allocation.");
 
 	try
 	{
@@ -100,28 +102,27 @@ void YulStack::optimize(bool _viaSSACFG)
 		)
 			return;
 
+		using Pipeline = OptimiserSettings::YulOptimiserSequence::Pipeline;
+		Pipeline const pipeline = _viaSSACFG ? Pipeline::SSACFG : Pipeline::IR;
 		auto [optimizeStackAllocation, yulOptimiserSteps, yulOptimiserCleanupSteps] = [&]() -> std::tuple<bool, std::string, std::string>
 		{
 			if (!m_optimiserSettings.runYulOptimiser)
 			{
 				// Yul optimizer disabled, but empty sequence (:) explicitly provided
-				if (OptimiserSuite::isEmptyOptimizerSequence(m_optimiserSettings.yulOptimiserSteps + ":" + m_optimiserSettings.yulOptimiserCleanupSteps))
+				if (OptimiserSuite::isEmptyOptimizerSequence(m_optimiserSettings.yulOptimiserSequence.toString(pipeline)))
 					return std::make_tuple(true, "", "");
 				// Yul optimizer disabled, and no sequence explicitly provided (assumes default sequence)
 				else
 				{
-					yulAssert(
-						m_optimiserSettings.yulOptimiserSteps == OptimiserSettings::DefaultYulOptimiserSteps &&
-						m_optimiserSettings.yulOptimiserCleanupSteps == OptimiserSettings::DefaultYulOptimiserCleanupSteps
-					);
+					yulAssert(m_optimiserSettings.yulOptimiserSequence.isDefault(pipeline));
 					// Defaults are the minimum necessary to avoid running into "Stack too deep" constantly.
 					return std::make_tuple(true, "u", "");
 				}
 			}
 			return std::make_tuple(
 				m_optimiserSettings.optimizeStackAllocation,
-				m_optimiserSettings.yulOptimiserSteps,
-				m_optimiserSettings.yulOptimiserCleanupSteps
+				std::string(m_optimiserSettings.yulOptimiserSequence.steps(pipeline)),
+				std::string(m_optimiserSettings.yulOptimiserSequence.cleanupSteps(pipeline))
 			);
 		}();
 

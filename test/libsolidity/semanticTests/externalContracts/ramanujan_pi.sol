@@ -39,8 +39,8 @@ contract test {
 // gas legacy code: 523600
 // gas legacyOptimized: 82667
 // gas legacyOptimized code: 369200
-// gas ssaCFGOptimized: 77884
-// gas ssaCFGOptimized code: 312200
+// gas ssaCFGOptimized: 77792
+// gas ssaCFGOptimized code: 311200
 // prb_pi() -> 3141592656369545286
 // gas irOptimized: 55033
 // gas legacy: 100657
