@@ -1,0 +1,21 @@
+{
+	"language": "Solidity",
+	"sources": {
+		"C": {"urls": ["in.sol"]}
+	},
+	"settings": {
+		"experimental": true,
+		"viaSSACFG": true,
+		"optimizer": {
+			"enabled": true,
+			"details": {
+				"yulDetails": {
+					"optimizerSteps": "dfDvulfnTUtnIfxa[r]EscLMVcul [j]Trpeulxa[r]cLvifMCTUca[r]LSsTFOtfDnca[r]IulcscCTUtvifMx[scCTUt] TOntnfDIulvifMjmul[jul] VcTOcul jmul:fDnTOcmuO"
+				}
+			}
+		},
+		"outputSelection": {
+			"*": {"*": ["metadata"]}
+		}
+	}
+}

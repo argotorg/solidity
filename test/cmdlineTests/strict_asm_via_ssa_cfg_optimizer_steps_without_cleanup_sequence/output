@@ -1,0 +1,14 @@
+
+======= input.yul (EVM) =======
+
+Pretty printed source:
+object "object" {
+    code {
+        {
+            sstore(0, calldataload(0))
+            revert(0, 0)
+            sstore(1, 2)
+        }
+    }
+}
+

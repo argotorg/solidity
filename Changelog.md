@@ -21,6 +21,7 @@ Compiler Features:
 * Commandline Interface: Remove the experimental `--ethdebug-resources` and `--ethdebug-compilation` outputs from assembler mode.
 * Standard JSON Interface: Remove the experimental `ethdebug.resources` and `ethdebug.compilation` outputs for Yul input.
 * Standard JSON Interface: Report an error when the experimental `viaSSACFG` setting is used with `optimizer.details.yulDetails.stackAllocation` disabled.
+* Yul Optimizer: Use a separate default step sequence for the experimental SSA CFG pipeline when no sequence is given.
 
 
 ### 0.8.39 (2026-11-19)
