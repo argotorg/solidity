@@ -270,7 +270,12 @@ unsigned SemVerMatchExpressionParser::parseVersionPart()
 	if (c == 'x' || c == 'X' || c == '*')
 		return unsigned(-1);
 	else if (c == '0')
+	{
+		// If we skip to the next token, the current number is terminated.
+		if (m_pos == startPos && '0' <= currentChar() && currentChar() <= '9')
+			solThrow(SemVerError, "Leading zeros are not allowed in version numbers.");
 		return 0;
+	}
 	else if ('1' <= c && c <= '9')
 	{
 		auto v = static_cast<unsigned>(c - '0');

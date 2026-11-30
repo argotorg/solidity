@@ -37,6 +37,10 @@ This section lists changes that might cause existing contracts to not compile an
 * Leading zeros are no longer allowed in the exponent of number literals in scientific notation (e.g. ``1e010``).
   Such exponents were previously interpreted as octal numbers, so ``1e010`` meant ``1e8``.
 
+* Leading zeros are no longer allowed in the version numbers of version pragmas (e.g. ``pragma solidity >=0.08.0;``).
+  Such version numbers were not parsed correctly: depending on the pragma, they made it reject every compiler version
+  or match a different range than intended (e.g. ``^0.8.00`` was accepted).
+
 Interface Changes
 =================
 
@@ -70,4 +74,6 @@ How to update your code
 
 * Remove leading zeros from the exponent of number literals in scientific notation.
   Keep in mind that the old value was read as octal: ``1e010`` meant ``1e8``, so write ``1e8`` to keep the old value.
+
+* Remove leading zeros from the version numbers in version pragmas, e.g. write ``pragma solidity >=0.8.0;`` instead of ``pragma solidity >=0.08.0;``.
 
