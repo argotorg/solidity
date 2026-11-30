@@ -1696,9 +1696,9 @@ std::string CompilerStack::createMetadata(Contract const& _contract, bool _forIR
 		{
 			details["yulDetails"] = Json::object();
 			details["yulDetails"]["stackAllocation"] = m_optimiserSettings.optimizeStackAllocation;
-			details["yulDetails"]["optimizerSteps"] = m_optimiserSettings.yulOptimiserSteps + ":" + m_optimiserSettings.yulOptimiserCleanupSteps;
+			details["yulDetails"]["optimizerSteps"] = m_optimiserSettings.yulOptimiserSequence.toString();
 		}
-		else if (OptimiserSuite::isEmptyOptimizerSequence(m_optimiserSettings.yulOptimiserSteps + ":" + m_optimiserSettings.yulOptimiserCleanupSteps))
+		else if (OptimiserSuite::isEmptyOptimizerSequence(m_optimiserSettings.yulOptimiserSequence.toString()))
 		{
 			solAssert(m_optimiserSettings.optimizeStackAllocation == false);
 			details["yulDetails"] = Json::object();
@@ -1707,8 +1707,7 @@ std::string CompilerStack::createMetadata(Contract const& _contract, bool _forIR
 		else
 		{
 			solAssert(m_optimiserSettings.optimizeStackAllocation == false);
-			solAssert(m_optimiserSettings.yulOptimiserSteps == OptimiserSettings::DefaultYulOptimiserSteps);
-			solAssert(m_optimiserSettings.yulOptimiserCleanupSteps == OptimiserSettings::DefaultYulOptimiserCleanupSteps);
+			solAssert(m_optimiserSettings.yulOptimiserSequence.isDefault());
 		}
 
 		meta["settings"]["optimizer"]["details"] = std::move(details);

@@ -517,7 +517,7 @@ std::optional<Json> checkOptimizerDetail(Json const& _details, std::string const
 	return {};
 }
 
-std::optional<Json> checkOptimizerDetailSteps(Json const& _details, std::string const& _name, std::string& _optimiserSetting, std::string& _cleanupSetting, bool _runYulOptimizer)
+std::optional<Json> checkOptimizerDetailSteps(Json const& _details, std::string const& _name, OptimiserSettings::YulOptimiserSequence& _setting, bool _runYulOptimizer)
 {
 	if (_details.contains(_name))
 	{
@@ -544,13 +544,7 @@ std::optional<Json> checkOptimizerDetailSteps(Json const& _details, std::string 
 				);
 			}
 
-			auto const delimiterPos = fullSequence.find(":");
-			_optimiserSetting = fullSequence.substr(0, delimiterPos);
-
-			if (delimiterPos != std::string::npos)
-				_cleanupSetting = fullSequence.substr(delimiterPos + 1);
-			else
-				solAssert(_cleanupSetting == OptimiserSettings::DefaultYulOptimiserCleanupSteps);
+			_setting = OptimiserSettings::YulOptimiserSequence::parse(fullSequence);
 		}
 		else
 			return formatFatalError(Error::Type::JSONError, "\"settings.optimizer.details." + _name + "\" must be a string");
@@ -674,7 +668,7 @@ std::variant<OptimiserSettings, Json> parseOptimizerSettings(std::string_view co
 			{
 				if (checkKeys(details["yulDetails"], {"optimizerSteps"}, "settings.optimizer.details.yulDetails"))
 					return formatFatalError(Error::Type::JSONError, "Only optimizerSteps can be set in yulDetails when Yul optimizer is disabled.");
-				if (auto error = checkOptimizerDetailSteps(details["yulDetails"], "optimizerSteps", settings.yulOptimiserSteps, settings.yulOptimiserCleanupSteps, settings.runYulOptimiser))
+				if (auto error = checkOptimizerDetailSteps(details["yulDetails"], "optimizerSteps", settings.yulOptimiserSequence, settings.runYulOptimiser))
 					return *error;
 				return {std::move(settings)};
 			}
@@ -683,7 +677,7 @@ std::variant<OptimiserSettings, Json> parseOptimizerSettings(std::string_view co
 				return *result;
 			if (auto error = checkOptimizerDetail(details["yulDetails"], "stackAllocation", settings.optimizeStackAllocation))
 				return *error;
-			if (auto error = checkOptimizerDetailSteps(details["yulDetails"], "optimizerSteps", settings.yulOptimiserSteps, settings.yulOptimiserCleanupSteps, settings.runYulOptimiser))
+			if (auto error = checkOptimizerDetailSteps(details["yulDetails"], "optimizerSteps", settings.yulOptimiserSequence, settings.runYulOptimiser))
 				return *error;
 		}
 	}
