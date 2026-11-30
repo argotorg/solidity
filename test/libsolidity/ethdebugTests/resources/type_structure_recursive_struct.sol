@@ -13,10 +13,15 @@ contract C {
 // .resources.types.t_array$_t_struct$_Node_$13_storage_$dyn_storage.contains.type.id: t_struct$_Node_$13_storage
 // .resources.types.t_mapping$_t_uint256_$_t_struct$_Node_$13_storage_$.contains.key.type.id: t_uint256
 // .resources.types.t_mapping$_t_uint256_$_t_struct$_Node_$13_storage_$.contains.value.type.id: t_struct$_Node_$13_storage
-// .resources.types.t_struct$_Node_$13_storage.contains | length: 3
-// .resources.types.t_struct$_Node_$13_storage.contains[0].name: value
-// .resources.types.t_struct$_Node_$13_storage.contains[0].type.id: t_uint256
-// .resources.types.t_struct$_Node_$13_storage.contains[1].name: children
-// .resources.types.t_struct$_Node_$13_storage.contains[1].type.id: t_array$_t_struct$_Node_$13_storage_$dyn_storage
-// .resources.types.t_struct$_Node_$13_storage.contains[2].name: byKey
-// .resources.types.t_struct$_Node_$13_storage.contains[2].type.id: t_mapping$_t_uint256_$_t_struct$_Node_$13_storage_$
+// .resources.types.t_struct$_Node_$13_storage | compact: {
+//     "contains | compact": [
+//         "value: t_uint256",
+//         "children: t_array$_t_struct$_Node_$13_storage_$dyn_storage",
+//         "byKey: t_mapping$_t_uint256_$_t_struct$_Node_$13_storage_$"
+//     ],
+//     "definition": {
+//         "location | compact": "source 0, 59+91",
+//         "name": "Node"
+//     },
+//     "kind": "struct"
+// }

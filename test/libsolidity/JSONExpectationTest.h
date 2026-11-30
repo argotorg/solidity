@@ -97,6 +97,8 @@ protected:
 		std::string_view _outputName
 	) const = 0;
 
+	virtual Json applyFilter(Json const& _json, std::string_view _filter) const;
+
 private:
 	void parseExpectations(std::istream& _stream);
 	Expectation parseSingleLineExpectation(std::string_view _line, std::istream& _stream);
@@ -104,7 +106,6 @@ private:
 	Json extractMultiLineExpectationJSON(std::istream& _stream, std::string _rawJSON = "");
 
 	std::optional<Json> resolvePath(Json const& _json, std::string_view _path) const;
-	Json applyFilter(Json const& _json, std::string_view _filter) const;
 	std::string formatValueAs(Json const& _value) const;
 	void applyPlaceholders(Json const& _expected, Json& _obtained) const;
 	std::string formatExpectations(std::vector<Expectation> const& _expectations) const;

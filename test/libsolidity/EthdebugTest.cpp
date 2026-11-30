@@ -26,6 +26,7 @@
 #include <boost/throw_exception.hpp>
 
 #include <algorithm>
+#include <array>
 #include <stdexcept>
 
 using namespace solidity;
@@ -33,6 +34,156 @@ using namespace solidity::frontend;
 using namespace solidity::frontend::test;
 using namespace solidity::langutil;
 using namespace std::string_literals;
+
+namespace
+{
+
+std::optional<std::string> compactTypeReference(Json const& _wrapper)
+{
+	if (!_wrapper.is_object() || !_wrapper.contains("type"))
+		return std::nullopt;
+	bool const hasName = _wrapper.contains("name");
+	if (_wrapper.size() != (hasName ? 2u : 1u))
+		return std::nullopt;
+
+	Json const& reference = _wrapper.at("type");
+	if (!reference.is_object() || reference.size() != 1 || !reference.contains("id") || !reference.at("id").is_string())
+		return std::nullopt;
+	auto const& id = reference.at("id").get_ref<std::string const&>();
+	if (id.contains(':'))
+		return std::nullopt;
+	if (!hasName)
+		return id;
+
+	if (!_wrapper.at("name").is_string())
+		return std::nullopt;
+	auto const& name = _wrapper.at("name").get_ref<std::string const&>();
+	if (name.contains(':'))
+		return std::nullopt;
+	return name + ": " + id;
+}
+
+std::optional<Json> compactTypeMembers(Json const& _value)
+{
+	if (!_value.is_array() || _value.empty())
+		return std::nullopt;
+	Json members = Json::array();
+	for (auto const& member: _value)
+	{
+		auto compactMember = compactTypeReference(member);
+		if (!compactMember.has_value())
+			return std::nullopt;
+		members.push_back(std::move(*compactMember));
+	}
+	return members;
+}
+
+std::optional<Json> compactSourceRange(Json const& _value)
+{
+	if (!_value.is_object() || _value.size() != 2 || !_value.contains("source") || !_value.contains("range"))
+		return std::nullopt;
+
+	Json const& source = _value.at("source");
+	Json const& range = _value.at("range");
+	if (
+		!source.is_object() || source.size() != 2 ||
+		!source.contains("type") || source.at("type") != "source" ||
+		!source.contains("id") || !source.at("id").is_number_unsigned() ||
+		!range.is_object() || range.size() != 2 ||
+		!range.contains("offset") || !range.at("offset").is_number_unsigned() ||
+		!range.contains("length") || !range.at("length").is_number_unsigned()
+	)
+		return std::nullopt;
+
+	return Json("source " + source.at("id").dump() + ", " + range.at("offset").dump() + "+" + range.at("length").dump());
+}
+
+std::optional<std::string> compactExpression(Json const& _value)
+{
+	if (_value.is_string())
+	{
+		static constexpr std::string_view atomCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$~-";
+		auto const& text = _value.get_ref<std::string const&>();
+		if (!text.empty() && text.find_first_not_of(atomCharacters) == std::string::npos)
+			return text;
+		return std::nullopt;
+	}
+	if (!_value.is_object() || _value.size() != 1)
+		return std::nullopt;
+	auto const expression = _value.begin();
+	static constexpr std::array<std::string_view, 5> operators{
+		"~sum",
+		"~difference",
+		"~product",
+		"~quotient",
+		"~remainder",
+	};
+	if (std::ranges::find(operators, expression.key()) == operators.end() || !expression->is_array())
+		return std::nullopt;
+
+	std::string result = expression.key() + "(";
+	for (auto operand = expression->begin(); operand != expression->end(); ++operand)
+	{
+		auto const compactOperand = compactExpression(*operand);
+		if (!compactOperand.has_value())
+			return std::nullopt;
+		if (operand != expression->begin())
+			result += ", ";
+		result += *compactOperand;
+	}
+	return result + ")";
+}
+
+Json compactEthdebugJSON(Json const& _value)
+{
+	if (_value.is_array())
+	{
+		Json result = Json::array();
+		for (auto const& item: _value)
+			result.push_back(compactEthdebugJSON(item));
+		return result;
+	}
+	if (!_value.is_object())
+		return _value;
+
+	Json result = Json::object();
+	for (auto const& [key, item]: _value.items())
+	{
+		// Escape literal suffixes so a key in the input cannot masquerade as shorthand.
+		if (key.ends_with(" | compact"))
+		{
+			result[key + " | compact"] = compactEthdebugJSON(item);
+			continue;
+		}
+
+		std::optional<Json> compactItem;
+		if (key == "contains")
+			compactItem = compactTypeMembers(item);
+		else if (key == "location")
+			compactItem = compactSourceRange(item);
+		else if (item.is_object())
+		{
+			auto const expression = compactExpression(item);
+			if (expression.has_value())
+				compactItem = Json(*expression);
+		}
+
+		if (compactItem.has_value())
+			result[key + " | compact"] = std::move(*compactItem);
+		else
+			result[key] = compactEthdebugJSON(item);
+	}
+	return result;
+}
+
+}
+
+Json EthdebugTest::applyFilter(Json const& _json, std::string_view _filter) const
+{
+	if (_filter == "compact")
+		return compactEthdebugJSON(_json);
+	return JSONExpectationTest::applyFilter(_json, _filter);
+}
 
 EthdebugTest::EthdebugTest(std::string const& _filename):
 	JSONExpectationTest(_filename)

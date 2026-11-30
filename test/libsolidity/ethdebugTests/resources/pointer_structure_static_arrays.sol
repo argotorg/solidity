@@ -24,10 +24,24 @@ contract C {
 // .resources.pointers.storage-t_array$_t_struct$_Wide_$13_storage_$2_storage.for.list.is.define.slot: {"~sum":["slot",{"~product":["index","0x03"]}]}
 // .resources.pointers.storage-t_array$_t_struct$_Wide_$13_storage_$2_storage.for.list.is.in.template: storage-t_struct$_Wide_$13_storage
 // .resources.pointers.storage-t_array$_t_struct$_Wide_$13_storage_$2_storage.for.list.is.in.yields | keys: ["a","b","c"]
-// .resources.pointers.storage-t_array$_t_uint128_$3_storage.for.list.count: 0x03
-// .resources.pointers.storage-t_array$_t_uint128_$3_storage.for.list.is.length: 0x10
-// .resources.pointers.storage-t_array$_t_uint128_$3_storage.for.list.is.offset: {"~difference":["~wordsize",{"~product":[{"~sum":[{"~remainder":["index","0x02"]},"0x01"]},"0x10"]}]}
-// .resources.pointers.storage-t_array$_t_uint128_$3_storage.for.list.is.slot: {"~sum":["slot",{"~quotient":["index","0x02"]}]}
+// .resources.pointers.storage-t_array$_t_uint128_$3_storage | compact: {
+//     "expect": [
+//         "slot"
+//     ],
+//     "for": {
+//         "list": {
+//             "count": "0x03",
+//             "each": "index",
+//             "is": {
+//                 "length": "0x10",
+//                 "location": "storage",
+//                 "name": "item",
+//                 "offset | compact": "~difference(~wordsize, ~product(~sum(~remainder(index, 0x02), 0x01), 0x10))",
+//                 "slot | compact": "~sum(slot, ~quotient(index, 0x02))"
+//             }
+//         }
+//     }
+// }
 // .resources.pointers.storage-t_array$_t_uint16_$8_storage.for.list.count: 0x08
 // .resources.pointers.storage-t_array$_t_uint16_$8_storage.for.list.is.length: 0x02
 // .resources.pointers.storage-t_array$_t_uint16_$8_storage.for.list.is.offset: {"~difference":["~wordsize",{"~product":[{"~sum":[{"~remainder":["index","0x10"]},"0x01"]},"0x02"]}]}
