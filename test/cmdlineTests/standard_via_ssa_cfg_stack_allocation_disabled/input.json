@@ -1,0 +1,20 @@
+{
+	"language": "Solidity",
+	"sources": {
+		"A.sol": {
+			"content": "contract A {}"
+		}
+	},
+	"settings": {
+		"experimental": true,
+		"viaSSACFG": true,
+		"optimizer": {
+			"enabled": true,
+			"details": {
+				"yulDetails": {
+					"stackAllocation": false
+				}
+			}
+		}
+	}
+}

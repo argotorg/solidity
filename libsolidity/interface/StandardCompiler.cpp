@@ -994,6 +994,12 @@ std::variant<StandardCompiler::InputsAndSettings, Json> StandardCompiler::parseI
 	else
 		ret.optimiserSettings = OptimiserSettings::minimal();
 
+	if (ret.viaSSACFG && ret.optimiserSettings.runYulOptimiser && !ret.optimiserSettings.optimizeStackAllocation)
+		return formatFatalError(
+			Error::Type::JSONError,
+			"\"settings.viaSSACFG\" cannot be used with \"settings.optimizer.details.yulDetails.stackAllocation\" disabled."
+		);
+
 	Json const& jsonLibraries = settings.value("libraries", Json::object());
 	if (!jsonLibraries.is_object())
 		return formatFatalError(Error::Type::JSONError, "\"libraries\" is not a JSON object.");

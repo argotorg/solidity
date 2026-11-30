@@ -91,6 +91,8 @@ void YulStack::optimize(bool _viaSSACFG)
 {
 	yulAssert(m_stackState >= AnalysisSuccessful, "Analysis was not successful.");
 	yulAssert(m_parserResult);
+	if (_viaSSACFG && m_optimiserSettings.runYulOptimiser)
+		yulAssert(m_optimiserSettings.optimizeStackAllocation, "The SSA CFG code transform requires stack allocation.");
 
 	try
 	{
