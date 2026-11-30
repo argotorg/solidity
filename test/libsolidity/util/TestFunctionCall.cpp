@@ -18,6 +18,7 @@
 #include <test/libsolidity/util/ContractABIUtils.h>
 
 #include <libsolutil/AnsiColorized.h>
+#include <libsolidity/interface/output/CompilerOutput.h>
 
 #include <boost/algorithm/string.hpp>
 
@@ -159,7 +160,7 @@ std::string TestFunctionCall::format(
 						abiParams = ContractABIUtils::failureParameters(output);
 				}
 				else
-					abiParams = ContractABIUtils::parametersFromJsonOutputs(
+					abiParams = ContractABIUtils::parametersFromABI(
 						_errorReporter,
 						m_contractABI,
 						m_call.signature
@@ -252,7 +253,7 @@ std::string TestFunctionCall::formatBytesParameters(
 	}
 	else
 	{
-		std::optional<ParameterList> abiParams = ContractABIUtils::parametersFromJsonOutputs(
+		std::optional<ParameterList> abiParams = ContractABIUtils::parametersFromABI(
 			_errorReporter,
 			m_contractABI,
 			_signature
@@ -413,7 +414,7 @@ void TestFunctionCall::reset()
 {
 	m_rawBytes = bytes{};
 	m_failure = true;
-	m_contractABI = Json();
+	m_contractABI = output::ABI{};
 	m_calledNonExistingFunction = false;
 }
 
