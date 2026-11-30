@@ -24,12 +24,31 @@
 
 #include <libyul/AST.h>
 
+#include <concepts>
 #include <map>
 #include <optional>
 #include <vector>
 
 namespace solidity::yul
 {
+
+/// Supplies the size above which a function is not specialized, if any.
+template<typename Policy>
+concept SpecializationPolicy = requires
+{
+	{ Policy::maxFunctionSize } -> std::convertible_to<std::optional<size_t>>;
+};
+
+struct DefaultSpecializationPolicy
+{
+	static constexpr std::optional<size_t> maxFunctionSize = std::nullopt;
+};
+
+/// For SSA CFG output, functions larger than this (bound chosen by benchmarks) are not specialized.
+struct SSACFGSpecializationPolicy
+{
+	static constexpr std::optional<size_t> maxFunctionSize = 32;
+};
 
 /**
  * FunctionSpecializer: Optimiser step that specializes the function with its literal arguments.
@@ -67,11 +86,15 @@ public:
 private:
 	explicit FunctionSpecializer(
 		std::set<FunctionHandle> _recursiveFunctions,
-		NameDispenser& _nameDispenser
+		NameDispenser& _nameDispenser,
+		std::set<YulName> _largeFunctions
 	):
 		m_recursiveFunctions(std::move(_recursiveFunctions)),
-		m_nameDispenser(_nameDispenser)
+		m_nameDispenser(_nameDispenser),
+		m_largeFunctions(std::move(_largeFunctions))
 	{}
+	template<SpecializationPolicy Policy>
+	static void run(OptimiserStepContext& _context, Block& _ast);
 	/// Returns a vector of Expressions, where the index `i` is an expression if the function's
 	/// `i`-th argument can be specialized, nullopt otherwise.
 	LiteralArguments specializableArguments(FunctionCall const& _f);
@@ -104,6 +127,8 @@ private:
 	std::set<FunctionHandle> const m_recursiveFunctions;
 
 	NameDispenser& m_nameDispenser;
+	/// Functions that are too large to be specialized.
+	std::set<YulName> const m_largeFunctions;
 };
 
 }

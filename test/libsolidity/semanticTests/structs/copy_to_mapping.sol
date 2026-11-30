@@ -58,7 +58,7 @@ contract C {
 // gas irOptimized: 122737
 // gas legacy: 125423
 // gas legacyOptimized: 123323
-// gas ssaCFGOptimized: 122709
+// gas ssaCFGOptimized: 122801
 // from_calldata((bytes,uint16[],uint16)): 0x20, 0x60, 0xa0, 21, 3, 0x666F6F0000000000000000000000000000000000000000000000000000000000, 2, 13, 14 -> 0x20, 0x60, 0xa0, 21, 3, 0x666f6f0000000000000000000000000000000000000000000000000000000000, 2, 13, 14
 // gas irOptimized: 114821
 // gas legacy: 118207

@@ -64,8 +64,8 @@ contract C {
 // ----
 // test1()
 // gas irOptimized: 123192
-// gas ssaCFGOptimized: 123262
+// gas ssaCFGOptimized: 123398
 // test2()
 // gas irOptimized: 123015
-// gas ssaCFGOptimized: 123101
+// gas ssaCFGOptimized: 123130
 // test3()
