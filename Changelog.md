@@ -27,6 +27,7 @@ Compiler Features:
 
 Bugfixes:
 * AST Import: Fix source location fields that are not decimal integers being silently truncated or causing an uncaught exception instead of being rejected.
+* Disassembler: Fix opcodes not available in the selected EVM version being printed as instructions in the `opcodes` output instead of as raw bytes.
 * TypeChecker: Fix ICE caused by types too large for their data location being accepted when nested in a mapping value, a dynamically-sized array, or as the base type of an array of structs.
 
 
