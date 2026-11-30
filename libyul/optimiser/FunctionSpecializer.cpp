@@ -20,6 +20,7 @@
 
 #include <libyul/optimiser/ASTCopier.h>
 #include <libyul/optimiser/CallGraphGenerator.h>
+#include <libyul/optimiser/Metrics.h>
 #include <libyul/optimiser/NameCollector.h>
 #include <libyul/optimiser/NameDispenser.h>
 
@@ -61,6 +62,9 @@ void FunctionSpecializer::operator()(FunctionCall& _f)
 		return;
 	yulAssert(std::holds_alternative<Identifier>(_f.functionName));
 	auto& identifier = std::get<Identifier>(_f.functionName);
+
+	if (m_largeFunctions.contains(identifier.name))
+		return;
 
 	LiteralArguments arguments = specializableArguments(_f);
 
@@ -126,11 +130,20 @@ FunctionDefinition FunctionSpecializer::specialize(
 	return newFunction;
 }
 
+template<SpecializationPolicy Policy>
 void FunctionSpecializer::run(OptimiserStepContext& _context, Block& _ast)
 {
+	std::set<YulName> largeFunctions;
+	if (std::optional<size_t> const maxFunctionSize = Policy::maxFunctionSize)
+		for (auto const& statement: _ast.statements)
+			if (auto const* function = std::get_if<FunctionDefinition>(&statement))
+				if (CodeSize::codeSize(function->body) > *maxFunctionSize)
+					largeFunctions.insert(function->name);
+
 	FunctionSpecializer f{
 		CallGraphGenerator::callGraph(_ast).analyzeCallCycles().recursiveFunctions,
-		_context.dispenser
+		_context.dispenser,
+		std::move(largeFunctions)
 	};
 	f(_ast);
 
@@ -155,4 +168,17 @@ void FunctionSpecializer::run(OptimiserStepContext& _context, Block& _ast)
 
 		return std::nullopt;
 	});
+}
+
+void FunctionSpecializer::run(OptimiserStepContext& _context, Block& _ast)
+{
+	switch (_context.targetCodeTransform)
+	{
+	case TargetCodeTransform::Classic:
+		run<DefaultSpecializationPolicy>(_context, _ast);
+		break;
+	case TargetCodeTransform::SSACFG:
+		run<SSACFGSpecializationPolicy>(_context, _ast);
+		break;
+	}
 }

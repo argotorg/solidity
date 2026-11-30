@@ -120,7 +120,13 @@ void OptimiserSuite::run(
 	}
 
 	NameDispenser dispenser{dialect, astRoot, reservedIdentifiers};
-	OptimiserStepContext context{dialect, dispenser, reservedIdentifiers, _expectedExecutionsPerDeployment};
+	OptimiserStepContext context{
+		dialect,
+		dispenser,
+		reservedIdentifiers,
+		_expectedExecutionsPerDeployment,
+		usesSSACFGCodeGenerator ? TargetCodeTransform::SSACFG : TargetCodeTransform::Classic
+	};
 
 	OptimiserSuite suite(context, Debug::None);
 

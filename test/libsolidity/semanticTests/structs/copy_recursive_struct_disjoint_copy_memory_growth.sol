@@ -99,12 +99,12 @@ contract C {
 // gas irOptimized: 299370
 // gas legacy: 309978
 // gas legacyOptimized: 299710
-// gas ssaCFGOptimized: 299381
+// gas ssaCFGOptimized: 299530
 // copyRecursiveTwice() -> 0, 0
 // gas irOptimized: 118292
 // gas legacy: 138603
 // gas legacyOptimized: 119205
-// gas ssaCFGOptimized: 118222
+// gas ssaCFGOptimized: 118244
 // copyViaPointer() -> 0, 8
 // gas irOptimized: 106570
 // gas legacy: 116430
