@@ -157,16 +157,21 @@ void FuzzerUtil::testConstantOptimizer(std::string const& _input, bool _quiet)
 			assembly.append(n);
 		}
 		for (unsigned runs: {1u, 2u, 3u, 20u, 40u, 100u, 200u, 400u, 1000u})
-		{
-			// Make a copy here so that each time we start with the original state.
-			Assembly tmp = assembly;
-			ConstantOptimisationMethod::optimiseConstants(
-				isCreation,
-				runs,
-				langutil::EVMVersion{},
-				tmp
-			);
-		}
+			for (auto shiftedMasks: {
+				ConstantOptimisationMethod::ShiftedMasks::Disabled,
+				ConstantOptimisationMethod::ShiftedMasks::Enabled
+			})
+			{
+				// Make a copy here so that each time we start with the original state.
+				Assembly tmp = assembly;
+				ConstantOptimisationMethod::optimiseConstants(
+					isCreation,
+					runs,
+					langutil::EVMVersion{},
+					tmp,
+					shiftedMasks
+				);
+			}
 	}
 }
 
