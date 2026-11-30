@@ -26,6 +26,8 @@
 #include <libsolutil/Assertions.h>
 
 #include <string>
+#include <string_view>
+#include <utility>
 
 namespace solidity::frontend
 {
@@ -61,6 +63,50 @@ struct OptimiserSettings
 		"jmul[jul] VcTOcul jmul";      // Make source short and pretty
 
 	static char constexpr DefaultYulOptimiserCleanupSteps[] = "fDnTOcmuO";
+
+	/// Step sequence of the Yul optimiser.
+	class YulOptimiserSequence
+	{
+	public:
+		/// The default sequence.
+		YulOptimiserSequence():
+			YulOptimiserSequence(DefaultYulOptimiserSteps, DefaultYulOptimiserCleanupSteps)
+		{}
+		YulOptimiserSequence(std::string _steps, std::string _cleanupSteps):
+			m_steps(std::move(_steps)),
+			m_cleanupSteps(std::move(_cleanupSteps))
+		{}
+		/// Parses "<steps>:<cleanup steps>". Without the delimiter the cleanup steps are default.
+		static YulOptimiserSequence parse(std::string_view _sequence)
+		{
+			std::size_t const delimiterPos = _sequence.find(':');
+			if (delimiterPos == std::string_view::npos)
+				return {std::string(_sequence), DefaultYulOptimiserCleanupSteps};
+			return {std::string(_sequence.substr(0, delimiterPos)), std::string(_sequence.substr(delimiterPos + 1))};
+		}
+
+		bool isDefault() const { return *this == YulOptimiserSequence{}; }
+
+		/// Sequence of optimization steps to be performed by Yul optimiser.
+		/// Note that there are some hard-coded steps in the optimizer that cannot be disabled
+		/// by setting this to an empty string. Set @a OptimiserSettings::runYulOptimiser to false if you want
+		/// no optimizations.
+		std::string_view steps() const { return m_steps; }
+
+		/// Sequence of clean-up optimization steps after @a steps are run. Note that if the string
+		/// is left empty, there will still be hard-coded optimization steps that will run regardless.
+		/// Set @a OptimiserSettings::runYulOptimiser to false if you want no optimizations.
+		std::string_view cleanupSteps() const { return m_cleanupSteps; }
+
+		/// Combined steps "<steps>:<cleanup steps>".
+		std::string toString() const { return m_steps + ":" + m_cleanupSteps; }
+
+		bool operator==(YulOptimiserSequence const& _other) const = default;
+
+	private:
+		std::string m_steps;
+		std::string m_cleanupSteps;
+	};
 
 	/// No optimisations at all - not recommended.
 	static OptimiserSettings none()
@@ -135,15 +181,8 @@ struct OptimiserSettings
 	bool optimizeStackAllocation = false;
 	/// Yul optimiser with default settings. Will only run on certain parts of the code for now.
 	bool runYulOptimiser = false;
-	/// Sequence of optimisation steps to be performed by Yul optimiser.
-	/// Note that there are some hard-coded steps in the optimiser and you cannot disable
-	/// them just by setting this to an empty string. Set @a runYulOptimiser to false if you want
-	/// no optimisations.
-	std::string yulOptimiserSteps = DefaultYulOptimiserSteps;
-	/// Sequence of clean-up optimisation steps after yulOptimiserSteps is run. Note that if the string
-	/// is left empty, there will still be hard-coded optimisation steps that will run regardless.
-	/// Set @a runYulOptimiser to false if you want no optimisations.
-	std::string yulOptimiserCleanupSteps = DefaultYulOptimiserCleanupSteps;
+	/// Sequence of optimisation steps and clean-up steps to be performed by Yul optimiser.
+	YulOptimiserSequence yulOptimiserSequence;
 
 	using ExecutionCount = std::uint64_t;
 	/// This specifies an estimate on how often each opcode in this assembly will be executed,

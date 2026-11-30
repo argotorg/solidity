@@ -296,7 +296,7 @@ frontend::OptimiserSettings SemanticTest::optimizerSettingsFor(RequiresYulOptimi
 	{
 		OptimiserSettings settings = OptimiserSettings::minimal();
 		settings.runYulOptimiser = true;
-		settings.yulOptimiserSteps = "uljmul jmul";
+		settings.yulOptimiserSequence = OptimiserSettings::YulOptimiserSequence::parse("uljmul jmul");
 		return settings;
 	}
 	case RequiresYulOptimizer::Full:
