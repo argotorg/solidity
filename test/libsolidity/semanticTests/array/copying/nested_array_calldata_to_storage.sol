@@ -39,13 +39,13 @@ contract c {
 // ----
 // test1(uint256[][]): 0x20, 2, 0x40, 0x40, 2, 23, 42 -> 2, 65
 // gas irOptimized: 180915
-// gas ssaCFGOptimized: 180894
+// gas ssaCFGOptimized: 180958
 // test2(uint256[][2]): 0x20, 0x40, 0x40, 2, 23, 42 -> 2, 65
 // gas irOptimized: 157601
-// gas ssaCFGOptimized: 157662
+// gas ssaCFGOptimized: 157718
 // test3(uint256[2][]): 0x20, 2, 23, 42, 23, 42 -> 2, 65
 // gas irOptimized: 134682
-// gas ssaCFGOptimized: 134689
+// gas ssaCFGOptimized: 134705
 // test4(uint256[2][2]): 23, 42, 23, 42 -> 65
 // gas irOptimized: 111174
 // gas ssaCFGOptimized: 111201

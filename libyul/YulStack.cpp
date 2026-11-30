@@ -361,7 +361,10 @@ YulStack::assembleEVMWithDeployed(std::optional<std::string_view> _deployName, b
 	{
 		compileEVM(adapter, optimize, _viaSSACFG);
 
-		assembly.optimise(evmasm::Assembly::OptimiserSettings::translateSettings(m_optimiserSettings));
+		evmasm::Assembly::OptimiserSettings optimiserSettings = evmasm::Assembly::OptimiserSettings::translateSettings(m_optimiserSettings);
+		// The SSA CFG code transform is used under the same condition.
+		optimiserSettings.computeShiftedMasks = optimize && _viaSSACFG;
+		assembly.optimise(optimiserSettings);
 
 		std::optional<evmasm::SubAssemblyID> subIndex;
 
