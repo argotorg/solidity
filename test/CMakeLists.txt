@@ -62,6 +62,7 @@ detect_stray_source_files("${libevmasm_sources}" "libevmasm/")
 
 set(liblangutil_sources
     liblangutil/CharStream.cpp
+    liblangutil/EVMVersion.cpp
     liblangutil/EthdebugResourcesTest.cpp
     liblangutil/EthdebugResourcesTest.h
     liblangutil/JSONValidation.cpp
