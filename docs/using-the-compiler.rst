@@ -347,6 +347,7 @@ Input Description
             "yulDetails": {
               // Improve allocation of stack slots for variables, can free up stack slots early.
               // Optional. Default: true if Yul optimizer is enabled.
+              // Must not be disabled if "viaSSACFG" is enabled.
               "stackAllocation": true,
               // Optimization step sequence.
               // The general form of the value is "<main sequence>:<cleanup sequence>".
