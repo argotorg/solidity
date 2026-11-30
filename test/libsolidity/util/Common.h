@@ -19,7 +19,9 @@
 /// Utilities shared by multiple libsolidity tests.
 
 #include <libsolidity/interface/CompilerStack.h>
+#include <libevmasm/Instruction.h>
 
+#include <functional>
 #include <string>
 
 namespace solidity::frontend::test
@@ -32,5 +34,9 @@ std::string withPreamble(std::string const& _sourceCode);
 StringMap withPreamble(StringMap _sources);
 
 std::string stripPreReleaseWarning(std::string const& _stderrContent);
+
+/// Iterate through EVM code and call a function on each instruction.
+/// Opcodes not available in @a _evmVersion are treated as unknown bytes.
+void eachInstruction(bytes const& _mem, langutil::EVMVersion _evmVersion, std::function<void(evmasm::Instruction)> const& _onInstruction);
 
 } // namespace solidity::frontend::test

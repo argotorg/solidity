@@ -59,3 +59,19 @@ std::string test::stripPreReleaseWarning(std::string const& _stderrContent)
 	std::string output = std::regex_replace(_stderrContent, preReleaseWarningRegex, "");
 	return std::regex_replace(std::move(output), noOutputRegex, "");
 }
+
+void test::eachInstruction(bytes const& _mem, langutil::EVMVersion _evmVersion, std::function<void(evmasm::Instruction)> const& _onInstruction)
+{
+	for (auto it = _mem.begin(); it < _mem.end(); ++it)
+	{
+		evmasm::Instruction const instr{*it};
+		_onInstruction(instr);
+		if (isValidInstruction(instr) && _evmVersion.hasOpcode(instr))
+		{
+			it += std::min(
+				std::distance(it, _mem.end()) - 1,
+				static_cast<bytes::difference_type>(instructionInfo(instr, _evmVersion).additional)
+			);
+		}
+	}
+}

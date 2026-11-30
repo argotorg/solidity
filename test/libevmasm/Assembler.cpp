@@ -29,6 +29,7 @@
 #include <libyul/Exceptions.h>
 
 #include <test/Common.h>
+#include <test/libsolidity/util/Common.h>
 #include <boost/test/unit_test.hpp>
 
 #include <algorithm>
@@ -59,6 +60,58 @@ namespace
 }
 
 BOOST_AUTO_TEST_SUITE(Assembler)
+
+BOOST_AUTO_TEST_CASE(disassembly_opcodes_unavailable_in_evm_version)
+{
+	// Opcodes which are not available in the selected EVM version are printed as raw bytes.
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("5f"), EVMVersion::paris()), "0x5F ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("5f"), EVMVersion::shanghai()), "PUSH0 ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("5e"), EVMVersion::shanghai()), "0x5E ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("5e"), EVMVersion::cancun()), "MCOPY ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("1e"), EVMVersion::prague()), "0x1E ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("1e"), EVMVersion::osaka()), "CLZ ");
+}
+
+BOOST_AUTO_TEST_CASE(disassembly_difficulty_prevrandao)
+{
+	// Opcode 0x44 is DIFFICULTY before "paris" and PREVRANDAO starting from "paris".
+	for (EVMVersion const evmVersion: EVMVersion::allVersions())
+		BOOST_CHECK_EQUAL(
+			disassemble(util::fromHex("44"), evmVersion),
+			evmVersion.hasPrevRandao() ? "PREVRANDAO " : "DIFFICULTY "
+		);
+}
+
+BOOST_AUTO_TEST_CASE(disassembly_truncated_push_immediate)
+{
+	// Missing immediate bytes at the end of the code are read as zeros.
+	for (EVMVersion const evmVersion: EVMVersion::allVersions())
+	{
+		BOOST_CHECK_EQUAL(disassemble(util::fromHex("61ff"), evmVersion), "PUSH2 0xFF00 ");
+		BOOST_CHECK_EQUAL(disassemble(util::fromHex("600161ff"), evmVersion), "PUSH1 0x1 PUSH2 0xFF00 ");
+	}
+}
+
+BOOST_AUTO_TEST_CASE(each_instruction_skips_immediates)
+{
+	auto instructions = [](std::string const& _hex, EVMVersion _evmVersion) {
+		std::vector<Instruction> result;
+		eachInstruction(util::fromHex(_hex), _evmVersion, [&](Instruction _instr) { result.push_back(_instr); });
+		return result;
+	};
+	auto const check = [&](std::string const& _hex, std::vector<Instruction> const& _expected) {
+		std::vector<Instruction> const obtained = instructions(_hex, EVMVersion{});
+		BOOST_CHECK_EQUAL_COLLECTIONS(obtained.begin(), obtained.end(), _expected.begin(), _expected.end());
+	};
+
+	check("600101", {Instruction::PUSH1, Instruction::ADD});
+	// Unknown bytes are reported as well.
+	check("0c01", {Instruction{0x0c}, Instruction::ADD});
+	// A truncated immediate at the end of the code is skipped without reading past the end.
+	check("61ff", {Instruction::PUSH2});
+	check("600161ff", {Instruction::PUSH1, Instruction::PUSH2});
+	check("60", {Instruction::PUSH1});
+}
 
 BOOST_AUTO_TEST_CASE(all_assembly_items)
 {
