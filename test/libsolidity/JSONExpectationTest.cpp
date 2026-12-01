@@ -213,6 +213,65 @@ std::optional<Json> JSONExpectationTest::resolvePath(Json const& _json, std::str
 	return _json.at(ptr);
 }
 
+std::optional<Json> JSONExpectationTest::resolveOutputPath(std::string_view _path) const
+{
+	auto const parts = splitPath(_path);
+	auto const output = fetchOutput(parts.qualifiedContract, parts.outputName);
+	return output.has_value() ? resolvePath(*output, parts.jsonPath) : std::nullopt;
+}
+
+namespace
+{
+
+bool compareOutputPaths(
+	std::string_view _leftPath,
+	std::optional<Json> const& _left,
+	std::string_view _rightPath,
+	std::optional<Json> const& _right,
+	std::ostream& _stream,
+	std::string const& _linePrefix
+)
+{
+	if (_left.has_value() && _right.has_value() && *_left == *_right)
+		return true;
+
+	_stream << _linePrefix << "Expected " << _leftPath << " to match " << _rightPath << ".\n";
+	if (!_left.has_value() || !_right.has_value())
+	{
+		if (!_left.has_value())
+			_stream << _linePrefix << "Missing path: " << _leftPath << '\n';
+		if (!_right.has_value())
+			_stream << _linePrefix << "Missing path: " << _rightPath << '\n';
+	}
+	else
+		printPrefixed(_stream, jsonPrint(Json::diff(*_right, *_left), {JsonFormat::Pretty, 4}) + '\n', _linePrefix);
+	return false;
+}
+
+}
+
+bool JSONExpectationTest::checkSameAs(
+	Expectation const& _expectation,
+	std::ostream& _stream,
+	std::string const& _linePrefix
+) const
+{
+	if (!_expectation.value.is_string())
+		BOOST_THROW_EXCEPTION(std::runtime_error("'same as' expects an output path."));
+	auto const& otherPath = _expectation.value.get_ref<std::string const&>();
+	if (otherPath.empty() || otherPath == _expectation.fullPath || otherPath.contains(" | "))
+		BOOST_THROW_EXCEPTION(std::runtime_error("'same as' expects a different output path without a filter."));
+
+	return compareOutputPaths(
+		_expectation.fullPath,
+		resolveOutputPath(_expectation.fullPath),
+		otherPath,
+		resolveOutputPath(otherPath),
+		_stream,
+		_linePrefix
+	);
+}
+
 Json JSONExpectationTest::applyFilter(Json const& _json, std::string_view _filter) const
 {
 	if (_filter == "length")
@@ -310,6 +369,9 @@ TestCase::TestResult JSONExpectationTest::run(std::ostream& _stream, std::string
 	}
 
 	bool const allMatch = std::ranges::all_of(m_expectations, [&](Expectation const& _expectation) {
+		if (_expectation.filter == "same as")
+			return checkSameAs(_expectation, _stream, _linePrefix);
+
 		auto const parts = splitPath(_expectation.fullPath);
 		auto const isExpected = [&](std::string_view _sentinel) {
 			return _expectation.value.is_string() && _expectation.value.get<std::string>() == _sentinel;
@@ -373,6 +435,12 @@ void JSONExpectationTest::printUpdatedExpectations(std::ostream& _stream, std::s
 {
 	for (auto const& exp: m_expectations)
 	{
+		if (exp.filter == "same as")
+		{
+			printPrefixed(_stream, formatExpectation(exp, exp.value), _linePrefix);
+			continue;
+		}
+
 		auto const parts = splitPath(exp.fullPath);
 		std::string const pathPrefix = formatPathPrefix(exp);
 

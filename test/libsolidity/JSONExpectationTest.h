@@ -47,6 +47,9 @@ namespace solidity::frontend::test
 ///   - `| type`   — JSON type name ("object", "array", "number", …)
 ///   - `| keys`   — list of keys (object only); always lexicographically sorted
 ///
+/// Path comparison: `// path | same as: otherPath` requires both paths to
+/// exist and their JSON values to be equal. Expectation updates keep the comparison.
+///
 /// Sentinels (assert absence):
 ///   - `<SCOPE NOT FOUND>` — passes when the referenced contract/output is absent
 ///   - `<PATH NOT FOUND>`  — passes when the inner JSON path is absent
@@ -106,6 +109,8 @@ private:
 	Json extractMultiLineExpectationJSON(std::istream& _stream, std::string _rawJSON = "");
 
 	std::optional<Json> resolvePath(Json const& _json, std::string_view _path) const;
+	std::optional<Json> resolveOutputPath(std::string_view _path) const;
+	bool checkSameAs(Expectation const& _expectation, std::ostream& _stream, std::string const& _linePrefix) const;
 	std::string formatExpectation(Expectation const& _expectation, Json const& _value) const;
 	void applyPlaceholders(Json const& _expected, Json& _obtained) const;
 	std::string formatExpectations(std::vector<Expectation> const& _expectations) const;
