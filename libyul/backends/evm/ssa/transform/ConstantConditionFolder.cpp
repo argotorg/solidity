@@ -78,27 +78,40 @@ void transform::foldConstantConditions(SSACFG& _cfg)
 		if (!condition)
 			continue;
 
-		BlockId const taken = *condition ? conditionalJump->nonZero : conditionalJump->zero;
-		BlockId const dropped = *condition ? conditionalJump->zero : conditionalJump->nonZero;
-
-		block.exit = SSACFG::BasicBlock::Jump{taken};
-
-		if (dropped != taken)
-		{
-			// Detach the edge blockId -> dropped: drop the predecessor entry and turn the upsilons that fed
-			// dropped's phis along this edge into nops (their phi pre-images are gone with the edge).
-			auto& droppedEntries = _cfg.block(dropped).entries;
-			auto const entry = ranges::find(droppedEntries, blockId);
-			yulAssert(entry != droppedEntries.end());
-			droppedEntries.erase(entry);
-
-			for (InstId const instId: block.instructions)
-				if (_cfg.isUpsilon(instId) && _cfg.inst(_cfg.upsilonPhi(instId)).block == dropped)
-					_cfg.replaceWithNop(instId);
-		}
-
-		if (_cfg.isOperation(conditionId) && _cfg.inst(conditionId).block == blockId)
-			if (useCounts.hasSingleUse(conditionId))
-				_cfg.replaceWithNop(conditionId);
+		BlockId const jumpTarget = *condition ? conditionalJump->nonZero : conditionalJump->zero;
+		foldConditionalJump(_cfg, blockId, jumpTarget, useCounts);
 	}
+}
+
+void transform::foldConditionalJump(
+	SSACFG& _cfg,
+	BlockId const _block,
+	BlockId const _jumpTarget,
+	UseCounts const& _useCounts
+)
+{
+	auto& block = _cfg.block(_block);
+	auto const [conditionId, nonZero, zero] =
+		std::get<SSACFG::BasicBlock::ConditionalJump>(block.exit);
+	BlockId const dropped = _jumpTarget == nonZero ? zero : nonZero;
+
+	block.exit = SSACFG::BasicBlock::Jump{_jumpTarget};
+
+	if (dropped != _jumpTarget)
+	{
+		// Detach the edge _block -> dropped: drop the predecessor entry and turn the upsilons that fed
+		// dropped's phis along this edge into nops (their phi pre-images are gone with the edge).
+		auto& droppedEntries = _cfg.block(dropped).entries;
+		auto const entry = ranges::find(droppedEntries, _block);
+		yulAssert(entry != droppedEntries.end());
+		droppedEntries.erase(entry);
+
+		for (InstId const instId: block.instructions)
+			if (_cfg.isUpsilon(instId) && _cfg.inst(_cfg.upsilonPhi(instId)).block == dropped)
+				_cfg.replaceWithNop(instId);
+	}
+
+	if (_cfg.isOperation(conditionId) && _cfg.inst(conditionId).block == _block)
+		if (_useCounts.hasSingleUse(conditionId))
+			_cfg.replaceWithNop(conditionId);
 }
