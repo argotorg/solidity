@@ -38,29 +38,48 @@ using namespace std::string_literals;
 namespace
 {
 
-std::optional<std::string> compactTypeReference(Json const& _wrapper)
+std::string const* typeReferenceId(Json const& _wrapper)
 {
 	if (!_wrapper.is_object() || !_wrapper.contains("type"))
-		return std::nullopt;
+		return nullptr;
 	bool const hasName = _wrapper.contains("name");
-	if (_wrapper.size() != (hasName ? 2u : 1u))
-		return std::nullopt;
+	if (_wrapper.size() != (hasName ? 2u : 1u) || (hasName && !_wrapper.at("name").is_string()))
+		return nullptr;
 
 	Json const& reference = _wrapper.at("type");
 	if (!reference.is_object() || reference.size() != 1 || !reference.contains("id") || !reference.at("id").is_string())
-		return std::nullopt;
-	auto const& id = reference.at("id").get_ref<std::string const&>();
-	if (id.contains(':'))
-		return std::nullopt;
-	if (!hasName)
-		return id;
+		return nullptr;
+	return &reference.at("id").get_ref<std::string const&>();
+}
 
-	if (!_wrapper.at("name").is_string())
+Json extractTypeIds(Json const& _members)
+{
+	if (!_members.is_array())
+		BOOST_THROW_EXCEPTION(std::runtime_error("'types' filter expects an array of type references."));
+
+	Json ids = Json::array();
+	for (auto const& member: _members)
+	{
+		std::string const* id = typeReferenceId(member);
+		if (id == nullptr)
+			BOOST_THROW_EXCEPTION(std::runtime_error("'types' filter cannot read this type reference: " + member.dump()));
+		ids.push_back(*id);
+	}
+	return ids;
+}
+
+std::optional<std::string> compactTypeReference(Json const& _wrapper)
+{
+	std::string const* id = typeReferenceId(_wrapper);
+	if (id == nullptr || id->contains(':'))
 		return std::nullopt;
+	if (!_wrapper.contains("name"))
+		return *id;
+
 	auto const& name = _wrapper.at("name").get_ref<std::string const&>();
 	if (name.contains(':'))
 		return std::nullopt;
-	return name + ": " + id;
+	return name + ": " + *id;
 }
 
 std::optional<Json> compactTypeMembers(Json const& _value)
@@ -182,6 +201,8 @@ Json EthdebugTest::applyFilter(Json const& _json, std::string_view _filter) cons
 {
 	if (_filter == "compact")
 		return compactEthdebugJSON(_json);
+	if (_filter == "types")
+		return extractTypeIds(_json);
 	return JSONExpectationTest::applyFilter(_json, _filter);
 }
 

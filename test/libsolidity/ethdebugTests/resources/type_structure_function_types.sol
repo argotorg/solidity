@@ -28,13 +28,7 @@ contract C {
 // .resources.types.t_function_internal_nonpayable$_t_uint32_$returns$_t_uint32_$.contains.returns.type.id: t_tuple$_t_uint32_$
 // .resources.types.t_function_external_nonpayable$__$returns$__$.definition: <PATH NOT FOUND>
 // .resources.types.t_function_internal_nonpayable$__$returns$__$.definition: <PATH NOT FOUND>
-// .resources.types.t_tuple$__$.contains | length: 0
-// .resources.types.t_tuple$_t_bytes4_$_t_int16_$.contains | length: 2
-// .resources.types.t_tuple$_t_bytes4_$_t_int16_$.contains[0].type.id: t_bytes4
-// .resources.types.t_tuple$_t_bytes4_$_t_int16_$.contains[1].type.id: t_int16
-// .resources.types.t_tuple$_t_uint32_$.contains | length: 1
-// .resources.types.t_tuple$_t_uint32_$.contains[0].type.id: t_uint32
-// .resources.types.t_tuple$_t_uint32_$_t_bool_$_t_address_$.contains | length: 3
-// .resources.types.t_tuple$_t_uint32_$_t_bool_$_t_address_$.contains[0].type.id: t_uint32
-// .resources.types.t_tuple$_t_uint32_$_t_bool_$_t_address_$.contains[1].type.id: t_bool
-// .resources.types.t_tuple$_t_uint32_$_t_bool_$_t_address_$.contains[2].type.id: t_address
+// .resources.types.t_tuple$__$.contains | types: []
+// .resources.types.t_tuple$_t_bytes4_$_t_int16_$.contains | types: ["t_bytes4","t_int16"]
+// .resources.types.t_tuple$_t_uint32_$.contains | types: ["t_uint32"]
+// .resources.types.t_tuple$_t_uint32_$_t_bool_$_t_address_$.contains | types: ["t_uint32","t_bool","t_address"]

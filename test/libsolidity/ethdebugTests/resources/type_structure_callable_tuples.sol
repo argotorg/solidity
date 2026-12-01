@@ -11,16 +11,10 @@ contract C {
 // .resources.types | keys: ["t_address","t_bool","t_function_external_nonpayable$_t_uint32_$_t_bool_$returns$_t_address_$_t_int16_$","t_int16","t_tuple$__$","t_tuple$_t_address_$_t_int16_$","t_tuple$_t_bool_$","t_tuple$_t_uint32_$_t_bool_$","t_tuple$_t_uint64_$","t_tuple$_t_uint80_$","t_tuple$_t_uint8_$_t_bool_$","t_uint32","t_uint64","t_uint8","t_uint80"]
 // .resources.types.t_function_external_nonpayable$_t_uint32_$_t_bool_$returns$_t_address_$_t_int16_$.contains.parameters.type.id: t_tuple$_t_uint32_$_t_bool_$
 // .resources.types.t_function_external_nonpayable$_t_uint32_$_t_bool_$returns$_t_address_$_t_int16_$.contains.returns.type.id: t_tuple$_t_address_$_t_int16_$
-// .resources.types.t_tuple$__$.contains | length: 0
-// .resources.types.t_tuple$_t_address_$_t_int16_$.contains | length: 2
-// .resources.types.t_tuple$_t_address_$_t_int16_$.contains[0].type.id: t_address
-// .resources.types.t_tuple$_t_address_$_t_int16_$.contains[1].type.id: t_int16
-// .resources.types.t_tuple$_t_uint32_$_t_bool_$.contains | length: 2
-// .resources.types.t_tuple$_t_uint32_$_t_bool_$.contains[0].type.id: t_uint32
-// .resources.types.t_tuple$_t_uint32_$_t_bool_$.contains[1].type.id: t_bool
-// .resources.types.t_tuple$_t_bool_$.contains[0].type.id: t_bool
-// .resources.types.t_tuple$_t_uint64_$.contains[0].type.id: t_uint64
-// .resources.types.t_tuple$_t_uint80_$.contains[0].type.id: t_uint80
-// .resources.types.t_tuple$_t_uint8_$_t_bool_$.contains | length: 2
-// .resources.types.t_tuple$_t_uint8_$_t_bool_$.contains[0].type.id: t_uint8
-// .resources.types.t_tuple$_t_uint8_$_t_bool_$.contains[1].type.id: t_bool
+// .resources.types.t_tuple$__$.contains | types: []
+// .resources.types.t_tuple$_t_address_$_t_int16_$.contains | types: ["t_address","t_int16"]
+// .resources.types.t_tuple$_t_uint32_$_t_bool_$.contains | types: ["t_uint32","t_bool"]
+// .resources.types.t_tuple$_t_bool_$.contains | types: ["t_bool"]
+// .resources.types.t_tuple$_t_uint64_$.contains | types: ["t_uint64"]
+// .resources.types.t_tuple$_t_uint80_$.contains | types: ["t_uint80"]
+// .resources.types.t_tuple$_t_uint8_$_t_bool_$.contains | types: ["t_uint8","t_bool"]

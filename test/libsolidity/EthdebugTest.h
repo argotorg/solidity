@@ -45,6 +45,8 @@ namespace solidity::frontend::test
 ///
 /// The `compact` filter keeps the JSON structure and uses shorthand for
 /// recognized type references, source ranges, and pointer expressions.
+/// The `types` filter lists the type IDs referenced by an array of type
+/// wrappers in order, ignoring member names.
 class EthdebugTest: public JSONExpectationTest
 {
 public:

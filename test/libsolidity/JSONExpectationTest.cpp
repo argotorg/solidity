@@ -249,26 +249,36 @@ std::string JSONExpectationTest::formatPathPrefix(Expectation const& _exp)
 	return _exp.filter.empty() ? _exp.fullPath : _exp.fullPath + " | " + _exp.filter;
 }
 
-std::string JSONExpectationTest::formatValueAs(Json const& _value) const
+namespace
 {
+
+std::string formatStructuredExpectation(std::string const& _prefix, Json const& _value)
+{
+	static constexpr size_t maximumInlineWidth = 100;
+	std::string const compact = jsonCompactPrint(_value);
+	if (compact.size() > maximumInlineWidth)
+		return _prefix + " " + jsonPrint(_value, {JsonFormat::Pretty, 4});
+	if (_prefix.size() + 1 + compact.size() > maximumInlineWidth)
+		return _prefix + "\n" + compact;
+	return _prefix + " " + compact;
+}
+
+}
+
+std::string JSONExpectationTest::formatExpectation(Expectation const& _expectation, Json const& _value) const
+{
+	std::string const prefix = formatPathPrefix(_expectation) + ":";
+	if (_value.is_structured())
+		return formatStructuredExpectation(prefix, _value);
 	if (_value.is_string())
 	{
 		auto const& content = _value.get_ref<std::string const&>();
 		Json probe;
 		if (jsonParseStrict(content, probe))
-			return _value.dump();
-		return content;
+			return prefix + " " + _value.dump();
+		return prefix + " " + content;
 	}
-	if (_value.is_object() || _value.is_array())
-	{
-		bool const hasNested = std::any_of(_value.begin(), _value.end(), [](Json const& _el) {
-			return _el.is_structured();
-		});
-		return hasNested
-			? jsonPrint(_value, {JsonFormat::Pretty, 4})
-			: jsonCompactPrint(_value);
-	}
-	return _value.dump();
+	return prefix + " " + _value.dump();
 }
 
 void JSONExpectationTest::applyPlaceholders(Json const& _expected, Json& _obtained) const
@@ -351,8 +361,8 @@ std::string JSONExpectationTest::formatExpectations(std::vector<Expectation> con
 	std::string output;
 	for (auto const& exp: _expectations)
 	{
-		std::string const formatted = formatValueAs(exp.value);
-		output += formatPathPrefix(exp) + ": " + formatted;
+		std::string const formatted = formatExpectation(exp, exp.value);
+		output += formatted;
 		if (formatted.empty() || formatted.back() != '\n')
 			output += '\n';
 	}
@@ -385,7 +395,6 @@ void JSONExpectationTest::printUpdatedExpectations(std::ostream& _stream, std::s
 			value = applyFilter(value, exp.filter);
 		applyPlaceholders(exp.value, value);
 
-		std::string const formatted = formatValueAs(value);
-		printPrefixed(_stream, pathPrefix + ": " + formatted, _linePrefix);
+		printPrefixed(_stream, formatExpectation(exp, value), _linePrefix);
 	}
 }

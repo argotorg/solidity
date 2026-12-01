@@ -106,7 +106,7 @@ private:
 	Json extractMultiLineExpectationJSON(std::istream& _stream, std::string _rawJSON = "");
 
 	std::optional<Json> resolvePath(Json const& _json, std::string_view _path) const;
-	std::string formatValueAs(Json const& _value) const;
+	std::string formatExpectation(Expectation const& _expectation, Json const& _value) const;
 	void applyPlaceholders(Json const& _expected, Json& _obtained) const;
 	std::string formatExpectations(std::vector<Expectation> const& _expectations) const;
 	static std::string formatPathPrefix(Expectation const& _exp);
