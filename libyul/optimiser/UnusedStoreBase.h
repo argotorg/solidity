@@ -71,6 +71,10 @@ protected:
 	/// This function is called right before the scoped restore of the function definition.
 	virtual void finalizeFunctionDefinition(FunctionDefinition const& /*_functionDefinition*/) {}
 
+	/// This function is called right before the second run of the body of a for loop, i.e. after the
+	/// back edge to the loop head. It is not called for loops for which shortcutNestedLoop is called.
+	virtual void beforeSecondLoopRun(ForLoop const& /*_forLoop*/) {}
+
 	/// Joins the assignment mapping of @a _source into @a _target according to the rules laid out
 	/// above.
 	/// Will destroy @a _source.
