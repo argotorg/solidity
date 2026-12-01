@@ -20,7 +20,7 @@ contract C {
 // gas legacy code: 153800
 // gas legacyOptimized: 69675
 // gas legacyOptimized code: 79200
-// gas ssaCFGOptimized: 71019
+// gas ssaCFGOptimized: 70967
 // gas ssaCFGOptimized code: 94600
 // initCode() -> 0x20, 0
 // f() -> true

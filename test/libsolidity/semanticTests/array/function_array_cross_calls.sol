@@ -48,5 +48,5 @@ contract C {
 // gas legacy code: 342800
 // gas legacyOptimized: 87808
 // gas legacyOptimized code: 193000
-// gas ssaCFGOptimized: 86300
-// gas ssaCFGOptimized code: 159600
+// gas ssaCFGOptimized: 86520
+// gas ssaCFGOptimized code: 152800

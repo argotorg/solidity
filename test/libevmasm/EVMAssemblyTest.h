@@ -53,6 +53,7 @@ namespace solidity::evmasm::test
 ///     - optimizer.deduplicate (bool)
 ///     - optimizer.cse (bool)
 ///     - optimizer.constantOptimizer (bool)
+///     - optimizer.shiftedMasks (bool)
 class EVMAssemblyTest: public frontend::test::EVMVersionRestrictedTestCase
 {
 public:
