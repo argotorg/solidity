@@ -110,7 +110,7 @@ To avoid reentrancy, you can use the Checks-Effects-Interactions pattern as demo
         function withdraw() public {
             uint share = shares[msg.sender];
             shares[msg.sender] = 0;
-            (bool success, ) = payable(msg.sender).call{value: share}("");
+            (bool success, ) = msg.sender.call{value: share}("");
             require(success);
         }
     }

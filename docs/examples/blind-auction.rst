@@ -101,7 +101,7 @@ to receive their Ether - contracts cannot activate themselves.
 
             if (highestBid != 0) {
                 // Sending back the Ether by simply using
-                // highestBidder.send(highestBid) is a security risk
+                // highestBidder.call{value: highestBid}("") is a security risk
                 // because it could execute an untrusted contract.
                 // It is always safer to let the recipients
                 // withdraw their Ether themselves.
