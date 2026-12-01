@@ -8,8 +8,27 @@ contract C {
     Registry registry;
 }
 // ----
-// .resources.types | keys: ["t_address","t_bytes4","t_mapping$_t_address_$_t_uint256_$","t_string_storage","t_struct$_Line_$17_storage","t_struct$_Point_$8_storage","t_struct$_Registry_$24_storage","t_uint256","t_uint8"]
-// .resources.pointers | keys: ["storage-t_bytes4","storage-t_mapping$_t_address_$_t_uint256_$","storage-t_string_storage","storage-t_struct$_Line_$17_storage","storage-t_struct$_Point_$8_storage","storage-t_struct$_Registry_$24_storage","storage-t_uint256","storage-t_uint8"]
+// .resources.types | keys: [
+//     "t_address",
+//     "t_bytes4",
+//     "t_mapping$_t_address_$_t_uint256_$",
+//     "t_string_storage",
+//     "t_struct$_Line_$17_storage",
+//     "t_struct$_Point_$8_storage",
+//     "t_struct$_Registry_$24_storage",
+//     "t_uint256",
+//     "t_uint8"
+// ]
+// .resources.pointers | keys: [
+//     "storage-t_bytes4",
+//     "storage-t_mapping$_t_address_$_t_uint256_$",
+//     "storage-t_string_storage",
+//     "storage-t_struct$_Line_$17_storage",
+//     "storage-t_struct$_Point_$8_storage",
+//     "storage-t_struct$_Registry_$24_storage",
+//     "storage-t_uint256",
+//     "storage-t_uint8"
+// ]
 // .resources.pointers.storage-t_struct$_Line_$17_storage.for.group | length: 3
 // .resources.pointers.storage-t_struct$_Line_$17_storage.for.group[0].template: storage-t_struct$_Point_$8_storage
 // .resources.pointers.storage-t_struct$_Line_$17_storage.for.group[0].yields.x: from-x

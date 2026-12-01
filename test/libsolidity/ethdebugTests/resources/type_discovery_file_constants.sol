@@ -12,5 +12,6 @@ contract C {
     function f() external pure { ALIAS; }
 }
 // ----
-// .resources.types | keys: ["t_bytes_storage","t_int24","t_string_storage","t_tuple$__$","t_uint16","t_uint32","t_uint8"]
+// .resources.types | keys:
+// ["t_bytes_storage","t_int24","t_string_storage","t_tuple$__$","t_uint16","t_uint32","t_uint8"]
 // .resources.pointers | keys: []

@@ -7,7 +7,8 @@ contract C {
 }
 // ----
 // .resources.types | keys: ["t_struct$_$$$_$6_storage","t_struct$__$$$__$13_storage","t_uint8"]
-// .resources.pointers | keys: ["storage-t_struct$_$$$_$6_storage","storage-t_struct$__$$$__$13_storage","storage-t_uint8"]
+// .resources.pointers | keys:
+// ["storage-t_struct$_$$$_$6_storage","storage-t_struct$__$$$__$13_storage","storage-t_uint8"]
 // .resources.types.t_struct$_$$$_$6_storage.definition.name: $
 // .resources.types.t_struct$__$$$__$13_storage.definition.name: _$_
 // .resources.pointers.storage-t_struct$_$$$_$6_storage.for.group | length: 2

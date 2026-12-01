@@ -14,8 +14,20 @@ contract C {
     Leaf leaf;
 }
 // ----
-// .resources.types | keys: ["t_array$_t_struct$_Node_$10_storage_$dyn_storage","t_mapping$_t_uint256_$_t_struct$_Leaf_$18_storage_$","t_struct$_Leaf_$18_storage","t_struct$_Node_$10_storage","t_uint256"]
-// .resources.pointers | keys: ["storage-t_array$_t_struct$_Node_$10_storage_$dyn_storage","storage-t_mapping$_t_uint256_$_t_struct$_Leaf_$18_storage_$","storage-t_struct$_Leaf_$18_storage","storage-t_struct$_Node_$10_storage","storage-t_uint256"]
+// .resources.types | keys: [
+//     "t_array$_t_struct$_Node_$10_storage_$dyn_storage",
+//     "t_mapping$_t_uint256_$_t_struct$_Leaf_$18_storage_$",
+//     "t_struct$_Leaf_$18_storage",
+//     "t_struct$_Node_$10_storage",
+//     "t_uint256"
+// ]
+// .resources.pointers | keys: [
+//     "storage-t_array$_t_struct$_Node_$10_storage_$dyn_storage",
+//     "storage-t_mapping$_t_uint256_$_t_struct$_Leaf_$18_storage_$",
+//     "storage-t_struct$_Leaf_$18_storage",
+//     "storage-t_struct$_Node_$10_storage",
+//     "storage-t_uint256"
+// ]
 // .resources.pointers.storage-t_array$_t_struct$_Node_$10_storage_$dyn_storage.for.group[1].in.list.is.define.slot: {"~sum":["data",{"~product":["index","0x03"]}]}
 // .resources.pointers.storage-t_array$_t_struct$_Node_$10_storage_$dyn_storage.for.group[1].in.list.is.in.template: storage-t_struct$_Node_$10_storage
 // .resources.pointers.storage-t_array$_t_struct$_Node_$10_storage_$dyn_storage.for.group[1].in.list.is.in.yields.extra: item-extra

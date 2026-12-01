@@ -14,8 +14,28 @@ contract C {
     Packed packed;
 }
 // ----
-// .resources.types | keys: ["t_address","t_bool","t_bytes32","t_struct$_Packed_$20_storage","t_uint128","t_uint16","t_uint256","t_uint64","t_uint8"]
-// .resources.pointers | keys: ["storage-t_address","storage-t_bool","storage-t_bytes32","storage-t_struct$_Packed_$20_storage","storage-t_uint128","storage-t_uint16","storage-t_uint256","storage-t_uint64","storage-t_uint8"]
+// .resources.types | keys: [
+//     "t_address",
+//     "t_bool",
+//     "t_bytes32",
+//     "t_struct$_Packed_$20_storage",
+//     "t_uint128",
+//     "t_uint16",
+//     "t_uint256",
+//     "t_uint64",
+//     "t_uint8"
+// ]
+// .resources.pointers | keys: [
+//     "storage-t_address",
+//     "storage-t_bool",
+//     "storage-t_bytes32",
+//     "storage-t_struct$_Packed_$20_storage",
+//     "storage-t_uint128",
+//     "storage-t_uint16",
+//     "storage-t_uint256",
+//     "storage-t_uint64",
+//     "storage-t_uint8"
+// ]
 // .resources.pointers.storage-t_struct$_Packed_$20_storage.for.group | length: 9
 // .resources.pointers.storage-t_struct$_Packed_$20_storage.for.group[0].name: a
 // .resources.pointers.storage-t_struct$_Packed_$20_storage.for.group[0].slot: slot

@@ -130,12 +130,22 @@ std::optional<std::string> compactExpression(Json const& _value)
 	if (!_value.is_object() || _value.size() != 1)
 		return std::nullopt;
 	auto const expression = _value.begin();
-	static constexpr std::array<std::string_view, 5> operators{
+	if (expression.key() == "~wordsized" || (expression.key() == "~read" && expression->is_string()))
+	{
+		auto const operand = compactExpression(*expression);
+		if (operand.has_value())
+			return expression.key() + "(" + *operand + ")";
+		return std::nullopt;
+	}
+
+	static constexpr std::array<std::string_view, 7> operators{
 		"~sum",
 		"~difference",
 		"~product",
 		"~quotient",
 		"~remainder",
+		"~keccak256",
+		"~concat",
 	};
 	if (std::ranges::find(operators, expression.key()) == operators.end() || !expression->is_array())
 		return std::nullopt;
@@ -180,7 +190,13 @@ Json compactEthdebugJSON(Json const& _value)
 			compactItem = compactTypeMembers(item);
 		else if (key == "location")
 			compactItem = compactSourceRange(item);
-		else if (item.is_object())
+		if (!compactItem.has_value())
+		{
+			auto const reference = compactTypeReference(item);
+			if (reference.has_value())
+				compactItem = Json(*reference);
+		}
+		if (!compactItem.has_value() && item.is_object())
 		{
 			auto const expression = compactExpression(item);
 			if (expression.has_value())

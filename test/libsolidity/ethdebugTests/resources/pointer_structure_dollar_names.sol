@@ -9,8 +9,23 @@ contract $C {
     $C $self;
 }
 // ----
-// .resources.types | keys: ["t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage","t_contract$_$$$C_$28","t_enum$_$$$Choice_$6","t_struct$_$$$Record_$15_storage","t_uint128","t_uint256","t_userDefinedValueType$_$$$Amount_$3"]
-// .resources.pointers | keys: ["storage-t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage","storage-t_contract$_$$$C_$28","storage-t_enum$_$$$Choice_$6","storage-t_struct$_$$$Record_$15_storage","storage-t_uint256","storage-t_userDefinedValueType$_$$$Amount_$3"]
+// .resources.types | keys: [
+//     "t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage",
+//     "t_contract$_$$$C_$28",
+//     "t_enum$_$$$Choice_$6",
+//     "t_struct$_$$$Record_$15_storage",
+//     "t_uint128",
+//     "t_uint256",
+//     "t_userDefinedValueType$_$$$Amount_$3"
+// ]
+// .resources.pointers | keys: [
+//     "storage-t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage",
+//     "storage-t_contract$_$$$C_$28",
+//     "storage-t_enum$_$$$Choice_$6",
+//     "storage-t_struct$_$$$Record_$15_storage",
+//     "storage-t_uint256",
+//     "storage-t_userDefinedValueType$_$$$Amount_$3"
+// ]
 // .resources.types.t_contract$_$$$C_$28.definition.name: $C
 // .resources.types.t_enum$_$$$Choice_$6.definition.name: $Choice
 // .resources.types.t_struct$_$$$Record_$15_storage.definition.name: $Record
