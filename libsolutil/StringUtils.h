@@ -128,11 +128,17 @@ std::optional<T> parseArithmetic(std::string_view const _value)
 }
 
 /// Safely converts an unsigned integer as string into an unsigned int type.
-///
 /// @return the converted number or nullopt in case of an failure (including if it would not fit).
 inline std::optional<unsigned> toUnsignedInt(std::string const& _value)
 {
 	return parseArithmetic<unsigned>(_value);
+}
+
+/// Safely converts a signed integer as string into a signed int type.
+/// @return the converted number or nullopt in case of an failure (including if it would not fit).
+	inline std::optional<int> toSignedInt(std::string const& _value)
+{
+	return parseArithmetic<int>(_value);
 }
 
 /// Converts parameter _c to its lowercase equivalent if c is an uppercase letter and has a lowercase equivalent. It uses the classic "C" locale semantics.

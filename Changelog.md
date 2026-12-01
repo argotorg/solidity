@@ -25,6 +25,7 @@ Compiler Features:
 * Yul Optimizer: Use a separate default step sequence for the experimental SSA CFG pipeline when no sequence is given.
 
 Bugfixes:
+* AST Import: Fix source location fields that are not decimal integers being silently truncated or causing an uncaught exception instead of being rejected.
 * TypeChecker: Fix ICE caused by types too large for their data location being accepted when nested in a mapping value, a dynamically-sized array, or as the base type of an array of structs.
 
 

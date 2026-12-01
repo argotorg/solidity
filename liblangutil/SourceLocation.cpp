@@ -16,39 +16,37 @@
 */
 // SPDX-License-Identifier: GPL-3.0
 
+#include <ranges>
+#include <string_view>
+
+#include <range/v3/range/conversion.hpp>
+
 #include <liblangutil/Exceptions.h>
+#include <libsolutil/StringUtils.h>
 
-#include <boost/algorithm/string/split.hpp>
-#include <boost/algorithm/string.hpp>
-
-#include <iostream>
-
-using namespace solidity;
 using namespace solidity::langutil;
 
 SourceLocation solidity::langutil::parseSourceLocation(std::string const& _input, std::vector<std::shared_ptr<std::string const>> const& _sourceNames)
 {
 	// Expected input: "start:length:sourceindex"
-	enum SrcElem: size_t { Start, Length, Index };
-
-	std::vector<std::string> pos;
-
-	boost::algorithm::split(pos, _input, boost::is_any_of(":"));
+	auto const pos = _input
+		| std::views::split(':')
+		| ranges::to<std::vector<std::string>>();
 
 	solAssert(pos.size() == 3, "SourceLocation string must have 3 colon separated numeric fields.");
-	auto const sourceIndex = stoi(pos[Index]);
+	auto const start = util::toSignedInt(pos[0]);
+	auto const length = util::toSignedInt(pos[1]);
+	auto const sourceIndex = util::toSignedInt(pos[2]);
 
+	astAssert(start && length && sourceIndex, "start:length:sourceIndex must be a decimal integer");
 	astAssert(
-		sourceIndex == -1 || (0 <= sourceIndex && static_cast<size_t>(sourceIndex) < _sourceNames.size()),
+		*sourceIndex == -1 || (0 <= *sourceIndex && static_cast<size_t>(*sourceIndex) < _sourceNames.size()),
 		"'src'-field ill-formatted or src-index too high"
 	);
 
-	int start = stoi(pos[Start]);
-	int end = start + stoi(pos[Length]);
-
-	SourceLocation result{start, end, {}};
-	if (sourceIndex != -1)
-		result.sourceName = _sourceNames.at(static_cast<size_t>(sourceIndex));
+	SourceLocation result{*start, *start + *length, {}};
+	if (*sourceIndex != -1)
+		result.sourceName = _sourceNames.at(static_cast<size_t>(*sourceIndex));
 	return result;
 }
 
