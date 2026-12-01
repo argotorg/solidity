@@ -42,8 +42,8 @@ contract test {
 // gas legacy code: 261200
 // gas legacyOptimized: 121069
 // gas legacyOptimized code: 147000
-// gas ssaCFGOptimized: 119117
-// gas ssaCFGOptimized code: 121000
+// gas ssaCFGOptimized: 118515
+// gas ssaCFGOptimized code: 113400
 // sendAmount(uint256): 5 -> 5
 // outOfGas() -> FAILURE # call to helper should not succeed but amount should be transferred anyway #
 // checkState() -> false, 15

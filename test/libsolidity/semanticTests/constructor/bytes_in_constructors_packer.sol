@@ -30,5 +30,5 @@ contract Creator {
 // gas legacy code: 239800
 // gas legacyOptimized: 169823
 // gas legacyOptimized code: 118600
-// gas ssaCFGOptimized: 169307
+// gas ssaCFGOptimized: 169210
 // gas ssaCFGOptimized code: 97200
