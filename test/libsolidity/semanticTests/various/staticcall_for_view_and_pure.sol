@@ -42,7 +42,7 @@ contract D {
 // gas legacy code: 25600
 // gas legacyOptimized: 98425379
 // gas legacyOptimized code: 13200
-// gas ssaCFGOptimized: 98426960
+// gas ssaCFGOptimized: 98426957
 // gas ssaCFGOptimized code: 11600
 // fpure() -> FAILURE
 // gas irOptimized: 98425585
@@ -51,5 +51,5 @@ contract D {
 // gas legacy code: 25600
 // gas legacyOptimized: 98425379
 // gas legacyOptimized code: 13200
-// gas ssaCFGOptimized: 98426960
+// gas ssaCFGOptimized: 98426957
 // gas ssaCFGOptimized code: 11600

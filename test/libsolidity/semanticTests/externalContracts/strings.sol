@@ -55,8 +55,8 @@ contract test {
 // gas legacy code: 932600
 // gas legacyOptimized: 102639
 // gas legacyOptimized code: 612400
-// gas ssaCFGOptimized: 93960
-// gas ssaCFGOptimized code: 504800
+// gas ssaCFGOptimized: 93880
+// gas ssaCFGOptimized code: 503800
 // toSlice(string): 0x20, 11, "hello world" -> 11, 0xa0
 // gas irOptimized: 22643
 // gas legacy: 23168
@@ -77,4 +77,4 @@ contract test {
 // gas irOptimized: 1976775
 // gas legacy: 4234020
 // gas legacyOptimized: 2318668
-// gas ssaCFGOptimized: 1878780
+// gas ssaCFGOptimized: 1878765

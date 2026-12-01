@@ -24,5 +24,5 @@ contract B {
 // gas legacy code: 162000
 // gas legacyOptimized: 59997
 // gas legacyOptimized code: 70600
-// gas ssaCFGOptimized: 59141
+// gas ssaCFGOptimized: 59072
 // gas ssaCFGOptimized code: 56400
