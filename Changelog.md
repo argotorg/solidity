@@ -22,6 +22,8 @@ Compiler Features:
 * Evmasm Optimizer: Compute constants that are masks of contiguous ones by shifting `not(0)` for the experimental SSA CFG pipeline.
 * Standard JSON Interface: Remove the experimental `ethdebug.resources` and `ethdebug.compilation` outputs for Yul input.
 * Standard JSON Interface: Report an error when the experimental `viaSSACFG` setting is used with `optimizer.details.yulDetails.stackAllocation` disabled.
+* Yul EVM Code Transform: Remove conditional jumps whose outcome is decided by an earlier conditional jump on the same value in the experimental SSA CFG pipeline.
+* Yul EVM Code Transform: Remove conditional jumps whose condition only becomes constant after the elimination of trivial phi functions in the experimental SSA CFG pipeline.
 * Yul Optimizer: Do not specialize large functions for the experimental SSA CFG pipeline.
 * Yul Optimizer: Use a separate default step sequence for the experimental SSA CFG pipeline when no sequence is given.
 

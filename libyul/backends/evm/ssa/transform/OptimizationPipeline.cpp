@@ -20,6 +20,7 @@
 
 #include <libyul/backends/evm/ssa/transform/ConstantConditionFolder.h>
 #include <libyul/backends/evm/ssa/transform/CriticalEdgeBreaker.h>
+#include <libyul/backends/evm/ssa/transform/DominatedConditionFolder.h>
 #include <libyul/backends/evm/ssa/transform/IdentityAndNopRemover.h>
 #include <libyul/backends/evm/ssa/transform/JumpThreader.h>
 #include <libyul/backends/evm/ssa/transform/Outliner.h>
@@ -39,6 +40,14 @@ void transform::optimize(ControlFlowGraphs& _cfgs)
 			transform::cleanUnreachableBlocks(*cfg);
 		}
 		{
+			transform::eliminateTrivialPhis(*cfg);
+			transform::removeIdentitiesAndNops(*cfg);
+		}
+		{
+			transform::foldDominatedConditions(*cfg);
+			// Trivial phi elimination may have made conditions constant
+			transform::foldConstantConditions(*cfg);
+			transform::cleanUnreachableBlocks(*cfg);
 			transform::eliminateTrivialPhis(*cfg);
 			transform::removeIdentitiesAndNops(*cfg);
 		}
