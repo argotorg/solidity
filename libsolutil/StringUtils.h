@@ -136,7 +136,7 @@ inline std::optional<unsigned> toUnsignedInt(std::string const& _value)
 
 /// Safely converts a signed integer as string into a signed int type.
 /// @return the converted number or nullopt in case of an failure (including if it would not fit).
-	inline std::optional<int> toSignedInt(std::string const& _value)
+inline std::optional<int> toSignedInt(std::string const& _value)
 {
 	return parseArithmetic<int>(_value);
 }

@@ -83,6 +83,14 @@ BOOST_AUTO_TEST_CASE(parse_source_location_source_index_out_of_range)
 	BOOST_CHECK_THROW(parseSourceLocation("145:1:-2", sourceNames), InvalidAstError);
 }
 
+BOOST_AUTO_TEST_CASE(parse_source_location_end_out_of_range)
+{
+	std::vector<std::shared_ptr<std::string const>> const sourceNames{std::make_shared<std::string const>("source")};
+
+	BOOST_CHECK_THROW(parseSourceLocation("2147483647:1:0", sourceNames), InvalidAstError);
+	BOOST_CHECK_THROW(parseSourceLocation("-2147483648:-1:0", sourceNames), InvalidAstError);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 } // end namespaces
