@@ -185,7 +185,7 @@ The full contract
             // this recreates the message that was signed on the client
             bytes32 message = prefixed(keccak256(abi.encodePacked(msg.sender, amount, nonce, this)));
             require(recoverSigner(message, signature) == owner);
-            (bool success, ) = payable(msg.sender).call{value: amount}("");
+            (bool success, ) = msg.sender.call{value: amount}("");
             require(success);
         }
 
@@ -196,7 +196,7 @@ The full contract
         {
             require(msg.sender == owner);
             freeze();
-            (bool success, ) = payable(msg.sender).call{value: address(this).balance}("");
+            (bool success, ) = msg.sender.call{value: address(this).balance}("");
             require(success);
         }
 

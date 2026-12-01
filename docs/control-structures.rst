@@ -779,7 +779,7 @@ together with ``revert`` and the equivalent ``require``:
             if (msg.sender != owner)
                 revert Unauthorized();
 
-            (bool success, ) = payable(msg.sender).call{value: address(this).balance}("");
+            (bool success, ) = msg.sender.call{value: address(this).balance}("");
             require(success);
         }
     }

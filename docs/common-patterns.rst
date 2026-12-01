@@ -57,7 +57,7 @@ you receive the funds of the person who is now the richest.
             // Remember to zero the pending refund before
             // sending to prevent reentrancy attacks
             pendingWithdrawals[msg.sender] = 0;
-            (bool success, ) = payable(msg.sender).call{value: amount}("");
+            (bool success, ) = msg.sender.call{value: amount}("");
             require(success);
         }
     }
@@ -213,7 +213,7 @@ restrictions highly readable.
 
             _;
             if (msg.value > amount) {
-                (bool success, ) = payable(msg.sender).call{value: msg.value - amount}("");
+                (bool success, ) = msg.sender.call{value: msg.value - amount}("");
                 require(success);
             }
         }
