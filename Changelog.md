@@ -25,6 +25,7 @@ Compiler Features:
 * Yul EVM Code Transform: Remove conditional jumps whose outcome is decided by an earlier conditional jump on the same value in the experimental SSA CFG pipeline.
 * Yul EVM Code Transform: Remove conditional jumps whose condition only becomes constant after the elimination of trivial phi functions in the experimental SSA CFG pipeline.
 * Yul Optimizer: Do not specialize large functions for the experimental SSA CFG pipeline.
+* Yul Optimizer: Remove the ``ConditionalSimplifier`` and ``ConditionalUnsimplifier`` steps and the ``LiteralRematerialiser`` steps between them from the default step sequence of the experimental SSA CFG pipeline, which reduces compilation time.
 * Yul Optimizer: Use a separate default step sequence for the experimental SSA CFG pipeline when no sequence is given.
 
 Bugfixes:

@@ -24,7 +24,7 @@ contract C is B layout at 7 {
 // gas legacy code: 71400
 // gas legacyOptimized: 106296
 // gas legacyOptimized code: 31400
-// gas ssaCFGOptimized: 104006
+// gas ssaCFGOptimized: 104079
 // gas ssaCFGOptimized code: 28600
 // x() -> 2
 // y() -> 4

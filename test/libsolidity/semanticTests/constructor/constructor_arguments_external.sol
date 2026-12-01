@@ -23,7 +23,7 @@ contract Main {
 // gas legacy code: 58200
 // gas legacyOptimized: 80132
 // gas legacyOptimized code: 22800
-// gas ssaCFGOptimized: 79875
-// gas ssaCFGOptimized code: 21800
+// gas ssaCFGOptimized: 79980
+// gas ssaCFGOptimized code: 22200
 // getFlag() -> true
 // getName() -> "abc"

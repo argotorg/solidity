@@ -102,8 +102,8 @@ contract ERC20 {
 // gas legacy code: 647600
 // gas legacyOptimized: 126934
 // gas legacyOptimized code: 282000
-// gas ssaCFGOptimized: 121301
-// gas ssaCFGOptimized code: 231800
+// gas ssaCFGOptimized: 121317
+// gas ssaCFGOptimized code: 232000
 // totalSupply() -> 20
 // gas irOptimized: 23331
 // gas legacy: 23519
