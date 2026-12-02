@@ -2580,6 +2580,10 @@ BoolResult validForLocationRecursive(Type const* _type, DataLocation _loc, Visit
 
 	solAssert(!dynamic_cast<ReferenceType const*>(_type), "Validation not implemented for this reference type");
 
+	if (auto const* functionType = dynamic_cast<FunctionType const*>(_type))
+		if (_loc == DataLocation::CallData && functionType->kind() == FunctionType::Kind::Internal)
+			return BoolResult::err("Internal function types cannot be stored in calldata.");
+
 	return true;
 }
 

@@ -13,3 +13,7 @@ contract C {
 	}
 }
 // ----
+// TypeError 1534: (51-61): Internal function types cannot be stored in calldata.
+// TypeError 1534: (97-107): Internal function types cannot be stored in calldata.
+// TypeError 1534: (163-173): Internal function types cannot be stored in calldata.
+// TypeError 1534: (226-238): Internal function types cannot be stored in calldata.
