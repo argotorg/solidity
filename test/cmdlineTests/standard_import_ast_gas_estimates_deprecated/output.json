@@ -17,6 +17,15 @@
             }
         }
     },
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Gas estimates (\"evm.gasEstimates\") are deprecated and will be removed in a future breaking release.",
+            "message": "Gas estimates (\"evm.gasEstimates\") are deprecated and will be removed in a future breaking release.",
+            "severity": "warning",
+            "type": "Warning"
+        }
+    ],
     "sources": {
         "in.sol": {
             "id": 0
