@@ -163,12 +163,11 @@ TypePointers TypeChecker::typeCheckABIDecodeAndRetrieveReturnType(FunctionCall c
 			if (auto referenceType = dynamic_cast<ReferenceType const*>(actualType))
 			{
 				if (referenceType->containsNestedMapping())
-					m_errorReporter.typeError(
-						5130_error,
-						typeArgument->location(),
-						"Type " + referenceType->toString(true) + " is only valid in storage because it contains a (nested) mapping."
-					);
-				else if (auto result = validForLocation(referenceType, referenceType->location()); !result)
+					solAssert(!actualType->fullEncodingType(false), "Types containing (nested) mappings have no ABI encoding. Error 9611 should have been reported.");
+				else if (
+					auto result = validForLocation(referenceType, referenceType->location());
+					!result
+				)
 					m_errorReporter.typeError(
 						6118_error,
 						typeArgument->location(),
@@ -528,11 +527,8 @@ bool TypeChecker::visit(VariableDeclaration const& _variable)
 	{
 		if (referenceType->location() != DataLocation::Storage && referenceType->containsNestedMapping())
 		{
-			m_errorReporter.typeError(
-				8173_error,
-				_variable.location(),
-				"Type " + referenceType->toString(true) + " is valid only in storage because it contains a mapping."
-			);
+			// This should already be flagged and produced error 6377, 4061, 6651, 9259 or 3448 previously
+			solAssert(m_errorReporter.hasErrors());
 			return false;
 		}
 
