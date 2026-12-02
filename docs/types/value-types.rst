@@ -912,6 +912,8 @@ To counter this, the language limits the use of internal function types outside 
 which they are valid.
 This is why internal function types cannot be used as parameters of external functions (or in any
 other way that is exposed in contract's ABI).
+For the same reason they cannot be stored in ``calldata``, which only holds ABI-encoded data,
+not even when nested in structs or arrays.
 However, there are still situations where it is up to the user to decide whether their use is safe or not.
 For example long-term storage of such values in state variables is discouraged, but may be safe if
 the contract code is never going to be updated.
