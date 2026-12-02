@@ -1911,9 +1911,6 @@ CHCSolverInterface::QueryResult CHC::query(smtutil::Expression const& _query, la
 	case CheckResult::UNSATISFIABLE:
 	case CheckResult::UNKNOWN:
 		break;
-	case CheckResult::CONFLICTING:
-		m_errorReporter.warning(1988_error, _location, "CHC: At least two SMT solvers provided conflicting answers. Results might not be sound.");
-		break;
 	case CheckResult::ERROR:
 		m_errorReporter.warning(1218_error, _location, "CHC: Error during interaction with the solver.");
 		break;
@@ -2122,8 +2119,8 @@ void CHC::checkVerificationTargets()
 	}
 
 	// There can be targets in internal functions that are not reachable from the external interface.
-	// These are safe by definition and are not even checked by the CHC engine, but this information
-	// must still be reported safe by the BMC engine.
+	// These are safe by definition and are not even checked by the CHC engine, but they
+	// must still be reported as safe.
 	std::set<unsigned> allErrorIds;
 	for (auto const& entry: m_functionTargetIds)
 		for (unsigned id: entry.second)

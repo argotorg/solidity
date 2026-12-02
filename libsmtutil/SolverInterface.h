@@ -106,7 +106,7 @@ struct SMTSolverChoice
 
 enum class CheckResult
 {
-	SATISFIABLE, UNSATISFIABLE, UNKNOWN, CONFLICTING, ERROR
+	SATISFIABLE, UNSATISFIABLE, UNKNOWN, ERROR
 };
 
 /// C++ representation of an SMTLIB2 expression.

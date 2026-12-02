@@ -258,25 +258,18 @@ protected:
 	/// Inlines a modifier or base constructor call.
 	void inlineModifierInvocation(ModifierInvocation const* _invocation, CallableDeclaration const* _definition);
 
-	/// Inlines the constructor hierarchy into a single constructor.
-	void inlineConstructorHierarchy(ContractDefinition const& _contract);
-
 	/// Defines a new global variable or function.
 	void defineGlobalVariable(std::string const& _name, Expression const& _expr, bool _increaseIndex = false);
 
-	/// Handles the side effects of assignment
-	/// to variable of some SMT array type
-	/// while aliasing is not supported.
-	void arrayAssignment();
 	/// Handles assignments to index or member access.
 	void indexOrMemberAssignment(Expression const& _expr, smtutil::Expression const& _rightHandSide);
 
 	void arrayPush(FunctionCall const& _funCall);
 	void arrayPop(FunctionCall const& _funCall);
-	/// Allows BMC and CHC to create verification targets for popping
+	/// Allows CHC to create verification targets for popping
 	/// an empty array.
 	virtual void makeArrayPopVerificationTarget(FunctionCall const&) {}
-	/// Allows BMC and CHC to create verification targets for out of bounds access.
+	/// Allows CHC to create verification targets for out of bounds access.
 	virtual void makeOutOfBoundsVerificationTarget(IndexAccess const&) {}
 
 	void addArrayLiteralAssertions(
@@ -337,7 +330,6 @@ protected:
 	void createLocalVariables(FunctionDefinition const& _function);
 	void initializeLocalVariables(FunctionDefinition const& _function);
 	void initializeFunctionCallParameters(CallableDeclaration const& _function, std::vector<smtutil::Expression> const& _callArgs);
-	void resetStateVariables();
 	void resetStorageVariables();
 	void resetMemoryVariables();
 	void resetBalances();
@@ -375,16 +367,12 @@ protected:
 	void defineExpr(Expression const& _e, smtutil::Expression _value);
 	/// Creates the tuple expression and sets its value.
 	void defineExpr(Expression const& _e, std::vector<std::optional<smtutil::Expression>> const& _values);
-	/// Overwrites the current path condition
-	void setPathCondition(smtutil::Expression const& _e);
 	/// Adds a new path condition
 	void pushPathCondition(smtutil::Expression const& _e);
 	/// Remove the last path condition
 	void popPathCondition();
 	/// Returns the conjunction of all path conditions or True if empty
 	smtutil::Expression currentPathConditions();
-	/// @returns a human-readable call stack. Used for models.
-	langutil::SecondarySourceLocation callStackMessage(std::vector<CallStackEntry> const& _callStack);
 	/// Copies and pops the last called node.
 	CallStackEntry popCallStack();
 	/// Adds (_definition, _node) to the callstack.
@@ -399,9 +387,6 @@ protected:
 	/// Used when starting a new block.
 	virtual void clearIndices(ContractDefinition const* _contract, FunctionDefinition const* _function = nullptr);
 
-
-	/// @returns variables that are touched in _node's subtree.
-	std::set<VariableDeclaration const*> touchedVariables(ASTNode const& _node);
 
 	/// @returns the declaration referenced by _expr, if any,
 	/// and nullptr otherwise.
@@ -443,17 +428,12 @@ protected:
 	/// Create symbolic variables for all state variables for all contracts in all @param _sources.
 	void createStateVariables(std::set<SourceUnit const*, ASTNode::CompareByID> const& _sources);
 
-	/// @returns a note to be added to warnings.
-	std::string extraComment();
-
 	struct VerificationTarget
 	{
 		VerificationTargetType type;
 		smtutil::Expression value;
 		smtutil::Expression constraints;
 	};
-
-	bool m_arrayAssignmentHappened = false;
 
 	/// Stores the instances of an Uninterpreted Function applied to arguments.
 	/// These may be direct application of UFs or Array index access.
@@ -475,11 +455,6 @@ protected:
 	/// Stack of scopes.
 	std::vector<ScopeOpener const*> m_scopes;
 
-	/// Returns true if the current function was not visited by
-	/// a function call.
-	bool isRootFunction();
-	/// Returns true if _funDef was already visited.
-	bool visitedFunction(FunctionDefinition const* _funDef);
 	/// @returns the contract that contains the current FunctionDefinition that is being visited,
 	/// or nullptr if the analysis is not inside a FunctionDefinition.
 	ContractDefinition const* currentScopeContract();

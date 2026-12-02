@@ -236,7 +236,6 @@ def examine_id_coverage(top_dir, source_id_to_file_names, new_ids_only=False):
         "1218",
         "1584",
         "1823",
-        "1988",
         "2833",
         "3356",
         "3893",
