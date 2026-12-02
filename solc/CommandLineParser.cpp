@@ -768,7 +768,7 @@ General Information)").c_str(),
 	extraOutput.add_options()
 		(
 			g_strGas.c_str(),
-			"Print an estimate of the maximal gas usage for each function."
+			"Deprecated. Print an estimate of the maximal gas usage for each function."
 		)
 		(
 			g_strCombinedJson.c_str(),

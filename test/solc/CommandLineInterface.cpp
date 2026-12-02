@@ -1129,6 +1129,20 @@ BOOST_AUTO_TEST_CASE(cli_yul_dialect_option_deprecated)
 	BOOST_TEST(resultWithoutYulDialect.stderrContent.find(deprecationWarning) == std::string::npos);
 }
 
+BOOST_AUTO_TEST_CASE(cli_gas_option_deprecated)
+{
+	std::string const deprecationWarning = "Warning: The --gas option is deprecated and will be removed in the future.\n";
+	std::string const contractSource = "// SPDX-License-Identifier: GPL-3.0\npragma solidity >=0.0;\ncontract C {}\n";
+
+	OptionsReaderAndMessages resultWithGas = runCLI({"solc", "--no-color", "--gas", "-"}, contractSource);
+	BOOST_TEST(resultWithGas.success);
+	BOOST_TEST(resultWithGas.stderrContent.find(deprecationWarning) != std::string::npos);
+
+	OptionsReaderAndMessages resultWithoutGas = runCLI({"solc", "--no-color", "--bin", "-"}, contractSource);
+	BOOST_TEST(resultWithoutGas.success);
+	BOOST_TEST(resultWithoutGas.stderrContent.find(deprecationWarning) == std::string::npos);
+}
+
 BOOST_AUTO_TEST_CASE(standard_json_include_paths)
 {
 	TemporaryDirectory tempDir({"base/", "include/", "lib/nested/"}, TEST_CASE_NAME);
