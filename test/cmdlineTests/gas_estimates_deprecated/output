@@ -1,0 +1,9 @@
+
+======= input.sol:C =======
+Gas estimation:
+construction:
+   91 + 42400 = 42491
+external:
+   f():	310
+Binary:
+<BYTECODE REMOVED>

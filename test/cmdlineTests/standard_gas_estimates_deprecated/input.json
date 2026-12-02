@@ -1,0 +1,12 @@
+{
+	"language": "Solidity",
+	"sources": {
+		"in.sol": {"urls": ["in.sol"]}
+	},
+	"settings": {
+		"evmVersion": "osaka",
+		"outputSelection": {
+			"*": {"*": ["evm.gasEstimates"]}
+		}
+	}
+}

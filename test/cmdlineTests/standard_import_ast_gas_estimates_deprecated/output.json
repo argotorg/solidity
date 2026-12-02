@@ -1,0 +1,25 @@
+{
+    "contracts": {
+        "in.sol": {
+            "C": {
+                "evm": {
+                    "gasEstimates": {
+                        "creation": {
+                            "codeDepositCost": "45200",
+                            "executionCost": "97",
+                            "totalCost": "45297"
+                        },
+                        "external": {
+                            "f()": "310"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "sources": {
+        "in.sol": {
+            "id": 0
+        }
+    }
+}
