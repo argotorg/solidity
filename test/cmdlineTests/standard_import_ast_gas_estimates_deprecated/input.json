@@ -1,0 +1,145 @@
+{
+	"language": "SolidityAST",
+	"sources": {
+		"in.sol": {
+			"ast": {
+				"absolutePath": "in.sol",
+				"exportedSymbols": {
+					"C": [
+						10
+					]
+				},
+				"id": 11,
+				"license": "GPL-3.0",
+				"nodeType": "SourceUnit",
+				"nodes": [
+					{
+						"id": 1,
+						"literals": [
+							"solidity",
+							">=",
+							"0.0"
+						],
+						"nodeType": "PragmaDirective",
+						"src": "36:22:0"
+					},
+					{
+						"abstract": false,
+						"baseContracts": [],
+						"canonicalName": "C",
+						"contractDependencies": [],
+						"contractKind": "contract",
+						"fullyImplemented": true,
+						"id": 10,
+						"linearizedBaseContracts": [
+							10
+						],
+						"name": "C",
+						"nameLocation": "68:1:0",
+						"nodeType": "ContractDefinition",
+						"nodes": [
+							{
+								"body": {
+									"id": 8,
+									"nodeType": "Block",
+									"src": "118:25:0",
+									"statements": [
+										{
+											"expression": {
+												"hexValue": "32",
+												"id": 6,
+												"isLValue": false,
+												"isRuntimeConstant": true,
+												"kind": "number",
+												"lValueRequested": false,
+												"nodeType": "Literal",
+												"src": "135:1:0",
+												"typeDescriptions": {
+													"typeIdentifier": "t_rational_2_by_1",
+													"typeString": "int_const 2"
+												},
+												"value": "2"
+											},
+											"functionReturnParameters": 5,
+											"id": 7,
+											"nodeType": "Return",
+											"src": "128:8:0"
+										}
+									]
+								},
+								"functionSelector": "26121ff0",
+								"id": 9,
+								"implemented": true,
+								"kind": "function",
+								"modifiers": [],
+								"name": "f",
+								"nameLocation": "85:1:0",
+								"nodeType": "FunctionDefinition",
+								"parameters": {
+									"id": 2,
+									"nodeType": "ParameterList",
+									"parameters": [],
+									"src": "86:2:0"
+								},
+								"returnParameters": {
+									"id": 5,
+									"nodeType": "ParameterList",
+									"parameters": [
+										{
+											"constant": false,
+											"id": 4,
+											"mutability": "mutable",
+											"name": "",
+											"nameLocation": "-1:-1:-1",
+											"nodeType": "VariableDeclaration",
+											"scope": 9,
+											"src": "112:4:0",
+											"stateVariable": false,
+											"storageLocation": "default",
+											"typeDescriptions": {
+												"typeIdentifier": "t_uint256",
+												"typeString": "uint256"
+											},
+											"typeName": {
+												"id": 3,
+												"name": "uint",
+												"nodeType": "ElementaryTypeName",
+												"src": "112:4:0",
+												"typeDescriptions": {
+													"typeIdentifier": "t_uint256",
+													"typeString": "uint256"
+												}
+											},
+											"visibility": "internal"
+										}
+									],
+									"src": "111:6:0"
+								},
+								"scope": 10,
+								"src": "76:67:0",
+								"stateMutability": "pure",
+								"virtual": false,
+								"visibility": "external"
+							}
+						],
+						"scope": 11,
+						"src": "59:86:0",
+						"usedErrors": [],
+						"usedEvents": []
+					}
+				],
+				"src": "36:110:0"
+			}
+		}
+	},
+	"settings": {
+		"experimental": true,
+		"outputSelection": {
+			"*": {
+				"*": [
+					"evm.gasEstimates"
+				]
+			}
+		}
+	}
+}
