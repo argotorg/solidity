@@ -80,19 +80,19 @@ private:
 	/// to this one when the analysis is done.
 	langutil::ErrorReporter& m_errorReporter;
 
-	/// Used by ModelChecker, SMTEncoder, BMC and CHC to avoid duplicates.
+	/// Used by ModelChecker, SMTEncoder and CHC to avoid duplicates.
 	/// This is local to ModelChecker, so needs to be appended
 	/// to m_errorReporter at the end of the analysis.
 	langutil::UniqueErrorReporter m_uniqueErrorReporter;
 
-	/// Used by SMTEncoder, BMC and CHC to accumulate unsupported
+	/// Used by SMTEncoder and CHC to accumulate unsupported
 	/// warnings and avoid duplicates.
 	/// This is local to ModelChecker, so needs to be appended
 	/// to m_errorReporter at the end of the analysis.
 	langutil::UniqueErrorReporter m_unsupportedErrorReporter;
 
 	langutil::ErrorList m_provedSafeLogs;
-	/// Used by SMTEncoder, BMC and CHC to accumulate info about proved targets.
+	/// Used by SMTEncoder and CHC to accumulate info about proved targets.
 	/// This is local to ModelChecker, so needs to be appended
 	/// to m_errorReporter at the end of the analysis.
 	langutil::ErrorReporter m_provedSafeReporter;

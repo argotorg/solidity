@@ -92,15 +92,6 @@ void ModelChecker::analyze(SourceUnit const& _source)
 	if (m_settings.engine.chc)
 		m_chc.analyze(_source);
 
-	std::map<ASTNode const*, std::set<VerificationTargetType>, smt::EncodingContext::IdCompare> solvedTargets;
-
-	for (auto const& [node, targets]: m_chc.safeTargets())
-		for (auto const& target: targets)
-			solvedTargets[node].insert(target.type);
-
-	for (auto const& [node, targets]: m_chc.unsafeTargets())
-		solvedTargets[node] += targets | ranges::views::keys;
-
 	if (m_settings.showUnsupported)
 	{
 		m_errorReporter.append(m_unsupportedErrorReporter.errors());
