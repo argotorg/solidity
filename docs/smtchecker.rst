@@ -790,10 +790,10 @@ which relies on `Spacer <https://spacer.bitbucket.io/>`_
 internally and `Eldarica <https://github.com/uuverifiers/eldarica>`_.
 
 The user can choose which solvers should be used, if available, via the CLI
-option ``--model-checker-solvers {all,eld,smtlib2,z3}`` or the JSON option
+option ``--model-checker-solvers {eld,smtlib2,z3}`` or the JSON option
 ``settings.modelChecker.solvers=[smtlib2,z3]``, where:
 
-- ``eld`` is used via its binary which must be installed in the system. Only CHC uses ``eld``, and only if ``z3`` is not enabled.
+- ``eld`` is used via its binary which must be installed in the system. It is used only if ``z3`` is not enabled.
 - ``smtlib2`` outputs Horn queries in the `smtlib2 <http://smtlib.cs.uiowa.edu/>`_ format.
   These can be used together with the compiler's `callback mechanism <https://github.com/argotorg/solc-js>`_ so that
   any solver binary from the system can be employed to synchronously return the results of the queries to the compiler.
