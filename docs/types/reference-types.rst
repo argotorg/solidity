@@ -55,6 +55,11 @@ non-persistent area where function arguments are stored, and behaves mostly like
     Constructor parameters cannot use ``calldata`` as their data location.
 
 .. note::
+    Arrays and structs that contain :ref:`internal function types <function_types>`, directly
+    or nested, cannot use ``calldata`` as their data location.
+    Calldata only holds ABI-encoded data and internal function types have no ABI encoding.
+
+.. note::
     Prior to version 0.5.0 the data location could be omitted, and would default to different locations
     depending on the kind of variable, function type, etc., but all complex types must now give an explicit
     data location.
