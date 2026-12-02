@@ -800,6 +800,12 @@ void CommandLineInterface::processInput()
 			"Support for EVM versions older than london is deprecated and will be removed in the future."
 		);
 
+	if (m_options.compiler.estimateGas && CompilerInputModes.contains(m_options.input.mode))
+		report(
+			Error::Severity::Warning,
+			"Gas estimates (--gas) are deprecated and will be removed in a future breaking release."
+		);
+
 	switch (m_options.input.mode)
 	{
 	case InputMode::Help:
