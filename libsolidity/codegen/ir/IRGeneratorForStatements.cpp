@@ -881,7 +881,14 @@ bool IRGeneratorForStatements::visit(BinaryOperation const& _binOp)
 		args += ", " + expressionAsCleanedType(_binOp.rightExpression(), *commonType);
 
 		auto functionType = dynamic_cast<FunctionType const*>(commonType);
-		solAssert(functionType ? (op == Token::Equal || op == Token::NotEqual) : true, "Invalid function pointer comparison!");
+		solAssert(
+			!functionType || (
+				// Make sure that only external function comparisons are allowed
+				functionType->kind() == FunctionType::Kind::External &&
+				(op == Token::Equal || op == Token::NotEqual)
+			),
+			"Invalid function pointer comparison!"
+		);
 
 		std::string expr;
 
