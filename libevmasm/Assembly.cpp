@@ -44,9 +44,12 @@
 #include <range/v3/view/enumerate.hpp>
 #include <range/v3/view/map.hpp>
 
+#include <algorithm>
 #include <fstream>
+#include <functional>
 #include <limits>
 #include <iterator>
+#include <set>
 #include <stack>
 
 using namespace solidity;
@@ -1080,6 +1083,7 @@ LinkerObject const& Assembly::assembleLegacy() const
 
 	unsigned bytesRequiredForCode = codeSize(static_cast<unsigned>(subTagSize));
 	m_tagPositionsInBytecode = std::vector<size_t>(m_usedTags, std::numeric_limits<size_t>::max());
+	m_subAssemblyPositionsInBytecode.clear();
 	unsigned bytesPerTag = numberEncodingSize(bytesRequiredForCode);
 	// Adjust bytesPerTag for references to sub assemblies.
 	for (AssemblyItem const& item: m_items)
@@ -1095,8 +1099,43 @@ LinkerObject const& Assembly::assembleLegacy() const
 		}
 
 	unsigned bytesRequiredIncludingData = bytesRequiredForCode + 1 + static_cast<unsigned>(m_auxiliaryData.size());
-	for (auto const& sub: m_subs)
-		bytesRequiredIncludingData += static_cast<unsigned>(sub->assemble().bytecode.size());
+	// Decide which subassemblies to append after the code. They may be nested, so not every one is in m_subs.
+	// We skip a subassembly if the bytecode already contains an identical copy of it (same bytecode, link and
+	// immutable references) and point to that copy instead. The copy can be another appended subassembly
+	// or something embedded inside one, at any depth. This happens for example when a nested subassembly is also
+	// part of its enclosing one, or when a contract is deployed from both the creation and the runtime code.
+	// Only this assembly points to the embedded copies. The subassemblies themselves stay unchanged.
+	std::set<SubAssemblyID> referencedSubs;
+	for (AssemblyItem const& item: m_items)
+		if (item.type() == PushSub)
+		{
+			solAssert(item.data() <= std::numeric_limits<SubAssemblyID::ValueType>::max());
+			referencedSubs.insert(SubAssemblyID{item.data()});
+		}
+	// A copy can only be embedded in a larger subassembly. Deciding in order of decreasing size guarantees that
+	// all subassemblies which could contain a copy of the current one have been decided already.
+	// Ties are broken by ID, which keeps the result deterministic.
+	std::vector<SubAssemblyID> subsBySize(referencedSubs.begin(), referencedSubs.end());
+	std::stable_sort(subsBySize.begin(), subsBySize.end(), [&](SubAssemblyID _a, SubAssemblyID _b) {
+		return subAssemblyById(_a)->assemble().bytecode.size() > subAssemblyById(_b)->assemble().bytecode.size();
+	});
+	// Maps a subassembly object to be appended to the appended direct subassembly already containing a copy of it
+	// and the offset of that copy within the direct subassembly, not within this assembly.
+	std::map<LinkerObject, std::pair<SubAssemblyID, size_t>> availableSubObjects;
+	std::set<SubAssemblyID> subsToAppend;
+	for (SubAssemblyID const subId: subsBySize)
+	{
+		Assembly const* subAssembly = subAssemblyById(subId);
+		LinkerObject const& subObject = subAssembly->assemble();
+		if (availableSubObjects.count(subObject))
+			continue;
+		subsToAppend.insert(subId);
+		bytesRequiredIncludingData += static_cast<unsigned>(subObject.bytecode.size());
+		availableSubObjects.emplace(subObject, std::make_pair(subId, size_t{0}));
+		subAssembly->forEachSubObjectInBytecode([&](LinkerObject const& _object, size_t _position) {
+			availableSubObjects.emplace(_object, std::make_pair(subId, _position));
+		}, 0);
+	}
 
 	unsigned bytesPerDataRef = numberEncodingSize(bytesRequiredIncludingData);
 	ret.bytecode.reserve(bytesRequiredIncludingData);
@@ -1246,24 +1285,32 @@ LinkerObject const& Assembly::assembleLegacy() const
 		// Append an INVALID here to help tests find miscompilation.
 		ret.bytecode.push_back(static_cast<uint8_t>(Instruction::INVALID));
 
-	std::map<LinkerObject, size_t> subAssemblyOffsets;
-	for (auto const& [subIdPath, bytecodeOffset]: subRefs)
+	// Append in the order of IDs, not sizes, to keep the layout stable.
+	for (SubAssemblyID const subId: subsToAppend)
 	{
-		LinkerObject subObject = subAssemblyById(subIdPath)->assemble();
-		bytesRef r(ret.bytecode.data() + bytecodeOffset, bytesPerDataRef);
-
-		// In order for de-duplication to kick in, not only must the bytecode be identical, but
-		// link and immutables references as well.
-		if (size_t* subAssemblyOffset = util::valueOrNullptr(subAssemblyOffsets, subObject))
-			toBigEndian(*subAssemblyOffset, r);
-		else
-		{
-			toBigEndian(ret.bytecode.size(), r);
-			subAssemblyOffsets[subObject] = ret.bytecode.size();
-			ret.bytecode += subObject.bytecode;
-		}
+		LinkerObject const& subObject = subAssemblyById(subId)->assemble();
+		size_t const offset = ret.bytecode.size();
+		ret.bytecode += subObject.bytecode;
 		for (auto const& ref: subObject.linkReferences)
-			ret.linkReferences[ref.first + subAssemblyOffsets[subObject]] = ref.second;
+			ret.linkReferences[ref.first + offset] = ref.second;
+		m_subAssemblyPositionsInBytecode[subId] = offset;
+	}
+	// Set the position of every referenced subassembly. `availableSubObjects` tells which appended subassembly
+	// contains its bytecode and at which offset. For an appended subassembly this is the subassembly itself
+	// at offset 0. A subassembly that was not appended because an identical copy already exists gets
+	// the position of that copy, which is the position of the appended subassembly containing it plus its offset there.
+	// The link references of that copy were already added when the containing subassembly was appended.
+	for (SubAssemblyID const subId: referencedSubs)
+	{
+		auto const& [holderId, positionInHolder] = availableSubObjects.at(subAssemblyById(subId)->assemble());
+		m_subAssemblyPositionsInBytecode[subId] = m_subAssemblyPositionsInBytecode.at(holderId) + positionInHolder;
+	}
+	for (auto const& [subId, bytecodeOffset]: subRefs)
+	{
+		size_t const subAssemblyOffset = m_subAssemblyPositionsInBytecode.at(subId);
+		solAssert(numberEncodingSize(subAssemblyOffset) <= bytesPerDataRef, "Sub assembly offset too large for reserved space.");
+		bytesRef r(ret.bytecode.data() + bytecodeOffset, bytesPerDataRef);
+		toBigEndian(subAssemblyOffset, r);
 	}
 	for (auto const& i: tagRefs)
 	{
@@ -1306,6 +1353,7 @@ LinkerObject const& Assembly::assembleLegacy() const
 			continue;
 		for (auto ref = references.first; ref != references.second; ++ref)
 		{
+			solAssert(numberEncodingSize(ret.bytecode.size()) <= bytesPerDataRef, "Data offset too large for reserved space.");
 			bytesRef r(ret.bytecode.data() + ref->second, bytesPerDataRef);
 			toBigEndian(ret.bytecode.size(), r);
 		}
@@ -1317,6 +1365,7 @@ LinkerObject const& Assembly::assembleLegacy() const
 	for (unsigned pos: sizeRefs)
 	{
 		bytesRef r(ret.bytecode.data() + pos, bytesPerDataRef);
+		solAssert(numberEncodingSize(ret.bytecode.size()) <= bytesPerDataRef, "Program size too large for reserved space.");
 		toBigEndian(ret.bytecode.size(), r);
 	}
 	return ret;
@@ -1353,6 +1402,19 @@ SubAssemblyID Assembly::encodeSubPath(std::vector<SubAssemblyID> const& _subPath
 	}
 
 	return m_subPaths[_subPath];
+}
+
+void Assembly::forEachSubObjectInBytecode(
+	std::function<void(LinkerObject const&, size_t)> const& _callback,
+	size_t _offset
+) const
+{
+	for (auto const& [subId, position]: m_subAssemblyPositionsInBytecode)
+	{
+		Assembly const* subAssembly = subAssemblyById(subId);
+		_callback(subAssembly->assemble(), _offset + position);
+		subAssembly->forEachSubObjectInBytecode(_callback, _offset + position);
+	}
 }
 
 Assembly const* Assembly::subAssemblyById(SubAssemblyID const _subId) const
