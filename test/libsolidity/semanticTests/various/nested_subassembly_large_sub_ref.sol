@@ -41,11 +41,11 @@ contract Test {
 // EVMVersion: >=constantinople
 // ----
 // test() -> true
-// gas irOptimized: 141258
-// gas irOptimized code: 66000
-// gas legacy: 141553
-// gas legacy code: 74800
-// gas legacyOptimized: 141263
-// gas legacyOptimized code: 74000
-// gas ssaCFGOptimized: 141285
-// gas ssaCFGOptimized code: 66200
+// gas irOptimized: 141230
+// gas irOptimized code: 55000
+// gas legacy: 141525
+// gas legacy code: 63400
+// gas legacyOptimized: 141235
+// gas legacyOptimized code: 62000
+// gas ssaCFGOptimized: 141257
+// gas ssaCFGOptimized code: 55200
