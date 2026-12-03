@@ -62,7 +62,7 @@ template<typename RangeType>
 uint64_t codeSize(RangeType const& _itemRange, langutil::EVMVersion _evmVersion)
 {
 	return ranges::accumulate(_itemRange | ranges::views::transform(
-		[&](auto const& _item) { return _item.bytesRequired(2, _evmVersion, Precision::Approximate); }
+		[&](auto const& _item) { return _item.bytesRequired({.tag = 2, .dataRef = 2}, _evmVersion, Precision::Approximate); }
 	), 0u);
 }
 /// @returns the tag id, if @a _item is a PushTag or Tag into the current subassembly, std::nullopt otherwise.
