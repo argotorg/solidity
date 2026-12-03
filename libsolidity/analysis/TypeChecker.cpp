@@ -532,6 +532,13 @@ bool TypeChecker::visit(VariableDeclaration const& _variable)
 			return false;
 		}
 
+		if (referenceType->location() == DataLocation::CallData && containsInternalFunctionType(referenceType))
+			m_errorReporter.fatalTypeError(
+				4145_error,
+				_variable.location(),
+				"Internal function types cannot be stored in calldata."
+			);
+
 		result = validForLocation(referenceType, referenceType->location());
 		if (result)
 		{
@@ -3576,7 +3583,10 @@ bool TypeChecker::visit(IndexRangeAccess const& _access)
 
 	if (arrayType->location() != DataLocation::CallData || !arrayType->isDynamicallySized())
 		m_errorReporter.typeError(1227_error, _access.location(), "Index range access is only supported for dynamic calldata arrays.");
-	else if (arrayType->baseType()->isDynamicallyEncoded())
+	else if (
+		!containsInternalFunctionType(arrayType) &&
+		arrayType->baseType()->isDynamicallyEncoded()
+	)
 		m_errorReporter.typeError(2148_error, _access.location(), "Index range access is not supported for arrays with dynamically encoded base types.");
 	_access.annotation().type = TypeProvider::arraySlice(*arrayType);
 

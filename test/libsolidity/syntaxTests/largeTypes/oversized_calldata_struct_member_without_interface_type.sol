@@ -10,5 +10,4 @@ contract C {
     function g(P calldata) internal {}
 }
 // ----
-// TypeError 1534: (111-121): Type too large for calldata.
-// TypeError 1534: (150-160): Type too large for calldata.
+// TypeError 4145: (111-121): Internal function types cannot be stored in calldata.

@@ -9,7 +9,4 @@ contract C {
 	function f4(K calldata) internal pure {}
 }
 // ----
-// TypeError 1534: (105-115): Internal function types cannot be stored in calldata.
-// TypeError 1534: (147-160): Internal function types cannot be stored in calldata.
-// TypeError 1534: (192-204): Internal function types cannot be stored in calldata.
-// TypeError 1534: (236-246): Internal function types cannot be stored in calldata.
+// TypeError 4145: (105-115): Internal function types cannot be stored in calldata.

@@ -2106,6 +2106,7 @@ Type const* ArraySliceType::mobileType() const
 	if (
 		m_arrayType.dataStoredIn(DataLocation::CallData) &&
 		m_arrayType.isDynamicallySized() &&
+		m_arrayType.baseType()->interfaceType(false) &&
 		!m_arrayType.baseType()->isDynamicallyEncoded()
 	)
 		return &m_arrayType;
@@ -2580,13 +2581,35 @@ BoolResult validForLocationRecursive(Type const* _type, DataLocation _loc, Visit
 
 	solAssert(!dynamic_cast<ReferenceType const*>(_type), "Validation not implemented for this reference type");
 
-	if (auto const* functionType = dynamic_cast<FunctionType const*>(_type))
-		if (_loc == DataLocation::CallData && functionType->kind() == FunctionType::Kind::Internal)
-			return BoolResult::err("Internal function types cannot be stored in calldata.");
-
 	return true;
 }
 
+bool containsInternalFunctionTypeRecursive(Type const* _type, std::set<StructDefinition const*>& _visitedStructs)
+{
+	if (auto const* arrayType = dynamic_cast<ArrayType const*>(_type))
+		return containsInternalFunctionTypeRecursive(arrayType->baseType(), _visitedStructs);
+
+	if (auto const* structType = dynamic_cast<StructType const*>(_type))
+	{
+		if (!_visitedStructs.insert(&structType->structDefinition()).second)
+			return false;
+		for (auto const& member: structType->structDefinition().members())
+			if (containsInternalFunctionTypeRecursive(member->annotation().type, _visitedStructs))
+				return true;
+		return false;
+	}
+
+	auto const* functionType = dynamic_cast<FunctionType const*>(_type);
+	return functionType && functionType->kind() == FunctionType::Kind::Internal;
+}
+
+}
+
+bool solidity::frontend::containsInternalFunctionType(Type const* _type)
+{
+	solAssert(_type);
+	std::set<StructDefinition const*> visitedStructs;
+	return containsInternalFunctionTypeRecursive(_type, visitedStructs);
 }
 
 BoolResult solidity::frontend::validForLocation(Type const* _type, DataLocation _loc)

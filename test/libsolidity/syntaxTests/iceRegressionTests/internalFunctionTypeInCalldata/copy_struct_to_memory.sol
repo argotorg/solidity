@@ -5,4 +5,4 @@ contract C {
 	function t() public pure { g; }
 }
 // ----
-// TypeError 1534: (63-75): Internal function types cannot be stored in calldata.
+// TypeError 4145: (63-75): Internal function types cannot be stored in calldata.

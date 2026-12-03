@@ -10,5 +10,4 @@ contract C {
     function g(P[2] calldata) internal {}
 }
 // ----
-// TypeError 1534: (109-119): Internal function types cannot be stored in calldata.
-// TypeError 1534: (148-161): Internal function types cannot be stored in calldata.
+// TypeError 4145: (109-119): Internal function types cannot be stored in calldata.

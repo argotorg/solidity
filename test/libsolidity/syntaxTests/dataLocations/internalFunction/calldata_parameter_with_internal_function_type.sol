@@ -13,12 +13,4 @@ contract C {
 	function f8(S calldata s) private pure returns (S calldata) { return s; }
 }
 // ----
-// TypeError 1534: (132-142): Internal function types cannot be stored in calldata.
-// TypeError 1534: (174-204): Internal function types cannot be stored in calldata.
-// TypeError 1534: (236-267): Internal function types cannot be stored in calldata.
-// TypeError 1534: (299-332): Internal function types cannot be stored in calldata.
-// TypeError 1534: (364-376): Internal function types cannot be stored in calldata.
-// TypeError 1534: (408-418): Internal function types cannot be stored in calldata.
-// TypeError 1534: (450-460): Internal function types cannot be stored in calldata.
-// TypeError 1534: (492-504): Internal function types cannot be stored in calldata.
-// TypeError 1534: (528-538): Internal function types cannot be stored in calldata.
+// TypeError 4145: (132-142): Internal function types cannot be stored in calldata.

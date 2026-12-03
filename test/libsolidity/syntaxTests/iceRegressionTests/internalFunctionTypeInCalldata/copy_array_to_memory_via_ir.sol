@@ -6,5 +6,4 @@ contract C {
 // ====
 // compileViaYul: true
 // ----
-// TypeError 1534: (26-58): Internal function types cannot be stored in calldata.
-// TypeError 1534: (127-160): Internal function types cannot be stored in calldata.
+// TypeError 4145: (26-58): Internal function types cannot be stored in calldata.
