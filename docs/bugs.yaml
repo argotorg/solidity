@@ -1,3 +1,22 @@
+- uid: SOL-2026-10
+  name: UnusedStoreEliminatorStaleLocation
+  summary: >-
+    The UnusedStoreEliminator optimizer step may incorrectly remove storage or memory writes whose location depends on a variable that is reassigned or declared inside a loop.
+  description: >-
+    UnusedStoreEliminator is an optimizer step that removes redundant writes to storage or memory.
+    To decide whether a write can be removed, it relates the values of the variables used as locations, e.g. to show that a later write to the same location overwrites it, or that a later read is at least 32 bytes away and therefore does not access it.
+    These values were evaluated at the point of use instead of the point of declaration.
+    If a variable referenced in such a value had been reassigned in between, two locations could be wrongly considered equal or at least 32 bytes apart, and a write that is read later could be removed.
+    Similarly, a variable declared inside a loop has a different value in each iteration, so a write and a read in different iterations could access the same location even though the step considered them unrelated.
+    Both cases can be triggered by the default optimizer sequence as well as by custom sequences.
+    The affected patterns are possible in pure Yul and inline assembly, but also in contracts written in pure Solidity when compiled via IR with the optimizer enabled, e.g. when a storage array is accessed at an index computed from a variable that is later modified in a branch.
+    The Yul optimizer is used in both the legacy and the IR-based pipeline, so contracts can be affected regardless of the selected pipeline.
+  introduced: 0.8.13
+  fixed: 0.9.0
+  severity: low
+  conditions:
+    yulOptimizer: true
+
 - uid: SOL-2026-9
   name: ABIDecodeStaticArrayMemoryAliasing
   summary: >-
