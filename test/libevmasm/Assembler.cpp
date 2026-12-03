@@ -57,6 +57,15 @@ namespace
 		BOOST_CHECK(output.bytecode.size() > 0);
 		BOOST_CHECK(output.toHex().length() > 0);
 	}
+
+	/// @returns the operand of the leading PUSH instruction of @a _bytecode.
+	u256 leadingPushValue(bytes const& _bytecode)
+	{
+		BOOST_REQUIRE(!_bytecode.empty());
+		unsigned operandBytes = static_cast<unsigned>(_bytecode[0]) - static_cast<unsigned>(Instruction::PUSH0);
+		BOOST_REQUIRE(operandBytes >= 1 && operandBytes <= 4 && _bytecode.size() >= 1 + operandBytes);
+		return fromBigEndian<u256>(bytes(_bytecode.begin() + 1, _bytecode.begin() + 1 + operandBytes));
+	}
 }
 
 BOOST_AUTO_TEST_SUITE(Assembler)
@@ -744,6 +753,66 @@ BOOST_AUTO_TEST_CASE(can_be_functional)
 	BOOST_CHECK(!AssemblyItem(UndefinedItem).canBeFunctional());
 	BOOST_CHECK(!AssemblyItem::swap(17).canBeFunctional());
 	BOOST_CHECK(!AssemblyItem::dup(17).canBeFunctional());
+}
+
+BOOST_AUTO_TEST_CASE(tag_fits_reserved_space_near_64k)
+{
+	// A jump target must still fit its reserved slot when data references push the code just past 64 KB.
+	EVMVersion evmVersion = solidity::test::CommonOptions::get().evmVersion();
+
+	Assembly subAsm{evmVersion, false, {}};
+	for (size_t i = 0; i < 100; ++i)
+		subAsm.append(Instruction::INVALID);
+	auto subPtr = std::make_shared<Assembly>(subAsm);
+
+	// The counts are tuned so the code estimate lands just under 64 KB while the 200
+	// data references push the real code past it, placing endTag above byte 65535.
+	Assembly assembly{evmVersion, false, {}};
+	auto endTag = assembly.newTag();
+	assembly.appendJump(endTag);
+	for (size_t i = 0; i < 1965; ++i)
+		assembly.append(u256("0x8000000000000000000000000000000000000000000000000000000000000001"));
+	auto subItem = assembly.appendSubroutine(subPtr);
+	for (size_t i = 0; i < 200; ++i)
+		assembly.pushSubroutineOffset(SubAssemblyID(subItem.data()));
+	assembly.append(endTag);
+	assembly.append(Instruction::STOP);
+
+	LinkerObject obj;
+	BOOST_REQUIRE_NO_THROW(obj = assembly.assemble());
+	BOOST_CHECK(obj.bytecode.size() > 65535);
+
+	// The leading PushTag must resolve to a JUMPDEST located past byte 65535.
+	u256 tagPosition = leadingPushValue(obj.bytecode);
+	BOOST_CHECK(tagPosition > 65535);
+	BOOST_REQUIRE(tagPosition < obj.bytecode.size());
+	BOOST_CHECK_EQUAL(obj.bytecode[static_cast<size_t>(tagPosition)], static_cast<uint8_t>(Instruction::JUMPDEST));
+}
+
+BOOST_AUTO_TEST_CASE(program_size_not_truncated_near_64k)
+{
+	// A PushProgramSize value must not be truncated when a large sub pushes the total just past 64 KB.
+	EVMVersion evmVersion = solidity::test::CommonOptions::get().evmVersion();
+
+	// Sub sized so the total lands just over 64 KB while the outer code stays under
+	// 256 bytes (1-byte tag slots), which is what lets the program size overflow.
+	Assembly subAsm{evmVersion, false, {}};
+	for (size_t i = 0; i < 65411; ++i)
+		subAsm.append(Instruction::INVALID);
+	auto subPtr = std::make_shared<Assembly>(subAsm);
+
+	Assembly assembly{evmVersion, false, {}};
+	assembly.appendProgramSize();
+	auto subItem = assembly.appendSubroutine(subPtr);
+	for (size_t i = 0; i < 40; ++i)
+		assembly.pushSubroutineOffset(SubAssemblyID(subItem.data()));
+	assembly.append(Instruction::STOP);
+
+	LinkerObject obj;
+	BOOST_REQUIRE_NO_THROW(obj = assembly.assemble());
+
+	// The leading PushProgramSize must equal the real bytecode size, not a truncation.
+	BOOST_CHECK_EQUAL(leadingPushValue(obj.bytecode), u256(obj.bytecode.size()));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

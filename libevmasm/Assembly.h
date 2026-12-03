@@ -195,8 +195,9 @@ protected:
 	/// that are referenced in a super-assembly.
 	std::map<u256, u256> const& optimiseInternal(OptimiserSettings const& _settings, std::set<size_t> _tagsReferencedFromOutside);
 
-	/// Calculates approximate size of "pure" code without data.
-	unsigned codeSize(unsigned subTagSize) const;
+	/// Approximate size of "pure" code without data, counting each data reference
+	/// (PushData/PushSub) as @a dataRefSize operand bytes.
+	unsigned codeSize(unsigned subTagSize, unsigned dataRefSize) const;
 
 	/// Add all assembly items from given JSON array. This function imports the items by iterating through
 	/// the code array. This method only works on clean Assembly objects that don't have any items defined yet.
