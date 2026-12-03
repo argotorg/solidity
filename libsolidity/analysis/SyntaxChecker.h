@@ -109,6 +109,8 @@ private:
 
 	/// Flag that indicates whether some version pragma was present.
 	bool m_versionPragmaFound = false;
+	/// Flag that indicates whether an ABI coder pragma was found.
+	bool m_abiCoderPragmaFound = false;
 
 	/// Flag that indicates whether we are inside an unchecked block.
 	bool m_uncheckedArithmetic = false;

@@ -25,7 +25,7 @@
 #include <libsmtutil/CHCSolverInterface.h>
 
 #include <libsmtutil/SMTLib2Context.h>
-#include <libsmtutil/SMTLib2Interface.h>
+#include <libsmtutil/SMTLib2Commands.h>
 #include <libsmtutil/SMTLib2Parser.h>
 
 #include <libsolidity/interface/ReadFile.h>
