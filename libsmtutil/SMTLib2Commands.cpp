@@ -16,7 +16,7 @@
 */
 // SPDX-License-Identifier: GPL-3.0
 
-#include <libsmtutil/SMTLib2Interface.h>
+#include <libsmtutil/SMTLib2Commands.h>
 
 #include <libsmtutil/Exceptions.h>
 
@@ -25,13 +25,10 @@
 #include <range/v3/view/zip.hpp>
 
 #include <sstream>
-#include <memory>
-#include <stdexcept>
 #include <string>
 #include <utility>
 
 using namespace solidity;
-using namespace solidity::util;
 using namespace solidity::smtutil;
 
 void SMTLib2Commands::push() {
