@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "contract", "library": true, "definition": {"name": "L"}}
+    }
+}
+// ----
+// Error: resources.types.t.library must be false. Libraries are not Solidity types.
