@@ -22,6 +22,7 @@
 //         let s := i
 //         sstore(s, 0)
 //         mstore(0, sload(0))
+//         sstore(s, 1)
 //     }
 //     revert(0, 32)
 // }

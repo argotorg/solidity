@@ -64,7 +64,7 @@
 //                             r := add(r_23, mload(ptr_25))
 //                             let r_13 := r
 //                             let a := add(ptr_25, 0x20)
-//                             let _6 := add(i_24, 1)
+//                             mstore(a, add(i_24, 1))
 //                             ptr := add(ptr_25, 0x20)
 //                             let ptr_14 := ptr
 //                         }

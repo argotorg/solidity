@@ -34,7 +34,10 @@
 //         let a := add(p, 0x20)
 //         let j := 0
 //         for { } lt(j, 2) { j := add(j, 1) }
-//         { let v := add(i, j) }
+//         {
+//             let v := add(i, j)
+//             mstore(a, v)
+//         }
 //         sstore(0, a)
 //     }
 //     sstore(1, r)

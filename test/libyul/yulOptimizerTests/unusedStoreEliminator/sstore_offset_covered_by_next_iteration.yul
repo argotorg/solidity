@@ -30,7 +30,7 @@
 //             let s := i
 //             sstore(s, 0)
 //             mstore(0, sload(0))
-//             let _6 := 1
+//             sstore(s, 1)
 //         }
 //         let i_13 := i
 //         revert(0, 32)

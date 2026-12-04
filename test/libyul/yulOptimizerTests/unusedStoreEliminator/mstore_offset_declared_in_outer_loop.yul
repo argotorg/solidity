@@ -53,7 +53,7 @@
 //                 j := add(j_21, 1)
 //                 let j_15 := j
 //             }
-//             { let _6 := add(i_18, j) }
+//             { mstore(a, add(i_18, j)) }
 //             let j_22 := j
 //             ptr := add(ptr_19, 0x20)
 //             let ptr_16 := ptr

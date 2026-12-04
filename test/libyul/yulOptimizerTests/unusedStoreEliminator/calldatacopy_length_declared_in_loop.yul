@@ -29,9 +29,10 @@
 //         }
 //         {
 //             let i_10 := i
-//             calldatacopy(p, 0x100, calldataload(i_10))
+//             let len := calldataload(i_10)
+//             calldatacopy(p, 0x100, len)
 //             if eq(i_10, 0x20) { return(p, 0x40) }
-//             let _7 := 0
+//             calldatacopy(p, 0, len)
 //         }
 //     }
 // }

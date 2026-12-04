@@ -45,6 +45,7 @@
 //                         r := add(r, mload(b))
 //                         let a := add(p, 0x20)
 //                         let v := add(i, 1)
+//                         mstore(a, v)
 //                         sstore(0, a)
 //                     }
 //                 }

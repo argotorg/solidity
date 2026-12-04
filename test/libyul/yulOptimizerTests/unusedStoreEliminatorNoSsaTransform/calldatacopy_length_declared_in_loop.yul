@@ -23,5 +23,6 @@
 //         let len := calldataload(i)
 //         calldatacopy(p, 0x100, len)
 //         if eq(i, 0x20) { return(p, 0x40) }
+//         calldatacopy(p, 0, len)
 //     }
 // }

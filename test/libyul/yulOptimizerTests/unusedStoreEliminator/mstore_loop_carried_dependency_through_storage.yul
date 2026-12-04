@@ -29,7 +29,7 @@
 //             let i_14 := i
 //             let v := sload(0)
 //             let w := add(v, 32)
-//             let _6 := 0xAA
+//             mstore(v, 0xAA)
 //             sstore(0, sub(v, 32))
 //             sstore(1, mload(w))
 //         }
