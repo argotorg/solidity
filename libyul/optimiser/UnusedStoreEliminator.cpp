@@ -26,6 +26,7 @@
 #include <libyul/optimiser/OptimizerUtilities.h>
 #include <libyul/optimiser/Semantics.h>
 #include <libyul/optimiser/SSAValueTracker.h>
+#include <libyul/optimiser/NameCollector.h>
 #include <libyul/optimiser/DataFlowAnalyzer.h>
 #include <libyul/optimiser/KnowledgeBase.h>
 #include <libyul/ControlFlowSideEffectsCollector.h>
@@ -55,7 +56,16 @@ void UnusedStoreEliminator::run(OptimiserStepContext& _context, Block& _ast)
 	ssaValues(_ast);
 	std::map<YulName, AssignedValue> values;
 	for (auto const& [name, expression]: ssaValues.values())
-		values[name] = AssignedValue{expression, {}};
+	{
+		// The knowledge base evaluates values lazily. A value that references a variable which is
+		// reassigned somewhere would be evaluated with the value that variable has at the point of use
+		// instead of the one it had at the declaration. So we treat such values as unknown.
+		bool const referencesOnlySSAVariables = !expression || ranges::all_of(
+			VariableReferencesCounter::countReferences(*expression),
+			[&](auto const& _reference) { return ssaValues.values().contains(_reference.first); }
+		);
+		values[name] = AssignedValue{referencesOnlySSAVariables ? expression : nullptr, {}};
+	}
 
 	bool const ignoreMemory = MSizeFinder::containsMSize(_context.dialect, _ast);
 	UnusedStoreEliminator rse{

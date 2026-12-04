@@ -27,6 +27,7 @@ object "V3_12" {
                         if usr$flag { usr$ptr := 160 }
                         let usr$readAt := add(usr$ptr, 32)
                         if usr$flag { usr$ptr := usr$readAt }
+                        mstore(usr$ptr, calldataload(36))
                         sstore(0, mload(usr$readAt))
                         stop()
                     }

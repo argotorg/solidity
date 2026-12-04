@@ -37,7 +37,7 @@
 //             let v_13 := v
 //         }
 //         let v_15 := v
-//         let y := 7
+//         mstore(v_15, 7)
 //         sstore(0, mload(a))
 //     }
 // }

@@ -40,6 +40,7 @@
 //     }
 //     let b := add(v, 32)
 //     let newValue := 7
+//     mstore(b, newValue)
 //     let result := mload(a)
 //     sstore(0x8, result)
 // }
