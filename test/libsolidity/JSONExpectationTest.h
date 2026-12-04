@@ -42,10 +42,14 @@ namespace solidity::frontend::test
 /// use the quoted form (e.g. `"42"`) for strings whose content looks like another
 /// JSON type. Lines without `: ` are rejected.
 ///
-/// Filters (applied to the resolved value before comparison):
+/// Filter names are identifiers.
+/// Filters are applied to the resolved value before comparison:
 ///   - `| length` — array/object/string size as a number
 ///   - `| type`   — JSON type name ("object", "array", "number", …)
 ///   - `| keys`   — list of keys (object only); always lexicographically sorted
+///
+/// Path comparison: `// path | sameAs: otherPath` requires both paths to
+/// exist and their JSON values to be equal. Expectation updates keep the comparison.
 ///
 /// Sentinels (assert absence):
 ///   - `<SCOPE NOT FOUND>` — passes when the referenced contract/output is absent
@@ -97,6 +101,8 @@ protected:
 		std::string_view _outputName
 	) const = 0;
 
+	virtual Json applyFilter(Json const& _json, std::string_view _filter) const;
+
 private:
 	void parseExpectations(std::istream& _stream);
 	Expectation parseSingleLineExpectation(std::string_view _line, std::istream& _stream);
@@ -104,8 +110,9 @@ private:
 	Json extractMultiLineExpectationJSON(std::istream& _stream, std::string _rawJSON = "");
 
 	std::optional<Json> resolvePath(Json const& _json, std::string_view _path) const;
-	Json applyFilter(Json const& _json, std::string_view _filter) const;
-	std::string formatValueAs(Json const& _value) const;
+	std::optional<Json> resolveOutputPath(std::string_view _path) const;
+	bool checkSameAs(Expectation const& _expectation, std::ostream& _stream, std::string const& _linePrefix) const;
+	std::string formatExpectation(Expectation const& _expectation, Json const& _value) const;
 	void applyPlaceholders(Json const& _expected, Json& _obtained) const;
 	std::string formatExpectations(std::vector<Expectation> const& _expectations) const;
 	static std::string formatPathPrefix(Expectation const& _exp);
