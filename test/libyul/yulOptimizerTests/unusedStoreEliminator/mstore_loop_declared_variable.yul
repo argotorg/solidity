@@ -37,7 +37,7 @@
 //             let p := sload(0)
 //             s := add(s_18, mload(sub(p, 32)))
 //             let s_17 := s
-//             let _9 := add(i_19, 7)
+//             mstore(p, add(i_19, 7))
 //             sstore(0, add(p, 32))
 //         }
 //         let s_22 := s

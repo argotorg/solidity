@@ -20,6 +20,7 @@
 //         for { } lt(i, 2) { i := add(i, 1) }
 //         {
 //             let v := sload(0)
+//             mstore(v, 0xAA)
 //             sstore(0, add(v, not(31)))
 //             sstore(1, mload(add(v, 32)))
 //         }
