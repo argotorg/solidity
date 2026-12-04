@@ -7,13 +7,6 @@ version 0.9.0.
 For the full list check
 `the release changelog <https://github.com/argotorg/solidity/releases/tag/v0.9.0>`_.
 
-Silent Changes of the Semantics
-===============================
-
-This section lists changes where existing code changes its behavior without
-the compiler notifying you about it.
-
-
 New Restrictions
 ================
 
@@ -64,4 +57,3 @@ How to update your code
 * Remove ``virtual`` and ``override`` from modifiers.
   A virtual modifier can be, in most cases, replaced by a non-virtual modifier and a virtual helper function.
   The non-virtual modifier can delegate the work to the virtual helper that derived contracts can override.
-
