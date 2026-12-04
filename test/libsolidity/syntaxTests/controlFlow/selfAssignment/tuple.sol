@@ -26,3 +26,6 @@ contract C {
     }
 }
 // ----
+// Warning 1599: (140-141): Using a self-assignment to initialize a storage pointer is deprecated and scheduled for removal in a future breaking release.
+// Warning 1599: (298-299): Using a self-assignment to initialize a storage pointer is deprecated and scheduled for removal in a future breaking release.
+// Warning 1599: (446-447): Using a self-assignment to initialize a storage pointer is deprecated and scheduled for removal in a future breaking release.

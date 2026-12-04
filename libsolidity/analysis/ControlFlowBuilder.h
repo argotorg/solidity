@@ -25,6 +25,8 @@
 
 #include <array>
 #include <memory>
+#include <set>
+#include <vector>
 
 namespace solidity::frontend
 {
@@ -85,12 +87,15 @@ private:
 	bool visit(VariableDeclaration const& _variableDeclaration) override;
 	bool visit(VariableDeclarationStatement const& _variableDeclarationStatement) override;
 	bool visit(Identifier const& _identifier) override;
+	bool visit(Assignment const& _assignment) override;
+	void endVisit(Assignment const& _assignment) override;
 
 protected:
 	bool visitNode(ASTNode const&) override;
 
 private:
 	using ASTConstVisitor::visit;
+	using ASTConstVisitor::endVisit;
 	using yul::ASTWalker::visit;
 	using yul::ASTWalker::operator();
 
@@ -154,6 +159,10 @@ private:
 	CFGNode* createLabelHere();
 	void placeAndConnectLabel(CFGNode* _node);
 
+	/// @returns the identifiers of variables that are directly assigned to by an assignment with
+	/// left-hand side @a _lhs, i.e. the identifiers that are (possibly nested) components of @a _lhs.
+	static std::vector<Identifier const*> assignedIdentifiers(Expression const& _lhs);
+
 	CFG::NodeContainer& m_nodeContainer;
 
 	CFGNode* m_currentNode = nullptr;
@@ -172,6 +181,10 @@ private:
 	CFGNode* m_placeholderExit = nullptr;
 
 	InlineAssembly const* m_inlineAssembly = nullptr;
+
+	/// Identifiers directly assigned to by a plain (non-compound) assignment. Their assignment
+	/// only takes effect after the right-hand side has been evaluated.
+	std::set<Identifier const*> m_deferredAssignmentTargets;
 
 	/// Helper class that replaces the break and continue jump destinations for the
 	/// current scope and restores the originals at the end of the scope.
