@@ -661,15 +661,63 @@ bool ControlFlowBuilder::visit(Identifier const& _identifier)
 	visitNode(_identifier);
 
 	if (auto const* variableDeclaration = dynamic_cast<VariableDeclaration const*>(_identifier.annotation().referencedDeclaration))
+	{
+		bool const willBeWrittenTo = static_cast<Expression const&>(_identifier).annotation().willBeWrittenTo;
 		m_currentNode->variableOccurrences.emplace_back(
 			*variableDeclaration,
-			static_cast<Expression const&>(_identifier).annotation().willBeWrittenTo ?
-			VariableOccurrence::Kind::Assignment :
-			VariableOccurrence::Kind::Access,
-			_identifier.location()
+			willBeWrittenTo ? VariableOccurrence::Kind::Assignment : VariableOccurrence::Kind::Access,
+			_identifier.location(),
+			willBeWrittenTo && m_deferredAssignmentTargets.count(&_identifier)
 		);
+	}
 
 	return true;
+}
+
+bool ControlFlowBuilder::visit(Assignment const& _assignment)
+{
+	solAssert(m_currentNode);
+	visitNode(_assignment);
+	// The left-hand side is visited before the right-hand side, but the variables are only assigned
+	// after the right-hand side has been evaluated.
+	// Mark the assignments as deferred, so that they can be completed in ``endVisit``.
+	// Compound assignments are not deferred, since they read the left-hand side anyway.
+	if (_assignment.assignmentOperator() == Token::Assign)
+		for (Identifier const* identifier: assignedIdentifiers(_assignment.leftHandSide()))
+			m_deferredAssignmentTargets.insert(identifier);
+	return true;
+}
+
+void ControlFlowBuilder::endVisit(Assignment const& _assignment)
+{
+	solAssert(m_currentNode);
+	if (_assignment.assignmentOperator() == Token::Assign)
+		for (Identifier const* identifier: assignedIdentifiers(_assignment.leftHandSide()))
+			m_currentNode->variableOccurrences.emplace_back(
+				dynamic_cast<VariableDeclaration const&>(*identifier->annotation().referencedDeclaration),
+				VariableOccurrence::Kind::AssignmentCompleted,
+				identifier->location()
+			);
+}
+
+std::vector<Identifier const*> ControlFlowBuilder::assignedIdentifiers(Expression const& _lhs)
+{
+	Expression const* lhs = resolveOuterUnaryTuples(&_lhs);
+	if (auto const* tuple = dynamic_cast<TupleExpression const*>(lhs))
+	{
+		std::vector<Identifier const*> identifiers;
+		for (auto const& component: tuple->components())
+			if (component)
+			{
+				auto componentIdentifiers = assignedIdentifiers(*component);
+				identifiers.insert(identifiers.end(), componentIdentifiers.begin(), componentIdentifiers.end());
+			}
+		return identifiers;
+	}
+	if (auto const* identifier = dynamic_cast<Identifier const*>(lhs))
+		if (dynamic_cast<VariableDeclaration const*>(identifier->annotation().referencedDeclaration))
+			return {identifier};
+	return {};
 }
 
 bool ControlFlowBuilder::visitNode(ASTNode const& _node)
