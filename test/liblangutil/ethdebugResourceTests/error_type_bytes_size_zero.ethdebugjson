@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "bytes", "size": 0}
+    }
+}
+// ----
+// Error: resources.types.t.size must be between 1 and 32.
