@@ -88,8 +88,8 @@ contract D {
 // gas legacy code: 533800
 // gas legacyOptimized: 131436
 // gas legacyOptimized code: 276600
-// gas ssaCFGOptimized: 130954
-// gas ssaCFGOptimized code: 271000
+// gas ssaCFGOptimized: 130580
+// gas ssaCFGOptimized code: 266400
 // exists() -> false
 // test_deploy_and_terminate() ->
 // ~ emit Deployed(address,bytes32) from 0x137aa4dfc0911524504fcd4d98501f179bc13b4a: 0x7e6580007e709ac52945fae182c61131d42634e8, 0x1234000000000000000000000000000000000000000000000000000000000000
@@ -99,7 +99,7 @@ contract D {
 // gas legacy code: 20800
 // gas legacyOptimized: 96043
 // gas legacyOptimized code: 20800
-// gas ssaCFGOptimized: 96366
+// gas ssaCFGOptimized: 96312
 // gas ssaCFGOptimized code: 20800
 // exists() -> false
 // deploy_create2() ->
@@ -113,4 +113,4 @@ contract D {
 // gas irOptimized: 96903654
 // gas legacy: 96903658
 // gas legacyOptimized: 96903639
-// gas ssaCFGOptimized: 96903647
+// gas ssaCFGOptimized: 96903644

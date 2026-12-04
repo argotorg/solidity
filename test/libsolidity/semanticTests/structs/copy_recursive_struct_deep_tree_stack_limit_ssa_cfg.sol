@@ -24,9 +24,9 @@ contract C {
 // ----
 // f(uint256): 98 -> 7
 // gas irOptimized: 2066340
-// gas ssaCFGOptimized: 2066815
+// gas ssaCFGOptimized: 2064993
 // f(uint256): 99 -> 7
 // gas irOptimized: 2070926
-// gas ssaCFGOptimized: 2071405
+// gas ssaCFGOptimized: 2069565
 // f(uint256): 169 -> FAILURE
 // f(uint256): 170 -> FAILURE
