@@ -12,6 +12,7 @@ set(sources
 	Exceptions.cpp
 	Exceptions.h
 	ErrorCodes.h
+	EnumStrings.h
 	FixedHash.h
 	FunctionSelector.h
 	IpfsHash.cpp
