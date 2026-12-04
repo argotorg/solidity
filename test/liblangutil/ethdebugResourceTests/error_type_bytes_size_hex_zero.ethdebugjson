@@ -1,0 +1,5 @@
+{
+    "t": {"kind": "bytes", "size": "0x00"}
+}
+// ----
+// Error: types.t.size must be between 1 and 32.
