@@ -20,6 +20,7 @@ Language Features:
 Compiler Features:
 * Commandline Interface: Remove the experimental `--ethdebug-resources` and `--ethdebug-compilation` outputs from assembler mode.
 * Evmasm Optimizer: Compute constants that are masks of contiguous ones by shifting `not(0)` for the experimental SSA CFG pipeline.
+* Standard JSON Interface: Emit deprecation when using `*` to select all outputs in `settings.outputSelection`.
 * Standard JSON Interface: Remove the experimental `ethdebug.resources` and `ethdebug.compilation` outputs for Yul input.
 * Standard JSON Interface: Report an error when the experimental `viaSSACFG` setting is used with `optimizer.details.yulDetails.stackAllocation` disabled.
 * Yul Optimizer: Do not specialize large functions for the experimental SSA CFG pipeline.
