@@ -42,12 +42,13 @@ namespace solidity::frontend::test
 /// use the quoted form (e.g. `"42"`) for strings whose content looks like another
 /// JSON type. Lines without `: ` are rejected.
 ///
-/// Filters (applied to the resolved value before comparison):
+/// Filter names are identifiers.
+/// Filters are applied to the resolved value before comparison:
 ///   - `| length` — array/object/string size as a number
 ///   - `| type`   — JSON type name ("object", "array", "number", …)
 ///   - `| keys`   — list of keys (object only); always lexicographically sorted
 ///
-/// Path comparison: `// path | same as: otherPath` requires both paths to
+/// Path comparison: `// path | sameAs: otherPath` requires both paths to
 /// exist and their JSON values to be equal. Expectation updates keep the comparison.
 ///
 /// Sentinels (assert absence):

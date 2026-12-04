@@ -60,4 +60,4 @@ contract C {
 //         ]
 //     }
 // }
-// .resources.pointers.storage-t_string_storage | same as: .resources.pointers.storage-t_bytes_storage
+// .resources.pointers.storage-t_string_storage | sameAs: .resources.pointers.storage-t_bytes_storage

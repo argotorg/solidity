@@ -59,9 +59,7 @@ contract C {
 //     }
 // }
 // .resources.pointers.storage-t_array$_t_uint256_$2_storage.for.list.count: 0x02
-// .resources.pointers.storage-t_array$_t_uint256_$dyn_storage.for.group[0].name: length
-// .resources.pointers.storage-t_array$_t_uint256_$dyn_storage.for.group[0].location: storage
-// .resources.pointers.storage-t_array$_t_uint256_$dyn_storage.for.group[0].slot: slot
+// .resources.pointers.storage-t_array$_t_uint256_$dyn_storage.for.group[0]: {"location":"storage","name":"length","slot":"slot"}
 // .resources.pointers.storage-t_array$_t_uint256_$dyn_storage.for.group[1].define.data: {"~keccak256":[{"~wordsized":"slot"}]}
 // .resources.pointers.storage-t_array$_t_uint256_$dyn_storage.for.group[1].in.list.count: {"~read":"length"}
 // .resources.pointers.storage-t_array$_t_uint256_$dyn_storage.for.group[1].in.list.is.location: storage

@@ -61,7 +61,5 @@ contract C {
 //     "storage-t_uint8",
 //     "transient-t_uint16"
 // ]
-// .resources.pointers.memory-t_function_external_nonpayable$_t_uint96_$returns$__$:
-// {"expect":["offset"],"for":{"length":"0x18","location":"memory","name":"value","offset":"offset"}}
-// .resources.pointers.calldata-t_function_external_nonpayable$_t_uint104_$returns$_t_uint112_$:
-// {"expect":["offset"],"for":{"length":"0x18","location":"calldata","name":"value","offset":"offset"}}
+// .resources.pointers.memory-t_function_external_nonpayable$_t_uint96_$returns$__$: {"expect":["offset"],"for":{"length":"0x18","location":"memory","name":"value","offset":"offset"}}
+// .resources.pointers.calldata-t_function_external_nonpayable$_t_uint104_$returns$_t_uint112_$: {"expect":["offset"],"for":{"length":"0x18","location":"calldata","name":"value","offset":"offset"}}

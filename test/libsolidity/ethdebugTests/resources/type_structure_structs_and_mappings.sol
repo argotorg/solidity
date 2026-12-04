@@ -38,10 +38,11 @@ contract C {
 //     "storage-t_uint256",
 //     "storage-t_uint8"
 // ]
-// .resources.types.t_mapping$_t_address_$_t_mapping$_t_uint256_$_t_struct$_Line_$17_storage_$_$.contains.key.type.id: t_address
-// .resources.types.t_mapping$_t_address_$_t_mapping$_t_uint256_$_t_struct$_Line_$17_storage_$_$.contains.value.type.id: t_mapping$_t_uint256_$_t_struct$_Line_$17_storage_$
-// .resources.types.t_mapping$_t_address_$_t_uint256_$ | compact:
-// {"contains":{"key | compact":"t_address","value | compact":"t_uint256"},"kind":"mapping"}
+// .resources.types.t_mapping$_t_address_$_t_mapping$_t_uint256_$_t_struct$_Line_$17_storage_$_$.contains | compact: {
+//     "key | compact": "t_address",
+//     "value | compact": "t_mapping$_t_uint256_$_t_struct$_Line_$17_storage_$"
+// }
+// .resources.types.t_mapping$_t_address_$_t_uint256_$ | compact: {"contains":{"key | compact":"t_address","value | compact":"t_uint256"},"kind":"mapping"}
 // .resources.types.t_mapping$_t_string_memory_ptr_$_t_bool_$.contains.key.type.id: t_string_storage
 // .resources.types.t_mapping$_t_uint256_$_t_struct$_Line_$17_storage_$.contains.value.type.id: t_struct$_Line_$17_storage
 // .resources.types.t_struct$_Line_$17_storage | compact: {

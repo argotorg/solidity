@@ -53,8 +53,7 @@ contract C {
 // .resources.pointers.storage-t_array$_t_struct$_Wide_$13_storage_$2_storage.for.list.count: 0x02
 // .resources.pointers.storage-t_array$_t_struct$_Wide_$13_storage_$2_storage.for.list.is.define.slot: {"~sum":["slot",{"~product":["index","0x03"]}]}
 // .resources.pointers.storage-t_array$_t_struct$_Wide_$13_storage_$2_storage.for.list.is.in.template: storage-t_struct$_Wide_$13_storage
-// .resources.pointers.storage-t_array$_t_struct$_Wide_$13_storage_$2_storage.for.list.is.in.yields | keys:
-// ["a","b","c"]
+// .resources.pointers.storage-t_array$_t_struct$_Wide_$13_storage_$2_storage.for.list.is.in.yields | keys: ["a","b","c"]
 // .resources.pointers.storage-t_array$_t_uint128_$3_storage | compact: {
 //     "expect": [
 //         "slot"

@@ -25,8 +25,10 @@ contract C {
 //     "t_uint8",
 //     "t_uint80"
 // ]
-// .resources.types.t_function_external_nonpayable$_t_uint32_$_t_bool_$returns$_t_address_$_t_int16_$.contains.parameters.type.id: t_tuple$_t_uint32_$_t_bool_$
-// .resources.types.t_function_external_nonpayable$_t_uint32_$_t_bool_$returns$_t_address_$_t_int16_$.contains.returns.type.id: t_tuple$_t_address_$_t_int16_$
+// .resources.types.t_function_external_nonpayable$_t_uint32_$_t_bool_$returns$_t_address_$_t_int16_$.contains | compact: {
+//     "parameters | compact": "t_tuple$_t_uint32_$_t_bool_$",
+//     "returns | compact": "t_tuple$_t_address_$_t_int16_$"
+// }
 // .resources.types.t_tuple$__$.contains | types: []
 // .resources.types.t_tuple$_t_address_$_t_int16_$.contains | types: ["t_address","t_int16"]
 // .resources.types.t_tuple$_t_uint32_$_t_bool_$.contains | types: ["t_uint32","t_bool"]

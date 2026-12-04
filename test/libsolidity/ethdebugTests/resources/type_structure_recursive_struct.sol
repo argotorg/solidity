@@ -21,8 +21,7 @@ contract C {
 //     "storage-t_uint256"
 // ]
 // .resources.types.t_array$_t_struct$_Node_$13_storage_$dyn_storage.contains.type.id: t_struct$_Node_$13_storage
-// .resources.types.t_mapping$_t_uint256_$_t_struct$_Node_$13_storage_$.contains.key.type.id: t_uint256
-// .resources.types.t_mapping$_t_uint256_$_t_struct$_Node_$13_storage_$.contains.value.type.id: t_struct$_Node_$13_storage
+// .resources.types.t_mapping$_t_uint256_$_t_struct$_Node_$13_storage_$.contains | compact: {"key | compact":"t_uint256","value | compact":"t_struct$_Node_$13_storage"}
 // .resources.types.t_struct$_Node_$13_storage | compact: {
 //     "contains | compact": [
 //         "value: t_uint256",

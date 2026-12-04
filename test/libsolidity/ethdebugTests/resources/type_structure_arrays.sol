@@ -28,8 +28,7 @@ contract C {
 // ]
 // .resources.types.t_array$_t_array$_t_uint256_$2_storage_$dyn_storage.contains.type.id: t_array$_t_uint256_$2_storage
 // .resources.types.t_array$_t_array$_t_uint256_$2_storage_$dyn_storage.count: <PATH NOT FOUND>
-// .resources.types.t_array$_t_uint16_$8_storage | compact:
-// {"contains | compact":"t_uint16","count":"0x08","kind":"array"}
+// .resources.types.t_array$_t_uint16_$8_storage | compact: {"contains | compact":"t_uint16","count":"0x08","kind":"array"}
 // .resources.types.t_array$_t_uint256_$2_storage.contains.type.id: t_uint256
 // .resources.types.t_array$_t_uint256_$2_storage.count: 0x02
 // .resources.types.t_array$_t_uint256_$dyn_storage.contains.type.id: t_uint256

@@ -18,6 +18,7 @@ contract C {
         fixedCopy; blobCopy;
     }
 }
+// TODO: Split the array and struct cases into separate fixtures once the expectations are trimmed.
 // ====
 // EVMVersion: >=cancun
 // ----
@@ -228,8 +229,7 @@ contract C {
 // .resources.pointers.calldata-t_array$_t_array$_t_bytes_storage_$dyn_storage_$2_storage.for.group[0].in.list.is.group[0].offset: {"~sum":["data",{"~product":["index","0x20"]}]}
 // .resources.pointers.calldata-t_array$_t_array$_t_bytes_storage_$dyn_storage_$2_storage.for.group[0].in.list.is.group[1].define.offset: {"~sum":["data",{"~read":"item-address"}]}
 // .resources.pointers.calldata-t_array$_t_array$_t_bytes_storage_$dyn_storage_$2_storage.for.group[0].in.list.is.group[1].in.template: calldata-t_array$_t_bytes_storage_$dyn_storage
-// .resources.pointers.memory-t_bytes4:
-// {"expect":["offset"],"for":{"length":"0x04","location":"memory","name":"value","offset":"offset"}}
+// .resources.pointers.memory-t_bytes4: {"expect":["offset"],"for":{"length":"0x04","location":"memory","name":"value","offset":"offset"}}
 // .resources.pointers.transient-t_uint16 | compact: {
 //     "expect": [
 //         "slot",

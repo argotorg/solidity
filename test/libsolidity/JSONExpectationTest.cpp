@@ -149,7 +149,14 @@ JSONExpectationTest::Expectation JSONExpectationTest::parsePathPart(std::string_
 	auto const pipePos = _pathPart.find(" | ");
 	if (pipePos != std::string_view::npos)
 	{
-		result.filter = std::string(_pathPart.substr(pipePos + 3));
+		std::string_view const filter = _pathPart.substr(pipePos + 3);
+		if (
+			filter.empty() ||
+			(filter.front() >= '0' && filter.front() <= '9') ||
+			filter.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789") != std::string_view::npos
+		)
+			BOOST_THROW_EXCEPTION(std::runtime_error("Expected a filter identifier: "s.append(filter)));
+		result.filter = filter;
 		_pathPart = _pathPart.substr(0, pipePos);
 	}
 
@@ -257,10 +264,10 @@ bool JSONExpectationTest::checkSameAs(
 ) const
 {
 	if (!_expectation.value.is_string())
-		BOOST_THROW_EXCEPTION(std::runtime_error("'same as' expects an output path."));
+		BOOST_THROW_EXCEPTION(std::runtime_error("'sameAs' expects an output path."));
 	auto const& otherPath = _expectation.value.get_ref<std::string const&>();
 	if (otherPath.empty() || otherPath == _expectation.fullPath || otherPath.contains(" | "))
-		BOOST_THROW_EXCEPTION(std::runtime_error("'same as' expects a different output path without a filter."));
+		BOOST_THROW_EXCEPTION(std::runtime_error("'sameAs' expects a different output path without a filter."));
 
 	return compareOutputPaths(
 		_expectation.fullPath,
@@ -313,12 +320,10 @@ namespace
 
 std::string formatStructuredExpectation(std::string const& _prefix, Json const& _value)
 {
-	static constexpr size_t maximumInlineWidth = 100;
+	static constexpr size_t maximumInlineValueWidth = 100;
 	std::string const compact = jsonCompactPrint(_value);
-	if (compact.size() > maximumInlineWidth)
+	if (compact.size() > maximumInlineValueWidth)
 		return _prefix + " " + jsonPrint(_value, {JsonFormat::Pretty, 4});
-	if (_prefix.size() + 1 + compact.size() > maximumInlineWidth)
-		return _prefix + "\n" + compact;
 	return _prefix + " " + compact;
 }
 
@@ -369,7 +374,7 @@ TestCase::TestResult JSONExpectationTest::run(std::ostream& _stream, std::string
 	}
 
 	bool const allMatch = std::ranges::all_of(m_expectations, [&](Expectation const& _expectation) {
-		if (_expectation.filter == "same as")
+		if (_expectation.filter == "sameAs")
 			return checkSameAs(_expectation, _stream, _linePrefix);
 
 		auto const parts = splitPath(_expectation.fullPath);
@@ -435,7 +440,7 @@ void JSONExpectationTest::printUpdatedExpectations(std::ostream& _stream, std::s
 {
 	for (auto const& exp: m_expectations)
 	{
-		if (exp.filter == "same as")
+		if (exp.filter == "sameAs")
 		{
 			printPrefixed(_stream, formatExpectation(exp, exp.value), _linePrefix);
 			continue;

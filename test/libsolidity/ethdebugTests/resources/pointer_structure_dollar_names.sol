@@ -30,11 +30,19 @@ contract $C {
 // .resources.types.t_enum$_$$$Choice_$6.definition.name: $Choice
 // .resources.types.t_struct$_$$$Record_$15_storage.definition.name: $Record
 // .resources.types.t_userDefinedValueType$_$$$Amount_$3.definition.name: $Amount
-// .resources.pointers.storage-t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage.for.group[1].in.list.is.define.slot: {"~sum":["data",{"~product":["index","0x02"]}]}
-// .resources.pointers.storage-t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage.for.group[1].in.list.is.in.template: storage-t_struct$_$$$Record_$15_storage
-// .resources.pointers.storage-t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage.for.group[1].in.list.is.in.yields.$amount: item-$amount
-// .resources.pointers.storage-t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage.for.group[1].in.list.is.in.yields.$choice: item-$choice
-// .resources.pointers.storage-t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage.for.group[1].in.list.is.in.yields.$member: item-$member
+// .resources.pointers.storage-t_array$_t_struct$_$$$Record_$15_storage_$dyn_storage.for.group[1].in.list.is | compact: {
+//     "define": {
+//         "slot | compact": "~sum(data, ~product(index, 0x02))"
+//     },
+//     "in": {
+//         "template": "storage-t_struct$_$$$Record_$15_storage",
+//         "yields": {
+//             "$amount": "item-$amount",
+//             "$choice": "item-$choice",
+//             "$member": "item-$member"
+//         }
+//     }
+// }
 // .resources.pointers.storage-t_struct$_$$$Record_$15_storage.for.group | length: 3
 // .resources.pointers.storage-t_struct$_$$$Record_$15_storage.for.group[0].name: $member
 // .resources.pointers.storage-t_struct$_$$$Record_$15_storage.for.group[1].name: $amount

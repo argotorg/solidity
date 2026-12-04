@@ -31,8 +31,7 @@ contract C {
 // .resources.types.t_function_external_nonpayable$__$returns$__$.contains.parameters.type.id: t_tuple$__$
 // .resources.types.t_function_external_nonpayable$__$returns$__$.contains.returns: <PATH NOT FOUND>
 // .resources.types.t_function_external_nonpayable$__$returns$__$.definition: <PATH NOT FOUND>
-// .resources.types.t_function_external_nonpayable$__$returns$_t_uint32_$.contains.parameters.type.id: t_tuple$__$
-// .resources.types.t_function_external_nonpayable$__$returns$_t_uint32_$.contains.returns.type.id: t_tuple$_t_uint32_$
+// .resources.types.t_function_external_nonpayable$__$returns$_t_uint32_$.contains | compact: {"parameters | compact":"t_tuple$__$","returns | compact":"t_tuple$_t_uint32_$"}
 // .resources.types.t_function_external_nonpayable$_t_uint32_$_t_bool_$_t_address_$returns$_t_bytes4_$_t_int16_$ | compact: {
 //     "contains": {
 //         "parameters | compact": "t_tuple$_t_uint32_$_t_bool_$_t_address_$",
@@ -43,15 +42,15 @@ contract C {
 // }
 // .resources.types.t_function_external_nonpayable$_t_uint32_$returns$__$.contains.parameters.type.id: t_tuple$_t_uint32_$
 // .resources.types.t_function_external_nonpayable$_t_uint32_$returns$__$.contains.returns: <PATH NOT FOUND>
-// .resources.types.t_function_external_nonpayable$_t_uint32_$returns$_t_uint32_$.contains.parameters.type.id: t_tuple$_t_uint32_$
-// .resources.types.t_function_external_nonpayable$_t_uint32_$returns$_t_uint32_$.contains.returns.type.id: t_tuple$_t_uint32_$
+// .resources.types.t_function_external_nonpayable$_t_uint32_$returns$_t_uint32_$.contains | compact: {"parameters | compact":"t_tuple$_t_uint32_$","returns | compact":"t_tuple$_t_uint32_$"}
 // .resources.types.t_function_internal_nonpayable$__$returns$__$.contains.parameters.type.id: t_tuple$__$
 // .resources.types.t_function_internal_nonpayable$__$returns$__$.contains.returns: <PATH NOT FOUND>
 // .resources.types.t_function_internal_nonpayable$__$returns$__$.definition: <PATH NOT FOUND>
-// .resources.types.t_function_internal_nonpayable$_t_uint32_$_t_bool_$_t_address_$returns$_t_bytes4_$_t_int16_$.contains.parameters.type.id: t_tuple$_t_uint32_$_t_bool_$_t_address_$
-// .resources.types.t_function_internal_nonpayable$_t_uint32_$_t_bool_$_t_address_$returns$_t_bytes4_$_t_int16_$.contains.returns.type.id: t_tuple$_t_bytes4_$_t_int16_$
-// .resources.types.t_function_internal_nonpayable$_t_uint32_$returns$_t_uint32_$.contains.parameters.type.id: t_tuple$_t_uint32_$
-// .resources.types.t_function_internal_nonpayable$_t_uint32_$returns$_t_uint32_$.contains.returns.type.id: t_tuple$_t_uint32_$
+// .resources.types.t_function_internal_nonpayable$_t_uint32_$_t_bool_$_t_address_$returns$_t_bytes4_$_t_int16_$.contains | compact: {
+//     "parameters | compact": "t_tuple$_t_uint32_$_t_bool_$_t_address_$",
+//     "returns | compact": "t_tuple$_t_bytes4_$_t_int16_$"
+// }
+// .resources.types.t_function_internal_nonpayable$_t_uint32_$returns$_t_uint32_$.contains | compact: {"parameters | compact":"t_tuple$_t_uint32_$","returns | compact":"t_tuple$_t_uint32_$"}
 // .resources.types.t_tuple$__$.contains | types: []
 // .resources.types.t_tuple$_t_bytes4_$_t_int16_$.contains | types: ["t_bytes4","t_int16"]
 // .resources.types.t_tuple$_t_uint32_$.contains | types: ["t_uint32"]

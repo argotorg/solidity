@@ -46,11 +46,9 @@ contract C {
 // .resources.types.t_enum$_Color_$7.definition.location.range.offset: 82
 // .resources.types.t_enum$_Color_$7.definition.location.range.length: 31
 // .resources.types.t_function_external_nonpayable$_t_uint256_$returns$_t_bool_$.external: true
-// .resources.types.t_function_external_nonpayable$_t_uint256_$returns$_t_bool_$.contains.parameters.type.id: t_tuple$_t_uint256_$
-// .resources.types.t_function_external_nonpayable$_t_uint256_$returns$_t_bool_$.contains.returns.type.id: t_tuple$_t_bool_$
+// .resources.types.t_function_external_nonpayable$_t_uint256_$returns$_t_bool_$.contains | compact: {"parameters | compact":"t_tuple$_t_uint256_$","returns | compact":"t_tuple$_t_bool_$"}
 // .resources.types.t_function_internal_pure$_t_uint256_$returns$_t_uint256_$.internal: true
-// .resources.types.t_function_internal_pure$_t_uint256_$returns$_t_uint256_$.contains.parameters.type.id: t_tuple$_t_uint256_$
-// .resources.types.t_function_internal_pure$_t_uint256_$returns$_t_uint256_$.contains.returns.type.id: t_tuple$_t_uint256_$
+// .resources.types.t_function_internal_pure$_t_uint256_$returns$_t_uint256_$.contains | compact: {"parameters | compact":"t_tuple$_t_uint256_$","returns | compact":"t_tuple$_t_uint256_$"}
 // .resources.types.t_userDefinedValueType$_Price_$3.kind: alias
 // .resources.types.t_userDefinedValueType$_Price_$3.contains.type.id: t_uint128
 // .resources.types.t_userDefinedValueType$_Price_$3.definition.name: Price
