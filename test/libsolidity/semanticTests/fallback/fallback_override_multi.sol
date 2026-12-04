@@ -15,5 +15,7 @@ contract C is B, A {
         return (success, retval);
     }
 }
+// ====
+// targetContract: C
 // ----
 // f() -> 0x01, 0x40, 0x00

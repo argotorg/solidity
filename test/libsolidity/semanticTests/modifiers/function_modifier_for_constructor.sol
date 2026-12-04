@@ -21,5 +21,7 @@ contract C is A {
         data |= 4;
     }
 }
+// ====
+// targetContract: C
 // ----
 // getData() -> 7
