@@ -22,6 +22,7 @@
 //         if _1 { v := add(v, 0x20) }
 //         let a := add(v, 0x20)
 //         if _1 { v := a }
+//         mstore(v, 7)
 //         sstore(0, mload(a))
 //     }
 // }

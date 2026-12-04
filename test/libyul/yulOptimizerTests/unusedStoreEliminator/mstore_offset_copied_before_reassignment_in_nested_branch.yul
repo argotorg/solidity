@@ -52,7 +52,7 @@
 //         }
 //         let v_18 := v
 //         let b := add(v_18, 32)
-//         let newValue := 7
+//         mstore(b, 7)
 //         sstore(0x8, mload(a))
 //     }
 // }
