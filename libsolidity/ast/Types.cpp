@@ -1565,7 +1565,7 @@ bool ReferenceType::copyRequiresRuntimeOverlapGuard(ReferenceType const& _source
 	if (location() != _sourceType.location())
 		return false;
 	solAssert(category() == _sourceType.category(), "Check for overlap guard called for incompatible types");
-	if (!_sourceType.hasCyclicDefinition())
+	if (!_sourceType.recursive())
 		return false;
 	solAssert(category() == Type::Category::Array || category() == Type::Category::Struct);
 	// A struct that is recursive through a mapping also has a cyclic definition, but types
@@ -2307,7 +2307,7 @@ unsigned StructType::calldataOffsetOfMember(std::string const& _member) const
 
 bool StructType::isDynamicallyEncoded() const
 {
-	if (recursive())
+	if (containsRecursiveType())
 		return true;
 	solAssert(interfaceType(false).get(), "");
 	for (auto t: memoryMemberTypes())
@@ -2407,7 +2407,7 @@ TypeResult StructType::interfaceType(bool _inLibrary) const
 	{
 		if (!m_interfaceType.has_value())
 		{
-			if (recursive())
+			if (containsRecursiveType())
 				m_interfaceType = TypeResult::err("Recursive type not allowed for public or external contract functions.");
 			else
 			{
@@ -2440,7 +2440,7 @@ TypeResult StructType::interfaceType(bool _inLibrary) const
 
 	TypeResult result{nullptr};
 
-	if (recursive() && !(_inLibrary && location() == DataLocation::Storage))
+	if (containsRecursiveType() && !(_inLibrary && location() == DataLocation::Storage))
 		return TypeResult::err(
 			"Recursive structs can only be passed as storage pointers to libraries, "
 			"not as memory objects to contract functions."
@@ -2619,10 +2619,13 @@ BoolResult solidity::frontend::validForLocation(Type const* _type, DataLocation 
 	return validForLocationRecursive(_type, _loc, visitedStructs);
 }
 
-bool StructType::recursive() const
+bool StructType::containsRecursiveType() const
 {
-	solAssert(m_struct.annotation().recursive.has_value(), "Called StructType::recursive() before DeclarationTypeChecker.");
-	return *m_struct.annotation().recursive;
+	solAssert(
+		m_struct.annotation().containsRecursiveType.has_value(),
+		"Called StructType::containsRecursiveType() before DeclarationTypeChecker."
+	);
+	return *m_struct.annotation().containsRecursiveType;
 }
 
 std::unique_ptr<ReferenceType> StructType::copyForLocation(DataLocation _location, bool _isPointer) const

@@ -76,16 +76,16 @@ bool DeclarationTypeChecker::visit(EnumDefinition const& _enum)
 
 bool DeclarationTypeChecker::visit(StructDefinition const& _struct)
 {
-	if (_struct.annotation().recursive.has_value())
+	if (_struct.annotation().containsRecursiveType.has_value())
 	{
-		if (!m_currentStructsSeen.empty() && *_struct.annotation().recursive)
+		if (!m_currentStructsSeen.empty() && *_struct.annotation().containsRecursiveType)
 			m_recursiveStructSeen = true;
 		return false;
 	}
 
 	if (m_currentStructsSeen.count(&_struct))
 	{
-		_struct.annotation().recursive = true;
+		_struct.annotation().containsRecursiveType = true;
 		m_recursiveStructSeen = true;
 		return false;
 	}
@@ -104,9 +104,9 @@ bool DeclarationTypeChecker::visit(StructDefinition const& _struct)
 			hasRecursiveChild = true;
 	}
 
-	if (!_struct.annotation().recursive.has_value())
-		_struct.annotation().recursive = hasRecursiveChild;
-	m_recursiveStructSeen = previousRecursiveStructSeen || *_struct.annotation().recursive;
+	if (!_struct.annotation().containsRecursiveType.has_value())
+		_struct.annotation().containsRecursiveType = hasRecursiveChild;
+	m_recursiveStructSeen = previousRecursiveStructSeen || *_struct.annotation().containsRecursiveType;
 	m_currentStructsSeen.erase(&_struct);
 	if (m_currentStructsSeen.empty())
 		m_recursiveStructSeen = false;
