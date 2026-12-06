@@ -1079,6 +1079,16 @@ std::variant<StandardCompiler::InputsAndSettings, Json> StandardCompiler::parseI
 
 	ret.outputSelection = outputSelection;
 
+	if (
+		(ret.language == "Solidity" || ret.language == "SolidityAST") &&
+		areArtifactsRequested(ret.outputSelection, std::array{"evm.gasEstimates"})
+	)
+		ret.errors.emplace_back(formatError(
+			Error::Type::Warning,
+			"general",
+			"Gas estimates (\"evm.gasEstimates\") are deprecated and will be removed in a future breaking release."
+		));
+
 	if (ret.stopAfter != CompilerStack::State::CompilationSuccessful && isBinaryRequested(ret.outputSelection))
 		return formatFatalError(
 			Error::Type::JSONError,

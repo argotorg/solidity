@@ -1,0 +1,34 @@
+{
+    "contracts": {
+        "in.sol": {
+            "C": {
+                "evm": {
+                    "gasEstimates": {
+                        "creation": {
+                            "codeDepositCost": "45200",
+                            "executionCost": "97",
+                            "totalCost": "45297"
+                        },
+                        "external": {
+                            "f()": "310"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Gas estimates (\"evm.gasEstimates\") are deprecated and will be removed in a future breaking release.",
+            "message": "Gas estimates (\"evm.gasEstimates\") are deprecated and will be removed in a future breaking release.",
+            "severity": "warning",
+            "type": "Warning"
+        }
+    ],
+    "sources": {
+        "in.sol": {
+            "id": 0
+        }
+    }
+}
