@@ -28,6 +28,7 @@ contract Test {
 }
 // ====
 // compileViaYul: true
+// targetContract: Test
 // ----
 // test() -> FAILURE
 // gas legacy: 131966
