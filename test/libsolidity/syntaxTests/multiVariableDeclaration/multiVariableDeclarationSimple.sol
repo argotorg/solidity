@@ -12,3 +12,4 @@ contract C {
 // ----
 // Warning 5740: (111-115): Unreachable code.
 // Warning 6321: (250-262): Unnamed return variable can remain unassigned. Add an explicit return with value to all non-reverting code paths or name the variable.
+// Warning 1599: (288-289): Using a self-assignment to initialize a storage pointer is deprecated and scheduled for removal in a future breaking release.

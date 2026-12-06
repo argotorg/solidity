@@ -67,6 +67,9 @@ void ControlFlowAnalyzer::checkUninitializedAccess(CFGNode const* _entry, CFGNod
 		std::set<VariableDeclaration const*> unassignedVariablesAtEntry;
 		std::set<VariableDeclaration const*> unassignedVariablesAtExit;
 		std::set<VariableOccurrence const*> uninitializedVariableAccesses;
+		std::set<VariableDeclaration const*> unassignedVariablesInEvaluationOrderAtEntry;
+		std::set<VariableDeclaration const*> unassignedVariablesInEvaluationOrderAtExit;
+		std::set<VariableOccurrence const*> accessesInOwnAssignment;
 		/// Propagate the information from another node to this node.
 		/// To be used to propagate information from a node to its exit nodes.
 		/// Returns true, if new variables were added and thus the current node has
@@ -75,11 +78,17 @@ void ControlFlowAnalyzer::checkUninitializedAccess(CFGNode const* _entry, CFGNod
 		{
 			size_t previousUnassignedVariablesAtEntry = unassignedVariablesAtEntry.size();
 			size_t previousUninitializedVariableAccesses = uninitializedVariableAccesses.size();
+			size_t previousUnassignedVariablesInEvaluationOrderAtEntry = unassignedVariablesInEvaluationOrderAtEntry.size();
+			size_t previousAccessesInOwnAssignment = accessesInOwnAssignment.size();
 			unassignedVariablesAtEntry += _entryNode.unassignedVariablesAtExit;
 			uninitializedVariableAccesses += _entryNode.uninitializedVariableAccesses;
+			unassignedVariablesInEvaluationOrderAtEntry += _entryNode.unassignedVariablesInEvaluationOrderAtExit;
+			accessesInOwnAssignment += _entryNode.accessesInOwnAssignment;
 			return
 				unassignedVariablesAtEntry.size() > previousUnassignedVariablesAtEntry ||
-				uninitializedVariableAccesses.size() > previousUninitializedVariableAccesses
+				uninitializedVariableAccesses.size() > previousUninitializedVariableAccesses ||
+				unassignedVariablesInEvaluationOrderAtEntry.size() > previousUnassignedVariablesInEvaluationOrderAtEntry ||
+				accessesInOwnAssignment.size() > previousAccessesInOwnAssignment
 			;
 		}
 	};
@@ -97,12 +106,18 @@ void ControlFlowAnalyzer::checkUninitializedAccess(CFGNode const* _entry, CFGNod
 
 		auto& nodeInfo = nodeInfos[currentNode];
 		auto unassignedVariables = nodeInfo.unassignedVariablesAtEntry;
+		auto unassignedVariablesInEvaluationOrder = nodeInfo.unassignedVariablesInEvaluationOrderAtEntry;
 		for (auto const& variableOccurrence: currentNode->variableOccurrences)
 		{
 			switch (variableOccurrence.kind())
 			{
 				case VariableOccurrence::Kind::Assignment:
 					unassignedVariables.erase(&variableOccurrence.declaration());
+					if (!variableOccurrence.deferred())
+						unassignedVariablesInEvaluationOrder.erase(&variableOccurrence.declaration());
+					break;
+				case VariableOccurrence::Kind::AssignmentCompleted:
+					unassignedVariablesInEvaluationOrder.erase(&variableOccurrence.declaration());
 					break;
 				case VariableOccurrence::Kind::InlineAssembly:
 					// We consider all variables referenced in inline assembly as accessed.
@@ -117,13 +132,17 @@ void ControlFlowAnalyzer::checkUninitializedAccess(CFGNode const* _entry, CFGNod
 						// node of the function (i.e. there is a path with an uninitialized access).
 						nodeInfo.uninitializedVariableAccesses.insert(&variableOccurrence);
 					}
+					else if (unassignedVariablesInEvaluationOrder.count(&variableOccurrence.declaration()))
+						nodeInfo.accessesInOwnAssignment.insert(&variableOccurrence);
 					break;
 				case VariableOccurrence::Kind::Declaration:
 					unassignedVariables.insert(&variableOccurrence.declaration());
+					unassignedVariablesInEvaluationOrder.insert(&variableOccurrence.declaration());
 					break;
 			}
 		}
 		nodeInfo.unassignedVariablesAtExit = std::move(unassignedVariables);
+		nodeInfo.unassignedVariablesInEvaluationOrderAtExit = std::move(unassignedVariablesInEvaluationOrder);
 
 		// Propagate changes to all exits and queue them for traversal, if needed.
 		for (auto const& exit: currentNode->exits)
@@ -135,6 +154,7 @@ void ControlFlowAnalyzer::checkUninitializedAccess(CFGNode const* _entry, CFGNod
 	}
 
 	auto const& exitInfo = nodeInfos[_exit];
+	std::set<VariableDeclaration const*> reportedUninitializedVariableAccesses;
 	if (!exitInfo.uninitializedVariableAccesses.empty())
 	{
 		std::vector<VariableOccurrence const*> uninitializedAccessesOrdered(
@@ -160,6 +180,7 @@ void ControlFlowAnalyzer::checkUninitializedAccess(CFGNode const* _entry, CFGNod
 			bool isStorage = varDecl.type()->dataStoredIn(DataLocation::Storage);
 			bool isCalldata = varDecl.type()->dataStoredIn(DataLocation::CallData);
 			if (isStorage || isCalldata)
+			{
 				m_errorReporter.typeError(
 					3464_error,
 					variableOccurrence->occurrence() ?
@@ -172,6 +193,8 @@ void ControlFlowAnalyzer::checkUninitializedAccess(CFGNode const* _entry, CFGNod
 					(variableOccurrence->kind() == VariableOccurrence::Kind::Return ? "returned" : "accessed") +
 					" without prior assignment, which would lead to undefined behaviour."
 				);
+				reportedUninitializedVariableAccesses.insert(&varDecl);
+			}
 			else if (!_emptyBody && varDecl.name().empty())
 			{
 				if (!m_unassignedReturnVarsAlreadyWarnedFor.emplace(&varDecl).second)
@@ -190,6 +213,39 @@ void ControlFlowAnalyzer::checkUninitializedAccess(CFGNode const* _entry, CFGNod
 				);
 			}
 		}
+	}
+
+	std::vector<VariableOccurrence const*> accessesInOwnAssignmentOrdered(
+		exitInfo.accessesInOwnAssignment.begin(),
+		exitInfo.accessesInOwnAssignment.end()
+	);
+	ranges::sort(
+		accessesInOwnAssignmentOrdered,
+		[](VariableOccurrence const* lhs, VariableOccurrence const* rhs) -> bool
+		{
+			return *lhs < *rhs;
+		}
+	);
+	for (auto const* variableOccurrence: accessesInOwnAssignmentOrdered)
+	{
+		VariableDeclaration const& varDecl = variableOccurrence->declaration();
+		// Error for uninitialized access was already emitted
+		if (reportedUninitializedVariableAccesses.count(&varDecl))
+			continue;
+
+		if (!varDecl.type()->dataStoredIn(DataLocation::Storage))
+			continue;
+
+		solAssert(variableOccurrence->occurrence().has_value());
+		if (!m_accessInOwnAssignmentLocationsAlreadyWarnedFor.emplace(*variableOccurrence->occurrence()).second)
+			continue;
+
+		m_errorReporter.warning(
+			1599_error,
+			*variableOccurrence->occurrence(),
+			"Using a self-assignment to initialize a storage pointer is deprecated and scheduled for removal in a future breaking release.",
+			SecondarySourceLocation().append("The variable was declared here.", varDecl.location())
+		);
 	}
 }
 
