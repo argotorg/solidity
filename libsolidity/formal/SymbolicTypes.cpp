@@ -177,7 +177,7 @@ SortPointer smtSort(frontend::Type const& _type)
 		}
 		else if (auto const* structType = dynamic_cast<frontend::StructType const*>(&_type))
 		{
-			solAssert(!structType->recursive(), "");
+			solAssert(!structType->containsRecursiveType(), "");
 			auto const& structMembers = structType->structDefinition().members();
 			for (auto member: structMembers)
 				members.emplace_back(tupleName + "_accessor_" + member->name());
@@ -424,7 +424,7 @@ bool isStringLiteral(frontend::Type const& _type)
 bool isNonRecursiveStruct(frontend::Type const& _type)
 {
 	auto structType = dynamic_cast<StructType const*>(&_type);
-	return structType && !structType->recursive();
+	return structType && !structType->containsRecursiveType();
 }
 
 bool isInaccessibleDynamic(frontend::Type const& _type)
