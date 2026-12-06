@@ -31,6 +31,7 @@ Bugfixes:
 * TypeChecker: Disallow internal function types in calldata, including nested in structs and arrays, which previously led to a segmentation fault or an internal compiler error.
 * TypeChecker: Fix ICE caused by types too large for their data location being accepted when nested in a mapping value, a dynamically-sized array, or as the base type of an array of structs.
 * TypeChecker: Memory and calldata structs whose total size is too large for their data location fail compilation with an error.
+* Yul Optimizer: Fix `UnusedStoreEliminator` incorrectly removing `mstore` or `sstore` instructions when handling reassigned variables or variables declared inside a loop.
 
 
 ### 0.8.39 (2026-11-19)

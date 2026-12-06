@@ -110,6 +110,7 @@ private:
 	{
 		markActiveAsUsed();
 	}
+	void atLoopBackEdge(ForLoop const& _forLoop) override;
 
 	std::vector<Operation> operationsFromFunctionCall(FunctionCall const& _functionCall) const;
 	void applyOperation(Operation const& _operation);
