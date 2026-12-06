@@ -22,6 +22,6 @@ contract D {
 // gas legacy code: 100600
 // gas legacyOptimized: 113676
 // gas legacyOptimized code: 53600
-// gas ssaCFGOptimized: 113463
-// gas ssaCFGOptimized code: 48400
+// gas ssaCFGOptimized: 113287
+// gas ssaCFGOptimized code: 46200
 // f() -> 27

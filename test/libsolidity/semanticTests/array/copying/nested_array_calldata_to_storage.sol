@@ -42,7 +42,7 @@ contract c {
 // gas ssaCFGOptimized: 180958
 // test2(uint256[][2]): 0x20, 0x40, 0x40, 2, 23, 42 -> 2, 65
 // gas irOptimized: 157601
-// gas ssaCFGOptimized: 157718
+// gas ssaCFGOptimized: 157649
 // test3(uint256[2][]): 0x20, 2, 23, 42, 23, 42 -> 2, 65
 // gas irOptimized: 134682
 // gas ssaCFGOptimized: 134705
