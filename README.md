@@ -83,6 +83,10 @@ The Solidity programming language and compiler are open-source community project
 The core team is part of the [Argot Collective](https://argot.org/), a non-profit that develops and maintains Solidity.
 The project was originally started at and sponsored by the [Ethereum Foundation](https://ethereum.foundation/).
 
+## Related DeFi data tools
+
+- [Coinbase Spot Exchange Rates MCP](https://mcpstamp.com/free-servers/coinbase-spot-exchange-rates-mcp/) - Zero-key MCP server for fetching live crypto spot prices and currency exchange rates from Coinbase.
+
 ## License
 Solidity is licensed under [GNU General Public License v3.0](LICENSE.txt).
 
