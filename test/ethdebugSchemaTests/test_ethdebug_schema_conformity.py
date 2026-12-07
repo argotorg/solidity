@@ -17,6 +17,7 @@ import schema_helpers
 
 TEST_DIR = Path(__file__).parent
 RESOURCES_TEST_DIR = TEST_DIR.parent / "libsolidity" / "ethdebugTests" / "resources"
+TYPE_READER_FIXTURE_DIR = TEST_DIR.parent / "liblangutil" / "ethdebugResourceTests"
 
 
 def get_nested_value(dictionary, *keys):
@@ -550,6 +551,34 @@ class EthdebugSchemaConformityTest(EthdebugTestCase):
                     type_id = escaped_type_id(variable["type"])
                     with self.subTest(contract=contract_name, variable=variable["label"]):
                         self.assertIn(f"{location}-{type_id}", pointers)
+
+
+class EthdebugTypeReaderSchemaTest(EthdebugTestCase):
+    def test_type_reader_fixtures(self):
+        fixtures = sorted(TYPE_READER_FIXTURE_DIR.glob("*.ethdebugjson"))
+        self.assertNotEqual(len(fixtures), 0, "No ETHDebug type reader fixtures found.")
+        types_validator = validator(
+            "schema:ethdebug/format/info/resources#/properties/types",
+            self.ethdebug_schema_repository,
+        )
+        for fixture in fixtures:
+            with self.subTest(fixture=fixture.name):
+                (source, separator, expectations) = fixture.read_text(encoding="utf8").partition("\n// ----\n")
+                self.assertEqual(separator, "\n// ----\n", "Missing expectation separator.")
+                types = json.loads(source)
+                if expectations.startswith("// Invalid ETHDebug JSON: "):
+                    with self.assertRaises(jsonschema.ValidationError):
+                        types_validator.validate(types)
+                else:
+                    self.assertTrue(
+                        expectations.startswith((
+                            "// Input and output are identical.\n",
+                            "// Input and output differ: ",
+                            "// Unsupported ETHDebug input: ",
+                        )),
+                        "Unknown type reader expectation.",
+                    )
+                    types_validator.validate(types)
 
 
 def load_tests(loader, standard_tests, _pattern):
