@@ -89,7 +89,7 @@ std::span<uint8_t const> stripLeadingZeroBytes(schema::data::HexValue const& _he
 	return {firstNonzero, _hex.value.end()};
 }
 
-bool isZero(schema::data::Unsigned const& _value)
+bool isZero(schema::data::Value const& _value)
 {
 	if (auto const* number = std::get_if<uint64_t>(&_value.value))
 		return *number == 0;
@@ -97,7 +97,7 @@ bool isZero(schema::data::Unsigned const& _value)
 }
 }
 
-uint64_t schema::data::Unsigned::toUint64() const
+uint64_t schema::data::Value::toUint64() const
 {
 	if (auto const* number = std::get_if<uint64_t>(&value))
 		return *number;
@@ -148,14 +148,14 @@ schema::Type::Fixed::Fixed(unsigned _bits, unsigned _places):
 	solAssert(isValidPlaces(places), "Fixed point type must have between 1 and 80 decimal places.");
 }
 
-schema::Type::Array::Array(Wrapper _contains, std::optional<data::Unsigned> _count):
+schema::Type::Array::Array(Wrapper _contains, std::optional<data::Value> _count):
 	contains(std::move(_contains)),
 	count(std::move(_count))
 {
 	solAssert(!count.has_value() || (!isZero(*count) && countFitsUint256(*count)), "Invalid Solidity array count.");
 }
 
-bool schema::Type::Array::countFitsUint256(data::Unsigned const& _count)
+bool schema::Type::Array::countFitsUint256(data::Value const& _count)
 {
 	auto const* hex = std::get_if<data::HexValue>(&_count.value);
 	return hex == nullptr || stripLeadingZeroBytes(*hex).size() <= 32;
@@ -325,12 +325,12 @@ void schema::data::to_json(Json& _json, HexValue const& _hexValue)
 	_json = toHex(_hexValue.value, HexPrefix::Add);
 }
 
-void schema::data::to_json(Json& _json, Unsigned const& _unsigned)
+void schema::data::to_json(Json& _json, Value const& _dataValue)
 {
 	std::visit(GenericVisitor{
 		[&](HexValue const& _hexValue) { _json = _hexValue; },
 		[&](std::uint64_t const _value) { _json = _value; },
-	}, _unsigned.value);
+	}, _dataValue.value);
 }
 
 void schema::data::to_json(Json& _json, Stamp const& _stamp)
@@ -830,10 +830,10 @@ std::optional<schema::Type::Definition> optionalDefinitionFromJSON(Json const& _
 	return std::nullopt;
 }
 
-std::optional<schema::data::Unsigned> optionalUnsignedMemberFromJSON(Json const& _json, std::string_view _name, std::string_view _path)
+std::optional<schema::data::Value> optionalDataValueMemberFromJSON(Json const& _json, std::string_view _name, std::string_view _path)
 {
 	if (_json.contains(_name))
-		return schema::data::unsignedFromJSON(_json.at(_name), appendMemberToPath(_path, _name));
+		return schema::data::valueFromJSON(_json.at(_name), appendMemberToPath(_path, _name));
 	return std::nullopt;
 }
 
@@ -1055,7 +1055,7 @@ schema::Type typeFromJSON(Json const& _json, std::string_view _path, size_t _dep
 	if (kind == "array")
 	{
 		validateComplexType({"count"});
-		std::optional<schema::data::Unsigned> count = optionalUnsignedMemberFromJSON(_json, "count", _path);
+		std::optional<schema::data::Value> count = optionalDataValueMemberFromJSON(_json, "count", _path);
 		if (count.has_value())
 		{
 			std::string const countPath = appendMemberToPath(_path, "count");
@@ -1132,16 +1132,16 @@ schema::Type typeFromJSON(Json const& _json, std::string_view _path, size_t _dep
 
 }
 
-schema::data::Unsigned schema::data::unsignedFromJSON(Json const& _json, std::string_view _path)
+schema::data::Value schema::data::valueFromJSON(Json const& _json, std::string_view _path)
 {
 	auto const number = tryReadUnsigned64(_json);
 	if (number.has_value())
-		return Unsigned{*number};
+		return Value{*number};
 	if (_json.is_string())
 	{
 		auto const& hex = _json.get_ref<Json::string_t const&>();
 		if (isHexString(hex))
-			return Unsigned{HexValue{fromHex(hex)}};
+			return Value{HexValue{fromHex(hex)}};
 	}
 	if (isNonNegativeWholeFloat(_json))
 		solThrow(
@@ -1197,8 +1197,8 @@ schema::materials::SourceRange schema::materials::sourceRangeFromJSON(Json const
 		requireMember(range, "length", rangePath);
 		requireMember(range, "offset", rangePath);
 		sourceRange.range = SourceRange::Range{
-			.length = data::unsignedFromJSON(range.at("length"), appendMemberToPath(rangePath, "length")),
-			.offset = data::unsignedFromJSON(range.at("offset"), appendMemberToPath(rangePath, "offset")),
+			.length = data::valueFromJSON(range.at("length"), appendMemberToPath(rangePath, "length")),
+			.offset = data::valueFromJSON(range.at("offset"), appendMemberToPath(rangePath, "offset")),
 		};
 	}
 	return sourceRange;

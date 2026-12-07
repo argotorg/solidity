@@ -53,22 +53,23 @@ struct Stamp
 	std::string version;
 };
 
-struct Unsigned
+/// ethdebug/format/data/value: a non-negative integer or a hex byte string.
+struct Value
 {
 	template<std::unsigned_integral T>
-	Unsigned(T const _value)
+	Value(T const _value)
 	{
 		solRequire(static_cast<T>(_value) <= std::numeric_limits<std::uint64_t>::max(), EthdebugException, "Too large value.");
 		value = static_cast<std::uint64_t>(_value);
 	}
 	template<std::signed_integral T>
-	Unsigned(T const _value)
+	Value(T const _value)
 	{
-		solRequire(_value >= 0, EthdebugException, "NonNegativeValue got negative value.");
+		solRequire(_value >= 0, EthdebugException, "ETHDebug value must not be negative.");
 		solRequire(static_cast<std::make_unsigned_t<T>>(_value) <= std::numeric_limits<std::uint64_t>::max(), EthdebugException, "Too large value.");
 		value = static_cast<std::uint64_t>(_value);
 	}
-	Unsigned(HexValue&& _value): value(std::move(_value)) {}
+	Value(HexValue&& _value): value(std::move(_value)) {}
 
 	/// @returns the numeric value. It must fit in 64 bits.
 	uint64_t toUint64() const;
@@ -103,8 +104,8 @@ struct SourceRange
 {
 	struct Range
 	{
-		data::Unsigned length;
-		data::Unsigned offset;
+		data::Value length;
+		data::Value offset;
 	};
 
 	Reference source;
@@ -275,11 +276,11 @@ struct Type
 	struct Array
 	{
 		/// A fixed-size array must have a positive count that fits in a Solidity uint256.
-		Array(Wrapper _contains, std::optional<data::Unsigned> _count);
-		static bool countFitsUint256(data::Unsigned const& _count);
+		Array(Wrapper _contains, std::optional<data::Value> _count);
+		static bool countFitsUint256(data::Value const& _count);
 
 		Wrapper contains;
-		std::optional<data::Unsigned> count;
+		std::optional<data::Value> count;
 	};
 
 	struct Mapping
@@ -361,7 +362,7 @@ struct Pointer
 	/// An unsigned number or `0x`-prefixed hex string.
 	struct Literal
 	{
-		data::Unsigned value;
+		data::Value value;
 	};
 
 	/// The value of a variable bound by a scope definition, a list index or a
@@ -603,10 +604,10 @@ struct Instruction
 	struct Operation
 	{
 		std::string mnemonic;
-		std::vector<data::Unsigned> arguments;
+		std::vector<data::Value> arguments;
 	};
 
-	data::Unsigned offset;
+	data::Value offset;
 	std::optional<Operation> operation;
 	std::optional<Context> context;
 };
@@ -653,7 +654,7 @@ struct Resources
 namespace data
 {
 void to_json(Json& _json, HexValue const& _hexValue);
-void to_json(Json& _json, Unsigned const& _unsigned);
+void to_json(Json& _json, Value const& _dataValue);
 void to_json(Json& _json, Stamp const& _stamp);
 }
 
@@ -703,7 +704,7 @@ DEV_SIMPLE_EXCEPTION(UnsupportedEthdebugFeature);
 namespace data
 {
 /// ethdebug/format/data/value: an unsigned 64-bit integer or a `0x`-prefixed hex string.
-Unsigned unsignedFromJSON(Json const& _json, std::string_view _path);
+Value valueFromJSON(Json const& _json, std::string_view _path);
 }
 
 namespace materials

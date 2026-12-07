@@ -101,8 +101,8 @@ schema::materials::SourceRange TypeRegistry::buildSourceRange(SourceLocation con
 			.type = schema::materials::Reference::Type::Source,
 		},
 		.range = schema::materials::SourceRange::Range{
-			.length = schema::data::Unsigned{_location.end - _location.start},
-			.offset = schema::data::Unsigned{_location.start},
+			.length = schema::data::Value{_location.end - _location.start},
+			.offset = schema::data::Value{_location.start},
 		},
 	};
 }
@@ -177,9 +177,9 @@ schema::Type TypeRegistry::buildTypeDocument(Type const& _canonicalType)
 			return schema::Type{schema::Type::String{}};
 		if (arrayType.isByteArray())
 			return schema::Type{schema::Type::Bytes{}};
-		std::optional<schema::data::Unsigned> count;
+		std::optional<schema::data::Value> count;
 		if (!arrayType.isDynamicallySized())
-			count = schema::data::Unsigned{schema::data::HexValue{toCompactBigEndian(arrayType.length(), 1)}};
+			count = schema::data::Value{schema::data::HexValue{toCompactBigEndian(arrayType.length(), 1)}};
 		return schema::Type{schema::Type::Array{
 			registerAndWrapType(std::nullopt, *arrayType.baseType()),
 			std::move(count),

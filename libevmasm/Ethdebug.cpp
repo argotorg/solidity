@@ -59,8 +59,8 @@ schema::program::Instruction::Operation instructionOperation(Assembly const& _as
 schema::materials::SourceRange::Range locationRange(SourceLocation const& _location)
 {
 	return {
-		.length = schema::data::Unsigned{_location.end - _location.start},
-		.offset = schema::data::Unsigned{_location.start},
+		.length = schema::data::Value{_location.end - _location.start},
+		.offset = schema::data::Value{_location.start},
 	};
 }
 
@@ -124,7 +124,7 @@ std::vector<schema::program::Instruction> programInstructions(
 			continue;
 
 		instructions.emplace_back(schema::program::Instruction{
-			.offset = schema::data::Unsigned{start},
+			.offset = schema::data::Value{start},
 			.operation = instructionOperation(_assembly, _linkerObject, start, end),
 			.context = instructionContext(items, currentInstruction.assemblyItemIndex, _sourceIndices),
 		});
