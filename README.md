@@ -91,3 +91,7 @@ Some third-party code has its [own licensing terms](cmake/templates/license.h.in
 ## Security
 
 The security policy may be [found here](SECURITY.md).
+
+## Related MCP resources
+
+- [SEC EDGAR Filings 10-K and 8-K MCP](https://mcpstamp.com/free-servers/sec-edgar-filings-10k-8k-mcp/) gives financial developers zero-key access to official company 10-K, 10-Q, and 8-K filings.
