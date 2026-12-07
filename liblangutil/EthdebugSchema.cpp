@@ -106,10 +106,16 @@ uint64_t schema::data::Unsigned::toUint64() const
 	return fromBigEndian<uint64_t>(significantBytes);
 }
 
-schema::Type::Specifier::Specifier(std::unique_ptr<Type const> _type):
-	value(std::move(_type))
+schema::Type::Wrapper::Wrapper(std::optional<std::string> _name, Reference _reference):
+	name(std::move(_name)),
+	type(std::move(_reference))
+{}
+
+schema::Type::Wrapper::Wrapper(std::optional<std::string> _name, std::unique_ptr<Type const> _type):
+	name(std::move(_name)),
+	type(std::move(_type))
 {
-	solAssert(std::get<std::unique_ptr<Type const>>(value), "Type specifier without a type.");
+	solAssert(std::get<std::unique_ptr<Type const>>(type) != nullptr, "Type wrapper without a type.");
 }
 
 schema::Type::Definition::Definition(std::optional<std::string> _name, std::optional<materials::SourceRange> _location):
@@ -399,20 +405,15 @@ void schema::to_json(Json& _json, Type::Reference const& _reference)
 	_json["id"] = _reference.id;
 }
 
-void schema::to_json(Json& _json, Type::Specifier const& _specifier)
-{
-	std::visit(GenericVisitor{
-		[&](Type::Reference const& _reference) { _json = _reference; },
-		[&](std::unique_ptr<Type const> const& _type) { _json = *_type; },
-	}, _specifier.value);
-}
-
 void schema::to_json(Json& _json, Type::Wrapper const& _wrapper)
 {
 	_json = Json::object();
 	if (_wrapper.name.has_value())
 		_json["name"] = *_wrapper.name;
-	_json["type"] = _wrapper.type;
+	std::visit(GenericVisitor{
+		[&](Type::Reference const& _reference) { _json["type"] = _reference; },
+		[&](std::unique_ptr<Type const> const& _type) { _json["type"] = *_type; },
+	}, _wrapper.type);
 }
 
 void schema::to_json(Json& _json, Type::Definition const& _definition)
@@ -867,26 +868,28 @@ std::vector<schema::Type::Wrapper> typeWrappersFromJSON(Json const& _json, std::
 	return wrappers;
 }
 
-schema::Type::Specifier typeSpecifierFromJSON(Json const& _json, std::string_view _path, size_t _depth)
-{
-	requireObject(_json, _path);
-	// A specifier with an `id` is a reference; anything else must be a type.
-	if (_json.contains("id"))
-	{
-		requireOnlyMembers(_json, {"id"}, _path);
-		return schema::Type::Specifier{schema::Type::Reference{schema::materials::idFromJSON(_json.at("id"), appendMemberToPath(_path, "id"))}};
-	}
-	return schema::Type::Specifier{std::make_unique<schema::Type const>(typeFromJSON(_json, _path, _depth))};
-}
-
 schema::Type::Wrapper typeWrapperFromJSON(Json const& _json, std::string_view _path, size_t _depth)
 {
 	requireSupportedMembers(_json, {"name", "type"}, _path);
 	requireTypeForOptionalMember<std::string>(_json, "name", _path);
 	requireMember(_json, "type", _path);
+	std::optional<std::string> name;
+	if (_json.contains("name"))
+		name = get<std::string>(_json.at("name"));
+	Json const& wrappedType = _json.at("type");
+	std::string const typePath = appendMemberToPath(_path, "type");
+	requireObject(wrappedType, typePath);
+	if (wrappedType.contains("id"))
+	{
+		requireOnlyMembers(wrappedType, {"id"}, typePath);
+		return schema::Type::Wrapper{
+			std::move(name),
+			schema::Type::Reference{schema::materials::idFromJSON(wrappedType.at("id"), appendMemberToPath(typePath, "id"))},
+		};
+	}
 	return schema::Type::Wrapper{
-		_json.contains("name") ? std::optional{get<std::string>(_json.at("name"))} : std::nullopt,
-		typeSpecifierFromJSON(_json.at("type"), appendMemberToPath(_path, "type"), _depth),
+		std::move(name),
+		std::make_unique<schema::Type const>(typeFromJSON(wrappedType, typePath, _depth)),
 	};
 }
 

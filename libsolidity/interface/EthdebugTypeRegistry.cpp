@@ -120,8 +120,8 @@ schema::Type::Wrapper TypeRegistry::registerAndWrapType(std::optional<std::strin
 {
 	registerTypeDecomposition(_type);
 	return schema::Type::Wrapper{
-		.name = std::move(_name),
-		.type = schema::Type::Specifier{schema::Type::Reference{schema::materials::ID{canonicalizeType(_type).identifier()}}},
+		std::move(_name),
+		schema::Type::Reference{schema::materials::ID{canonicalizeType(_type).identifier()}},
 	};
 }
 

@@ -150,24 +150,16 @@ struct Type
 		materials::ID id;
 	};
 
-	/// ethdebug/format/type/specifier: a full type representation or a reference.
-	struct Specifier
-	{
-		Specifier(Reference _reference):
-			value(std::move(_reference))
-		{}
-		/// @a _type must not be null.
-		explicit Specifier(std::unique_ptr<Type const> _type);
-
-		std::variant<Reference, std::unique_ptr<Type const>> value;
-	};
-
 	/// ethdebug/format/type/wrapper: `{ "type": ... }`, with the `name` that struct
 	/// member fields and tuple elements may carry.
 	struct Wrapper
 	{
+		Wrapper(std::optional<std::string> _name, Reference _reference);
+		/// @a _type must not be null.
+		Wrapper(std::optional<std::string> _name, std::unique_ptr<Type const> _type);
+
 		std::optional<std::string> name;
-		Specifier type;
+		std::variant<Reference, std::unique_ptr<Type const>> type;
 	};
 
 	/// ethdebug/format/type/definition.
@@ -669,7 +661,6 @@ void to_json(Json& _json, Compilation const& _compilation);
 }
 
 void to_json(Json& _json, Type::Reference const& _reference);
-void to_json(Json& _json, Type::Specifier const& _specifier);
 void to_json(Json& _json, Type::Wrapper const& _wrapper);
 void to_json(Json& _json, Type::Definition const& _definition);
 void to_json(Json& _json, Type const& _type);
