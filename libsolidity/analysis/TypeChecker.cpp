@@ -2936,6 +2936,12 @@ void TypeChecker::endVisit(NewExpression const& _newExpression)
 				"Length has to be placed in parentheses after the array type for new expression."
 			);
 		type = TypeProvider::withLocationIfReference(DataLocation::Memory, type);
+		if (BoolResult result = validForLocation(type, DataLocation::Memory); !result)
+			m_errorReporter.typeError(
+				9964_error,
+				_newExpression.typeName().location(),
+				result.message()
+			);
 		_newExpression.annotation().type = TypeProvider::function(
 			TypePointers{TypeProvider::uint256()},
 			TypePointers{type},
