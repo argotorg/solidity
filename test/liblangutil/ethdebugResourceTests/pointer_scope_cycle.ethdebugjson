@@ -14,4 +14,4 @@
     }
 }
 // ----
-// Error: resources.pointers.p.for.define has cyclic variable dependencies.
+// Invalid ETHDebug JSON: resources.pointers.p.for.define has cyclic variable dependencies.

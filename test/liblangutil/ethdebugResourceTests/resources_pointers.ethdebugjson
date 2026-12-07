@@ -11,9 +11,21 @@
                 "group": [
                     {"name": "pointer", "location": "stack", "slot": "depth"},
                     {"name": "data", "location": "memory", "offset": {"~read": "pointer"}, "length": "~wordsize"},
-                    {"location": "calldata", "offset": {"~sum": [4, {"~product": ["depth", "~wordsize"]}]}, "length": {"~difference": [{".length": "data"}, 1]}},
-                    {"location": "returndata", "offset": {"~quotient": [{".offset": "~this"}, 2]}, "length": {"~remainder": [{".slot": "pointer"}, "~wordsize"]}},
-                    {"location": "code", "offset": {"~sized4": {"~keccak256": [{"~wordsized": "depth"}, "0x00"]}}, "length": {"~concat": ["0xdead", "0xbeef"]}},
+                    {
+                        "location": "calldata",
+                        "offset": {"~sum": [4, {"~product": ["depth", "~wordsize"]}]},
+                        "length": {"~difference": [{".length": "data"}, 1]}
+                    },
+                    {
+                        "location": "returndata",
+                        "offset": {"~quotient": [{".offset": "~this"}, 2]},
+                        "length": {"~remainder": [{".slot": "pointer"}, "~wordsize"]}
+                    },
+                    {
+                        "location": "code",
+                        "offset": {"~sized4": {"~keccak256": [{"~wordsized": "depth"}, "0x00"]}},
+                        "length": {"~concat": ["0xdead", "0xbeef"]}
+                    },
                     {"location": "transient", "slot": {"~concat": []}}
                 ]
             }
@@ -35,7 +47,11 @@
                                         "each": "i",
                                         "is": {
                                             "if": {"~remainder": ["i", 2]},
-                                            "then": {"name": "odd", "location": "storage", "slot": {"~sum": ["data-start", "i"]}},
+                                            "then": {
+                                                "name": "odd",
+                                                "location": "storage",
+                                                "slot": {"~sum": ["data-start", "i"]}
+                                            },
                                             "else": {"template": "even-item", "yields": {"item": "even"}}
                                         }
                                     }

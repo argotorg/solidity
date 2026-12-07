@@ -58,6 +58,10 @@ It does not affect compiler output because the type registry always represents c
 Pointer Template Construction
 =============================
 
+The pointer reader uses the same inline nesting limit for pointers and their expressions.
+Template wrappers do not consume a level, and template references are not expanded by the reader.
+The compiler uses those references for nested layouts, so deeply nested Solidity types do not lead to equally deep inline pointers.
+
 ``PointerTemplateRegistry`` in ``libsolidity/interface/EthdebugPointerTemplateRegistry.cpp`` collects reachable template types in ``m_pendingTemplateTypes`` before building them.
 Its keys combine the layout with ``TypeRegistry::canonicalizeType()``'s type identifier.
 ``registerVariableTypes()`` skips declarations without an implementation and registers reference and mapping variables in their annotated locations.

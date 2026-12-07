@@ -58,4 +58,17 @@ BOOST_AUTO_TEST_CASE(define_resolves_dependencies_before_their_users)
 	BOOST_CHECK(Json(pointer) == input);
 }
 
+BOOST_AUTO_TEST_CASE(pointer_template_inline_depth_limit)
+{
+	Json pointer{{"location", "storage"}, {"slot", 0}};
+	// The region and slot expression make up the last two levels.
+	for (size_t level = 0; level < 254; ++level)
+		pointer = Json{{"group", Json::array({std::move(pointer)})}};
+	Json input{{"expect", Json::array()}, {"for", std::move(pointer)}};
+	BOOST_CHECK(Json(templateFromJSON(input, "template")) == input);
+
+	input["for"] = Json{{"group", Json::array({std::move(input.at("for"))})}};
+	BOOST_CHECK_THROW(templateFromJSON(input, "template"), UnsupportedEthdebugFeature);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

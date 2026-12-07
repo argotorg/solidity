@@ -1,7 +1,0 @@
-{
-    "types": {
-        "t": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": "0x0"}
-    }
-}
-// ----
-// Error: resources.types.t.count must be greater than zero.

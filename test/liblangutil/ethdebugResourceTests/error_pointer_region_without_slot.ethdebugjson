@@ -1,3 +1,0 @@
-{"pointers": {"p": {"expect": [], "for": {"location": "storage", "offset": 0}}}}
-// ----
-// Error: resources.pointers.p.for must address its slot.

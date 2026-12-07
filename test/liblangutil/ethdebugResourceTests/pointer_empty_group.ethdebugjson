@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": [],
+            "for": {"group": []}
+        }
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.for.group must have at least one member.

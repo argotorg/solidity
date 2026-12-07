@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": [],
+            "for": {"location": "storage", "slot": {"~difference": [1]}}
+        }
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.for.slot.~difference must have exactly 2 operands.

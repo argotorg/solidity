@@ -4,4 +4,4 @@
     }
 }
 // ----
-// Error: resources.pointers.p.for.else: expected object.
+// Invalid ETHDebug JSON: resources.pointers.p.for.else: expected object.

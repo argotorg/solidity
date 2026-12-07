@@ -68,7 +68,13 @@ TestCase::TestResult EthdebugResourcesTest::run(std::ostream& _stream, std::stri
 
 	try
 	{
-		requireOnlyMembers(input, {"types", "pointers"}, "resources");
+		requireObject(input, "resources");
+		for (auto const& [name, value]: input.items())
+			solRequire(
+				name == "types" || name == "pointers",
+				schema::UnsupportedEthdebugFeature,
+				"resources." + name + " is not supported by the resources reader."
+			);
 		Json output = Json::object();
 		if (input.contains("types"))
 			output["types"] = schema::info::typesFromJSON(input.at("types"), "resources.types");

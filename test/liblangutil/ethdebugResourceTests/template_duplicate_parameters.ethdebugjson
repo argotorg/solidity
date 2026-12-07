@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "T": {
+            "expect": ["slot", "slot"],
+            "for": {"location": "storage", "slot": "slot"}
+        }
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.pointers.T.expect[1] duplicates "slot". Solc requires unique template parameters.
