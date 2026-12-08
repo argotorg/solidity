@@ -1,0 +1,9 @@
+{
+	"language": "Solidity",
+	"sources": {
+		"C": {"urls": ["in.sol"]}
+	},
+	"settings": {
+		"outputSelection": {"*": {"C": ["ir"], "D": ["irOptimized"]}}
+	}
+}
