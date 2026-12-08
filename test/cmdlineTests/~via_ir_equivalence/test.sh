@@ -24,7 +24,7 @@ function test_via_ir_equivalence()
     [[ $optimize_flag == "" ]] || output_file_prefix+="_optimize"
 
     msg_on_error --no-stderr \
-        "$SOLC" --ir-optimized --debug-info location "${optimizer_flags[@]}" "$solidity_file" |
+        "$SOLC" --ir-optimized --debug-info none "${optimizer_flags[@]}" "$solidity_file" |
             stripCLIDecorations |
             split_on_empty_lines_into_numbered_files "$output_file_prefix" ".yul"
 
@@ -40,7 +40,7 @@ function test_via_ir_equivalence()
 
     asm_output_via_ir=$(
         msg_on_error --no-stderr \
-            "$SOLC" --via-ir --asm --debug-info location "${optimizer_flags[@]}" "$solidity_file" |
+            "$SOLC" --via-ir --asm --debug-info none "${optimizer_flags[@]}" "$solidity_file" |
                 stripCLIDecorations
     )
 
