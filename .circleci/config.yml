@@ -1463,6 +1463,8 @@ jobs:
             sed -i 's/semver.satisfies(customSolcVersion, "^0.8.0")/semver.satisfies(customSolcVersion, ">=0.8.0")/' test/internal/hardhat-network/stack-traces/test.ts
             find test/internal/hardhat-network/stack-traces/test-files/0_8 -name '*.sol' -exec sed -i 's/pragma solidity \^0\.8\./pragma solidity >=0.8./' {} +
             find test/internal/hardhat-network/stack-traces/test-files/0_8 -name 'test.json' -exec sed -i '/"solc"/s/\^0\.8/>=0.8/' {} +
+            # TODO: Remove once EDR's copy of Hardhat's console.sol allows 0.9.
+            sed -i 's/pragma solidity >=0\.4\.22 <0\.9\.0;/pragma solidity >=0.4.22;/' console.sol
       - run:
           name: Run hardhat-tests in EDR repo
           command: |
