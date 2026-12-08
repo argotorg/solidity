@@ -36,6 +36,11 @@
 #include <memory>
 #include <optional>
 
+namespace solidity::evmasm
+{
+class Assembly;
+}
+
 namespace solidity::langutil
 {
 struct SourceLocation;
@@ -104,6 +109,9 @@ public:
 	virtual void appendAssemblySize() = 0;
 	/// Creates a new sub-assembly, which can be referenced using dataSize and dataOffset.
 	virtual std::pair<std::shared_ptr<AbstractAssembly>, SubID> createSubAssembly(bool _creation, std::string _name = "") = 0;
+	/// Appends a sub-assembly that was compiled before, e.g. on its own as a part of another object,
+	/// which can be referenced using dataSize and dataOffset. @returns its ID.
+	virtual SubID appendCompiledSubAssembly(std::shared_ptr<evmasm::Assembly> const& _assembly) = 0;
 
 	/// Appends the offset of the given sub-assembly or data.
 	virtual void appendDataOffset(std::vector<SubID> const& _subPath) = 0;

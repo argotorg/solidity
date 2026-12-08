@@ -920,7 +920,6 @@ void CommandLineInterface::compile()
 			m_options.compiler.outputs.irOptimized ||
 			m_options.compiler.outputs.irOptimizedAstJson;
 		pipelineConfig.irCodegen =
-			pipelineConfig.irOptimization ||
 			m_options.compiler.outputs.ir ||
 			m_options.compiler.outputs.irAstJson;
 		pipelineConfig.bytecode =

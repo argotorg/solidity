@@ -101,7 +101,7 @@ bool MSizeFinder::containsMSize(Object const& _object)
 		return true;
 
 	for (std::shared_ptr<ObjectNode> const& node: _object.subObjects)
-		if (auto const* object = dynamic_cast<Object const*>(node.get()))
+		if (Object const* object = asObject(*node))
 			if (containsMSize(*object))
 				return true;
 

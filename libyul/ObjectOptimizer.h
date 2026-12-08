@@ -23,9 +23,6 @@
 
 #include <liblangutil/EVMVersion.h>
 
-#include <libsolutil/FixedHash.h>
-
-#include <map>
 #include <memory>
 #include <optional>
 
@@ -33,19 +30,10 @@ namespace solidity::yul
 {
 
 /// Encapsulates logic for applying @a yul::OptimiserSuite to a whole hierarchy of Yul objects.
-/// Also, acts as a transparent cache for optimized objects.
-///
-/// The cache is designed to allow sharing its instances widely across the compiler, without the
-/// need to invalidate entries due to changing settings or context.
-/// Caching is performed at the granularity of individual ASTs rather than whole object trees,
-/// which means that reuse is possible even within a single hierarchy, e.g. when creation and
-/// deployed objects have common dependencies.
 class ObjectOptimizer
 {
 public:
 	/// Optimization settings and context information.
-	/// This information becomes a part of the cache key and, together with the object content,
-	/// must uniquely determine the result of optimization.
 	struct Settings
 	{
 		langutil::EVMVersion evmVersion;
@@ -56,34 +44,14 @@ public:
 		bool viaSSACFG;
 	};
 
-	/// Recursively optimizes a Yul object with given settings, reusing cached ASTs where possible
-	/// or caching the result otherwise. The object is modified in-place.
+	/// Recursively optimizes a Yul object with given settings. The object is modified in-place.
 	/// Automatically accounts for the difference between creation and deployed objects.
+	/// Referenced objects (@a ObjectReference) are not optimized.
 	/// @warning Does not ensure that nativeLocations in the resulting AST match the optimized code.
-	void optimize(Object& _object, Settings const& _settings);
-
-	size_t size() const { return m_cachedObjects.size(); }
+	static void optimize(Object& _object, Settings const& _settings);
 
 private:
-	struct CachedObject
-	{
-		std::shared_ptr<Block const> optimizedAST;
-		Dialect const* dialect;
-	};
-
-	void optimize(Object& _object, Settings const& _settings, bool _isCreation);
-
-	void storeOptimizedObject(util::h256 _cacheKey, Object const& _optimizedObject, Dialect const& _dialect);
-	void overwriteWithOptimizedObject(util::h256 _cacheKey, Object& _object) const;
-
-	static std::optional<util::h256> calculateCacheKey(
-		Block const& _ast,
-		ObjectDebugData const& _debugData,
-		Settings const& _settings,
-		bool _isCreation
-	);
-
-	std::map<util::h256, CachedObject> m_cachedObjects;
+	static void optimize(Object& _object, Settings const& _settings, bool _isCreation);
 };
 
 }

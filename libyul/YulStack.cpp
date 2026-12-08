@@ -24,6 +24,7 @@
 #include <libyul/backends/evm/EVMCodeTransform.h>
 #include <libyul/backends/evm/EVMDialect.h>
 #include <libyul/backends/evm/EVMObjectCompiler.h>
+#include <libyul/ObjectOptimizer.h>
 #include <libyul/ObjectParser.h>
 #include <libyul/optimiser/Semantics.h>
 #include <libyul/optimiser/Suite.h>
@@ -87,7 +88,7 @@ bool YulStack::parseAndAnalyze(std::string const& _sourceName, std::string const
 	return analyzeParsed();
 }
 
-void YulStack::optimize(bool _viaSSACFG)
+void YulStack::optimize(bool _viaSSACFG, bool _reparse)
 {
 	yulAssert(m_stackState >= AnalysisSuccessful, "Analysis was not successful.");
 	yulAssert(m_parserResult);
@@ -127,8 +128,7 @@ void YulStack::optimize(bool _viaSSACFG)
 		}();
 
 		m_stackState = Parsed;
-		solAssert(m_objectOptimizer);
-		m_objectOptimizer->optimize(
+		ObjectOptimizer::optimize(
 			*m_parserResult,
 			ObjectOptimizer::Settings{
 				m_evmVersion,
@@ -142,7 +142,10 @@ void YulStack::optimize(bool _viaSSACFG)
 
 		// Optimizer does not maintain correct native source locations in the AST.
 		// We can work around it by regenerating the AST from scratch from optimized IR.
-		reparse();
+		if (_reparse)
+			reparse();
+		else
+			m_stackState = AnalysisSuccessful;
 	}
 	catch (UnimplementedFeatureError const& _error)
 	{
@@ -211,8 +214,7 @@ void YulStack::reparse()
 		m_evmVersion,
 		m_optimiserSettings,
 		m_debugInfoSelection,
-		m_soliditySourceProvider,
-		m_objectOptimizer
+		m_soliditySourceProvider
 	);
 	bool reanalysisSuccessful = cleanStack.parseAndAnalyze(m_charStream->name(), source);
 	yulAssert(
@@ -425,7 +427,7 @@ Json YulStack::astJson() const
 
 std::shared_ptr<Object> YulStack::parserResult() const
 {
-	yulAssert(m_stackState >= AnalysisSuccessful, "Analysis was not successful.");
+	yulAssert(m_stackState >= Parsed, "Parsing was not successful.");
 	yulAssert(m_parserResult, "");
 	yulAssert(m_parserResult->hasCode(), "");
 	return m_parserResult;

@@ -128,6 +128,11 @@ std::pair<std::shared_ptr<AbstractAssembly>, AbstractAssembly::SubID> EthAssembl
 	return {std::make_shared<EthAssemblyAdapter>(*assembly), SubID{sub.data()}};
 }
 
+AbstractAssembly::SubID EthAssemblyAdapter::appendCompiledSubAssembly(std::shared_ptr<evmasm::Assembly> const& _assembly)
+{
+	return SubID{m_assembly.newSub(_assembly).data()};
+}
+
 void EthAssemblyAdapter::appendDataOffset(std::vector<AbstractAssembly::SubID> const& _subPath)
 {
 	if (auto it = m_dataHashBySubId.find(_subPath[0]); it != m_dataHashBySubId.end())

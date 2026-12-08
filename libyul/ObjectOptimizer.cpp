@@ -18,19 +18,11 @@
 
 #include <libyul/ObjectOptimizer.h>
 
-#include <libyul/AsmAnalysisInfo.h>
-#include <libyul/AsmAnalysis.h>
-#include <libyul/AsmPrinter.h>
 #include <libyul/AST.h>
 #include <libyul/Exceptions.h>
 #include <libyul/backends/evm/EVMDialect.h>
 #include <libyul/backends/evm/EVMMetrics.h>
-#include <libyul/optimiser/ASTCopier.h>
 #include <libyul/optimiser/Suite.h>
-
-#include <liblangutil/DebugInfoSelection.h>
-
-#include <libsolutil/Keccak256.h>
 
 #include <boost/algorithm/string.hpp>
 
@@ -69,13 +61,6 @@ void ObjectOptimizer::optimize(Object& _object, Settings const& _settings, bool 
 	EVMDialect const& dialect = EVMDialect::strictAssemblyForEVMObjects(_settings.evmVersion);
 	GasMeter const meter(dialect, _isCreation, _settings.expectedExecutionsPerDeployment);
 
-	std::optional<h256> cacheKey = calculateCacheKey(_object.code()->root(), *_object.debugData, _settings, _isCreation);
-	if (cacheKey.has_value() && m_cachedObjects.count(*cacheKey) != 0)
-	{
-		overwriteWithOptimizedObject(*cacheKey, _object);
-		return;
-	}
-
 	OptimiserSuite::run(
 		&meter,
 		_object,
@@ -86,69 +71,4 @@ void ObjectOptimizer::optimize(Object& _object, Settings const& _settings, bool 
 		{},
 		_settings.viaSSACFG
 	);
-
-	if (cacheKey.has_value())
-		storeOptimizedObject(*cacheKey, _object, dialect);
-}
-
-void ObjectOptimizer::storeOptimizedObject(util::h256 _cacheKey, Object const& _optimizedObject, Dialect const& _dialect)
-{
-	m_cachedObjects[_cacheKey] = CachedObject{
-		std::make_shared<Block>(ASTCopier{}.translate(_optimizedObject.code()->root())),
-		&_dialect,
-	};
-}
-
-void ObjectOptimizer::overwriteWithOptimizedObject(util::h256 _cacheKey, Object& _object) const
-{
-	yulAssert(m_cachedObjects.count(_cacheKey) != 0);
-	CachedObject const& cachedObject = m_cachedObjects.at(_cacheKey);
-
-	yulAssert(cachedObject.optimizedAST);
-	yulAssert(cachedObject.dialect);
-	_object.setCode(std::make_shared<AST>(*cachedObject.dialect, ASTCopier{}.translate(*cachedObject.optimizedAST)));
-	yulAssert(_object.code());
-	yulAssert(_object.dialect());
-
-	// There's no point in caching AnalysisInfo because it references AST nodes. It can't be shared
-	// by multiple ASTs and it's easier to recalculate it than properly clone it.
-	_object.analysisInfo = std::make_shared<AsmAnalysisInfo>(
-		AsmAnalyzer::analyzeStrictAssertCorrect(
-			_object
-		)
-	);
-
-	// NOTE: Source name index is included in the key so it must be identical. No need to store and restore it.
-}
-
-std::optional<h256> ObjectOptimizer::calculateCacheKey(
-	Block const& _ast,
-	ObjectDebugData const& _debugData,
-	Settings const& _settings,
-	bool _isCreation
-)
-{
-	AsmPrinter asmPrinter(
-		EVMDialect::strictAssemblyForEVMObjects(_settings.evmVersion),
-		_debugData.sourceNames,
-		DebugInfoSelection::All()
-	);
-
-	bytes rawKey;
-	// NOTE: AsmPrinter never prints nativeLocations included in debug data, so ASTs differing only
-	// in that regard are considered equal here.  This is fine because the optimizer does not keep
-	// them up to date across AST transformations anyway so in any use where they need to be reliable,
-	// we just regenerate them by reparsing the object.
-	rawKey += keccak256(asmPrinter(_ast)).asBytes();
-	rawKey += keccak256(_debugData.formatUseSrcComment()).asBytes();
-	static_assert(static_cast<uint8_t>(static_cast<bool>(2)) == 1);
-	rawKey += FixedHash<1>(static_cast<uint8_t>(_settings.optimizeStackAllocation)).asBytes();
-	rawKey += h256(u256(_settings.expectedExecutionsPerDeployment)).asBytes();
-	rawKey += FixedHash<1>(static_cast<uint8_t>(_isCreation)).asBytes();
-	rawKey += keccak256(_settings.evmVersion.name()).asBytes();
-	rawKey += keccak256(_settings.yulOptimiserSteps).asBytes();
-	rawKey += keccak256(_settings.yulOptimiserCleanupSteps).asBytes();
-	rawKey += FixedHash<1>(static_cast<uint8_t>(_settings.viaSSACFG)).asBytes();
-
-	return h256(keccak256(rawKey));
 }

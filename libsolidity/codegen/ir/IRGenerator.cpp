@@ -107,7 +107,8 @@ std::string IRGenerator::generate(
 	{
 		std::string subObjectsSources;
 		for (ContractDefinition const* subObject: _subObjects)
-			subObjectsSources += _otherYulSources.at(subObject);
+			if (auto source = _otherYulSources.find(subObject); source != _otherYulSources.end())
+				subObjectsSources += source->second;
 		return subObjectsSources;
 	};
 	auto formatUseSrcMap = [](IRGenerationContext const& _context) -> std::string
@@ -187,7 +188,8 @@ std::string IRGenerator::generate(
 	InternalDispatchMap internalDispatchMap = generateInternalDispatchFunctions(_contract);
 
 	t("functions", m_context.functionCollector().requestedFunctions());
-	t("subObjects", subObjectSources(m_context.subObjectsCreated()));
+	m_creationSubObjects = m_context.subObjectsCreated();
+	t("subObjects", subObjectSources(m_creationSubObjects));
 
 	// This has to be called only after all other code generation for the creation object is complete.
 	bool creationInvolvesMemoryUnsafeAssembly = m_context.memoryUnsafeInlineAssemblySeen();
@@ -213,7 +215,8 @@ std::string IRGenerator::generate(
 	std::set<FunctionDefinition const*> deployedFunctionList = generateQueuedFunctions();
 	generateInternalDispatchFunctions(_contract);
 	t("deployedFunctions", m_context.functionCollector().requestedFunctions());
-	t("deployedSubObjects", subObjectSources(m_context.subObjectsCreated()));
+	m_deployedSubObjects = m_context.subObjectsCreated();
+	t("deployedSubObjects", subObjectSources(m_deployedSubObjects));
 	t("metadataName", yul::Object::metadataName());
 	t("cborMetadata", util::toHex(_cborMetadata));
 

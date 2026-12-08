@@ -27,7 +27,6 @@
 #include <test/libsolidity/GasTest.h>
 #include <test/libsolidity/MemoryGuardTest.h>
 #include <test/libsolidity/NatspecJSONTest.h>
-#include <test/libsolidity/OptimizedIRCachingTest.h>
 #include <test/libsolidity/SyntaxTest.h>
 #include <test/libsolidity/SemanticTest.h>
 #include <test/libsolidity/SMTCheckerTest.h>
@@ -105,7 +104,6 @@ Testsuite const g_interactiveTestsuites[] = {
 	{"Gas Estimates",               "libsolidity", "gasTests",                      false, false, &GasTest::create},
 	{"Memory Guard",                "libsolidity", "memoryGuardTests",              false, false, &MemoryGuardTest::create},
 	{"AST Properties",              "libsolidity", "astPropertyTests",              false, false, &ASTPropertyTest::create},
-	{"Optimized IR Caching",        "libsolidity", "optimizedIRCaching",            false, false, &OptimizedIRCachingTest::create},
 };
 
 }

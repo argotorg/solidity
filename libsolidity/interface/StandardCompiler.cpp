@@ -389,7 +389,6 @@ CompilerStack::ContractSelection pipelineConfig(
 					request == "irOptimizedAst";
 				pipelineForContract.irCodegen =
 					pipelineForContract.irCodegen ||
-					pipelineForContract.irOptimization ||
 					request == "ir" ||
 					request == "irAst";
 				pipelineForContract.bytecode = isEvmBytecodeRequested(_jsonOutputSelection);

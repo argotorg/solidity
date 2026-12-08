@@ -70,6 +70,12 @@ void EVMObjectCompiler::run(Object const& _object, bool _optimize, bool _viaSSAC
 			subObject->subId = subAssemblyAndID.second;
 			compile(*subObject, *subAssemblyAndID.first, _optimize, _viaSSACFG);
 		}
+		else if (auto* reference = dynamic_cast<ObjectReference*>(subNode.get()))
+		{
+			yulAssert(reference->assembly, "Referenced object has not been compiled.");
+			reference->subId = m_assembly.appendCompiledSubAssembly(reference->assembly);
+			context.subIDs[reference->name] = reference->subId;
+		}
 		else
 		{
 			Data const& data = dynamic_cast<Data const&>(*subNode);

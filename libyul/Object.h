@@ -35,6 +35,11 @@
 
 #include <memory>
 
+namespace solidity::evmasm
+{
+class Assembly;
+}
+
 namespace solidity::yul
 {
 class Dialect;
@@ -54,6 +59,8 @@ struct ObjectNode
 	/// Name of the object.
 	/// Can be empty since .yul files can also just contain code, without explicitly placing it in an object.
 	std::string name;
+	/// sub id for object if it is subobject of another object, max value / empty if it is not subobject
+	evmasm::SubAssemblyID subId{};
 	virtual std::string toString(
 		langutil::DebugInfoSelection const& _debugInfoSelection,
 		langutil::CharStreamProvider const* _soliditySourceProvider
@@ -70,6 +77,28 @@ struct Data: public ObjectNode
 
 	bytes data;
 
+	std::string toString(
+		langutil::DebugInfoSelection const& _debugInfoSelection,
+		langutil::CharStreamProvider const* _soliditySourceProvider
+	) const override;
+	Json toJson() const override;
+};
+
+/**
+ * Sub-object that was optimized and compiled on its own, e.g. a contract created by another
+ * contract, and is only referred to here. Its code is not analyzed, optimized or compiled again
+ * as a part of the containing object.
+ */
+struct ObjectReference: public ObjectNode
+{
+	ObjectReference(std::shared_ptr<Object const> _object, std::shared_ptr<evmasm::Assembly> _assembly);
+
+	/// The optimized object.
+	std::shared_ptr<Object const> object;
+	/// The compiled creation assembly of the object. Null if no EVM code is generated.
+	std::shared_ptr<evmasm::Assembly> assembly;
+
+	/// @returns the string representation of the referenced object.
 	std::string toString(
 		langutil::DebugInfoSelection const& _debugInfoSelection,
 		langutil::CharStreamProvider const* _soliditySourceProvider
@@ -143,9 +172,6 @@ public:
 	void setCode(std::shared_ptr<AST const> const& _ast, std::shared_ptr<yul::AsmAnalysisInfo> = nullptr);
 	bool hasCode() const;
 
-	/// sub id for object if it is subobject of another object, max value / empty if it is not subobject
-	evmasm::SubAssemblyID subId{};
-
 	std::vector<std::shared_ptr<ObjectNode>> subObjects;
 	std::map<std::string, size_t, std::less<>> subIndexByName;
 	std::shared_ptr<yul::AsmAnalysisInfo> analysisInfo;
@@ -168,5 +194,9 @@ public:
 private:
 	std::shared_ptr<AST const> m_code;
 };
+
+/// @returns the object a sub-object node stands for: the node itself if it is an object,
+/// the referenced object if it is a reference, nullptr if it is data.
+Object const* asObject(ObjectNode const& _node);
 
 }

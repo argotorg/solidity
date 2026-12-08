@@ -30,7 +30,6 @@
 #include <libsolutil/JSON.h>
 
 #include <libyul/Object.h>
-#include <libyul/ObjectOptimizer.h>
 #include <libyul/ObjectParser.h>
 
 #include <libsolidity/interface/OptimiserSettings.h>
@@ -88,15 +87,13 @@ public:
 		langutil::EVMVersion _evmVersion,
 		solidity::frontend::OptimiserSettings _optimiserSettings,
 		langutil::DebugInfoSelection const& _debugInfoSelection,
-		langutil::CharStreamProvider const* _soliditySourceProvider = nullptr,
-		std::shared_ptr<ObjectOptimizer> _objectOptimizer = nullptr
+		langutil::CharStreamProvider const* _soliditySourceProvider = nullptr
 	):
 		m_evmVersion(_evmVersion),
 		m_optimiserSettings(std::move(_optimiserSettings)),
 		m_debugInfoSelection(_debugInfoSelection),
 		m_soliditySourceProvider(_soliditySourceProvider),
-		m_errorReporter(m_errors),
-		m_objectOptimizer(_objectOptimizer ? std::move(_objectOptimizer) : std::make_shared<ObjectOptimizer>())
+		m_errorReporter(m_errors)
 	{}
 
 	/// @returns the char stream used during parsing
@@ -105,10 +102,19 @@ public:
 	/// Runs parsing and analysis steps, returns false if input cannot be assembled.
 	/// Multiple calls overwrite the previous state.
 	bool parseAndAnalyze(std::string const& _sourceName, std::string const& _source);
+	/// The parsing step of @a parseAndAnalyze. The parsed object can be extended with references
+	/// to objects compiled elsewhere before running @a analyzeParsed.
+	bool parse(std::string const& _sourceName, std::string const& _source);
+	/// The analysis step of @a parseAndAnalyze.
+	bool analyzeParsed();
 
 	/// Run the optimizer suite. Can only be used with Yul or strict assembly.
 	/// If the settings (see constructor) disabled the optimizer, nothing is done here.
-	void optimize(bool _viaSSACFG = false);
+	/// If @a _reparse is true, the optimized code is printed and parsed again afterwards, so that
+	/// the native source locations in the AST match the printed code. Without that, they are
+	/// not valid, which is fine if only the original source locations are used, e.g. when compiling
+	/// Solidity.
+	void optimize(bool _viaSSACFG = false, bool _reparse = true);
 
 	/// Run the assembly step (should only be called after parseAndAnalyze).
 	MachineAssemblyObject assemble(Machine _machine, bool _viaSSACFG = false);
@@ -141,7 +147,7 @@ public:
 	std::string print() const;
 	Json astJson() const;
 
-	/// Return the parsed and analyzed object.
+	/// Return the parsed object. It is also analyzed if @a analyzeParsed was successful.
 	std::shared_ptr<Object> parserResult() const;
 
 	Dialect const& dialect() const;
@@ -149,8 +155,6 @@ public:
 	langutil::DebugInfoSelection debugInfoSelection() const { return m_debugInfoSelection; }
 
 private:
-	bool parse(std::string const& _sourceName, std::string const& _source);
-	bool analyzeParsed();
 	bool analyzeParsed(yul::Object& _object);
 
 	void compileEVM(yul::AbstractAssembly& _assembly, bool _optimize, bool _viaSSACFG) const;
@@ -180,7 +184,6 @@ private:
 	langutil::ErrorList m_errors;
 	langutil::ErrorReporter m_errorReporter;
 
-	std::shared_ptr<ObjectOptimizer> m_objectOptimizer;
 };
 
 }

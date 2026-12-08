@@ -68,11 +68,19 @@ public:
 	{}
 
 	/// Generates and returns (unoptimized) IR code.
+	/// @param _otherYulSources IR of the contracts that the contract creates, to be included as its
+	/// sub-objects. Created contracts that are not in the map are left out.
 	std::string run(
 		ContractDefinition const& _contract,
 		bytes const& _cborMetadata,
 		std::map<ContractDefinition const*, std::string_view const> const& _otherYulSources
 	);
+
+	/// @returns the contracts created by the creation code of the last generated contract,
+	/// i.e. the contracts whose objects are sub-objects of its creation object.
+	util::UniqueVector<ContractDefinition const*> const& creationSubObjects() const { return m_creationSubObjects; }
+	/// @returns the contracts created by the deployed code of the last generated contract.
+	util::UniqueVector<ContractDefinition const*> const& deployedSubObjects() const { return m_deployedSubObjects; }
 
 private:
 	std::string generate(
@@ -142,6 +150,9 @@ private:
 	IRGenerationContext m_context;
 	YulUtilFunctions m_utils;
 	OptimiserSettings m_optimiserSettings;
+
+	util::UniqueVector<ContractDefinition const*> m_creationSubObjects;
+	util::UniqueVector<ContractDefinition const*> m_deployedSubObjects;
 };
 
 }

@@ -108,7 +108,6 @@ static int g_compilerStackCounts = 0;
 
 CompilerStack::CompilerStack(ReadCallback::Callback _readFile):
 	m_readFile{std::move(_readFile)},
-	m_objectOptimizer(std::make_shared<yul::ObjectOptimizer>()),
 	m_errorReporter{m_errorList}
 {
 	// Because TypeProvider is currently a singleton API, we must ensure that
@@ -755,6 +754,14 @@ bool CompilerStack::compile(State _stopAfter)
 	// Only compile contracts individually which have been requested.
 	std::map<ContractDefinition const*, std::shared_ptr<Compiler const>> otherCompilers;
 	bool requiresFullCompilation = false;
+	// Contracts compiled from IR contain the compiled code of the contracts they create, so EVM code
+	// is generated from IR either for all contracts or for none.
+	bool generateEVMFromIR = false;
+	for (Source const* source: m_sourceOrder)
+		for (ASTPointer<ASTNode> const& node: source->ast->nodes())
+			if (auto contract = dynamic_cast<ContractDefinition const*>(node.get()))
+				if (m_viaIR && isRequestedContract(*contract) && requestedPipelineConfig(*contract).needBytecode())
+					generateEVMFromIR = true;
 
 	for (Source const* source: m_sourceOrder)
 		for (ASTPointer<ASTNode> const& node: source->ast->nodes())
@@ -770,15 +777,17 @@ bool CompilerStack::compile(State _stopAfter)
 							continue;
 						requiresFullCompilation = true;
 
-						if (pipelineConfig.needIR(m_viaIR))
-							generateIR(*contract, pipelineConfig.needIRCodegenOnly(m_viaIR));
-						if (pipelineConfig.needBytecode())
+						if (pipelineConfig.irCodegen)
+							generateIR(*contract);
+						if (!pipelineConfig.needIRCodegenOnly(m_viaIR))
 						{
-							if (m_viaIR)
-								generateEVMFromIR(*contract);
-							else
-								compileContract(*contract, otherCompilers);
+							compileIR(*contract, generateEVMFromIR);
+							Contract& compiledContract = m_contracts.at(contract->fullyQualifiedName());
+							if (pipelineConfig.irOptimization && compiledContract.yulStack)
+								compiledContract.yulIROptimized = compiledContract.yulStack->print();
 						}
+						if (pipelineConfig.needBytecode() && !m_viaIR)
+							compileContract(*contract, otherCompilers);
 					}
 					catch (Error const& _error)
 					{
@@ -810,23 +819,28 @@ void CompilerStack::link()
 	}
 }
 
-YulStack CompilerStack::loadGeneratedIR(std::string const& _ir) const
+std::unique_ptr<YulStack> CompilerStack::loadGeneratedIR(
+	std::string const& _ir,
+	std::function<void(yul::Object&)> const& _beforeAnalysis
+) const
 {
-	YulStack stack(
+	auto stack = std::make_unique<YulStack>(
 		m_evmVersion,
 		m_optimiserSettings,
 		m_debugInfoSelection,
-		this, // _soliditySourceProvider
-		m_objectOptimizer
+		this // _soliditySourceProvider
 	);
-	bool yulAnalysisSuccessful = stack.parseAndAnalyze("", _ir);
+	bool yulAnalysisSuccessful = stack->parse("", _ir);
+	if (yulAnalysisSuccessful && _beforeAnalysis)
+		_beforeAnalysis(*stack->parserResult());
+	yulAnalysisSuccessful = yulAnalysisSuccessful && stack->analyzeParsed();
 	solAssert(
 		yulAnalysisSuccessful,
 		_ir + "\n\n"
 		"Invalid IR generated:\n" +
 		SourceReferenceFormatter::formatErrorInformation(
-			stack.errors(),
-			stack, // _charStreamProvider
+			stack->errors(),
+			*stack, // _charStreamProvider
 			false, // _colored
 			true   // _withErrorIds
 		) + "\n"
@@ -981,7 +995,7 @@ std::optional<Json> CompilerStack::yulIRAst(std::string const& _contractName) co
 	yulAssert(currentContract.yulIR.has_value() == currentContract.contract->canBeDeployed());
 	if (!currentContract.yulIR)
 		return std::nullopt;
-	return loadGeneratedIR(*currentContract.yulIR).astJson();
+	return loadGeneratedIR(*currentContract.yulIR)->astJson();
 }
 
 std::optional<std::string> const& CompilerStack::yulIROptimized(std::string const& _contractName) const
@@ -1001,7 +1015,7 @@ std::optional<Json> CompilerStack::yulIROptimizedAst(std::string const& _contrac
 	yulAssert(currentContract.yulIROptimized.has_value() == currentContract.contract->canBeDeployed());
 	if (!currentContract.yulIROptimized)
 		return std::nullopt;
-	return loadGeneratedIR(*currentContract.yulIROptimized).astJson();
+	return loadGeneratedIR(*currentContract.yulIROptimized)->astJson();
 }
 
 evmasm::LinkerObject const& CompilerStack::object(std::string const& _contractName) const
@@ -1512,7 +1526,7 @@ void CompilerStack::compileContract(
 	assembleYul(_contract, compiler->assemblyPtr(), compiler->runtimeAssemblyPtr());
 }
 
-void CompilerStack::generateIR(ContractDefinition const& _contract, bool _unoptimizedOnly)
+void CompilerStack::generateIR(ContractDefinition const& _contract)
 {
 	solAssert(m_stackState >= AnalysisSuccessful, "");
 	Contract& compiledContract = m_contracts.at(_contract.fullyQualifiedName());
@@ -1524,7 +1538,7 @@ void CompilerStack::generateIR(ContractDefinition const& _contract, bool _unopti
 
 	std::string dependenciesSource;
 	for (auto const& [dependency, referencee]: _contract.annotation().contractDependencies)
-		generateIR(*dependency, _unoptimizedOnly);
+		generateIR(*dependency);
 
 	if (!_contract.canBeDeployed())
 		return;
@@ -1548,37 +1562,70 @@ void CompilerStack::generateIR(ContractDefinition const& _contract, bool _unopti
 	);
 
 	yulAssert(compiledContract.yulIR);
-	YulStack stack = loadGeneratedIR(*compiledContract.yulIR);
-	if (!_unoptimizedOnly)
-	{
-		stack.optimize(m_viaSSACFG);
-		compiledContract.yulIROptimized = stack.print();
-	}
 }
 
-void CompilerStack::generateEVMFromIR(ContractDefinition const& _contract)
+void CompilerStack::compileIR(ContractDefinition const& _contract, bool _generateEVM)
 {
 	solAssert(m_stackState >= AnalysisSuccessful, "");
 
-	if (!_contract.canBeDeployed())
-		return;
-
 	Contract& compiledContract = m_contracts.at(_contract.fullyQualifiedName());
-	solAssert(compiledContract.yulIROptimized);
-	solAssert(!compiledContract.yulIROptimized->empty());
-	if (!compiledContract.object.bytecode.empty())
+	if (compiledContract.yulStack)
 		return;
 
-	// Re-parse the Yul IR in EVM dialect
-	YulStack stack = loadGeneratedIR(*compiledContract.yulIROptimized);
+	for (auto const& [dependency, referencee]: _contract.annotation().contractDependencies)
+		compileIR(*dependency, _generateEVM);
 
-	std::string deployedName = IRNames::deployedObject(_contract);
-	solAssert(!deployedName.empty(), "");
-	tie(compiledContract.evmAssembly, compiledContract.evmRuntimeAssembly) = stack.assembleEVMWithDeployed(deployedName, m_viaSSACFG);
+	if (!_contract.canBeDeployed() || m_errorReporter.hasErrors())
+		return;
 
-	if (stack.hasErrors())
+	IRGenerator generator(
+		m_evmVersion,
+		m_revertStrings,
+		sourceIndices(),
+		m_debugInfoSelection,
+		this,
+		m_optimiserSettings
+	);
+	// The objects of created contracts are left out and referred to after parsing.
+	std::string const ir = generator.run(_contract, createCBORMetadata(compiledContract, /* _forIR */ true), {});
+	std::string const deployedName = IRNames::deployedObject(_contract);
+
+	auto addReferences = [&](yul::Object& _object, util::UniqueVector<ContractDefinition const*> const& _createdContracts) {
+		// Created contracts go before data, where the IR that includes them has them.
+		auto position = std::find_if(_object.subObjects.begin(), _object.subObjects.end(), [](auto const& _node) {
+			return dynamic_cast<yul::Data const*>(_node.get()) != nullptr;
+		});
+		for (ContractDefinition const* createdContract: _createdContracts)
+		{
+			Contract const& created = m_contracts.at(createdContract->fullyQualifiedName());
+			solAssert(created.yulStack);
+			auto reference = std::make_shared<yul::ObjectReference>(created.yulStack->parserResult(), created.evmAssembly);
+			position = std::next(_object.subObjects.insert(position, std::move(reference)));
+		}
+		_object.subIndexByName.clear();
+		for (size_t index = 0; index < _object.subObjects.size(); ++index)
+			_object.subIndexByName[_object.subObjects[index]->name] = index;
+	};
+
+	compiledContract.yulStack = loadGeneratedIR(ir, [&](yul::Object& _creationObject) {
+		addReferences(_creationObject, generator.creationSubObjects());
+		addReferences(
+			dynamic_cast<yul::Object&>(*_creationObject.subObjects.at(_creationObject.subIndexByName.at(deployedName))),
+			generator.deployedSubObjects()
+		);
+	});
+	// Native source locations are not needed, so the optimized code is not printed and parsed again.
+	compiledContract.yulStack->optimize(m_viaSSACFG, /* _reparse */ false);
+
+	if (!_generateEVM)
+		return;
+
+	YulStack& yulStack = *compiledContract.yulStack;
+	tie(compiledContract.evmAssembly, compiledContract.evmRuntimeAssembly) = yulStack.assembleEVMWithDeployed(deployedName, m_viaSSACFG);
+
+	if (yulStack.hasErrors())
 	{
-		for (std::shared_ptr<Error const> const& error: stack.errors())
+		for (std::shared_ptr<Error const> const& error: yulStack.errors())
 			reportIRPostAnalysisError(error.get(), compiledContract.contract);
 		return;
 	}

@@ -51,6 +51,7 @@ void MemoryGuardTest::setupCompiler(CompilerStack& _compiler)
 
 	_compiler.setViaIR(true);
 	_compiler.setOptimiserSettings(OptimiserSettings::none());
+	_compiler.selectContracts({{"", {{"", CompilerStack::PipelineConfig{.irCodegen = true}}}}});
 }
 
 TestCase::TestResult MemoryGuardTest::run(std::ostream& _stream, std::string const& _linePrefix, bool _formatted)

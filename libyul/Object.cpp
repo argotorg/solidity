@@ -45,6 +45,34 @@ std::string Data::toString(DebugInfoSelection const&, CharStreamProvider const*)
 	return "data " + util::escapeAndQuoteString(name) + " hex\"" + util::toHex(data) + "\"";
 }
 
+ObjectReference::ObjectReference(std::shared_ptr<Object const> _object, std::shared_ptr<evmasm::Assembly> _assembly):
+	object(std::move(_object)),
+	assembly(std::move(_assembly))
+{
+	yulAssert(object);
+	name = object->name;
+}
+
+std::string ObjectReference::toString(
+	DebugInfoSelection const& _debugInfoSelection,
+	CharStreamProvider const* _soliditySourceProvider
+) const
+{
+	return object->toString(_debugInfoSelection, _soliditySourceProvider);
+}
+
+Json ObjectReference::toJson() const
+{
+	return object->toJson();
+}
+
+Object const* solidity::yul::asObject(ObjectNode const& _node)
+{
+	if (auto const* reference = dynamic_cast<ObjectReference const*>(&_node))
+		return reference->object.get();
+	return dynamic_cast<Object const*>(&_node);
+}
+
 std::string Object::toString(
 	DebugInfoSelection const& _debugInfoSelection,
 	CharStreamProvider const* _soliditySourceProvider
@@ -132,7 +160,7 @@ Object::Structure Object::summarizeStructure() const
 		if (util::contains(subObjectNode->name, '.'))
 			continue;
 
-		if (auto const* subObject = dynamic_cast<Object const*>(subObjectNode.get()))
+		if (Object const* subObject = asObject(*subObjectNode))
 		{
 			structure.objectPaths.insert(subObjectNode->name);
 
@@ -185,10 +213,11 @@ std::vector<evmasm::SubAssemblyID> Object::pathToSubObject(std::string_view _qua
 			subIndexIt != object->subIndexByName.end(),
 			"Assembly object <" + std::string(_qualifiedName) + "> not found or does not contain code."
 		);
-		object = dynamic_cast<Object const*>(object->subObjects[subIndexIt->second].get());
+		ObjectNode const& subNode = *object->subObjects[subIndexIt->second];
+		object = asObject(subNode);
 		yulAssert(object, "Assembly object <" + std::string(_qualifiedName) + "> not found or does not contain code.");
-		yulAssert(!object->subId.empty());
-		path.emplace_back(object->subId);
+		yulAssert(!subNode.subId.empty());
+		path.emplace_back(subNode.subId);
 	}
 
 	return path;
@@ -216,7 +245,7 @@ void Object::collectSourceIndices(std::map<std::string, unsigned>& _indices) con
 			_indices[*sourceName] = sourceIndex;
 		}
 	for (std::shared_ptr<ObjectNode> const& subNode: subObjects)
-		if (auto subObject = dynamic_cast<Object*>(subNode.get()))
+		if (Object const* subObject = asObject(*subNode))
 			subObject->collectSourceIndices(_indices);
 }
 
