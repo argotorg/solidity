@@ -1,4 +1,4 @@
-### 0.9.0 (unreleased)
+### 0.9.0 (2026-12-08)
 
 Breaking Changes:
 * Code Generator: Remove ABIEncoderV1.
