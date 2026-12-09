@@ -1,5 +1,8 @@
 ### 0.9.1 (unreleased)
 
+Important Bugfixes:
+* Yul Optimizer: Fix `UnusedStoreEliminator` incorrectly removing `mstore` or `sstore` instructions when handling reassigned variables or variables declared inside a loop.
+
 Language Features:
 
 Compiler Features:
