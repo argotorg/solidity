@@ -278,8 +278,10 @@ function split_on_empty_lines_into_numbered_files
 {
     path_prefix="${1}"
     path_suffix="${2}"
-
-    awk -v RS= "{print > (\"${path_prefix}_\"NR \"${path_suffix}\")}"
+    # mawk 1.3.4-20260129 (Ubuntu 26.04) goes into interactive mode and ignores RS when stdout is a TTY.
+    # Redirecting stdout prevents that. Can be removed once the image has mawk >= 20260302.
+    # The mawk bug is documented here https://invisible-island.net/mawk/CHANGES.html.
+    awk -v RS= "{print > (\"${path_prefix}_\"NR \"${path_suffix}\")}" > /dev/null
 }
 
 function command_available
