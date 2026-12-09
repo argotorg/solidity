@@ -16,12 +16,17 @@ contract PayableReceive {
 	function f(uint a) public pure returns (uint) { return a + 1; }
 	receive() external payable {}
 }
+contract PayableFallback {
+	function f(uint a) public pure returns (uint) { return a + 1; }
+	fallback() external payable {}
+}
 contract Test {
-	address[4] targets = [
+	address[5] targets = [
 		address(new NoPayable()),
 		address(new NonPayableFallback()),
 		address(new InheritedPayable()),
-		address(new PayableReceive())
+		address(new PayableReceive()),
+		address(new PayableFallback())
 	];
 
 	constructor() payable {}
@@ -50,14 +55,14 @@ contract Test {
 }
 // ----
 // constructor(), 100 wei ->
-// gas irOptimized: 294374
-// gas irOptimized code: 213000
-// gas legacy: 336445
-// gas legacy code: 606000
-// gas legacyOptimized: 299936
-// gas legacyOptimized code: 271800
-// gas ssaCFGOptimized: 292849
-// gas ssaCFGOptimized code: 206600
+// gas irOptimized: 351527
+// gas irOptimized code: 231000
+// gas legacy: 398095
+// gas legacy code: 676200
+// gas legacyOptimized: 358238
+// gas legacyOptimized code: 300000
+// gas ssaCFGOptimized: 349802
+// gas ssaCFGOptimized code: 224000
 // callF(uint256,uint256): 0, 0 -> true
 // callF(uint256,uint256): 0, 1 -> false
 // callGetter(uint256,uint256): 0, 0 -> true
@@ -83,3 +88,8 @@ contract Test {
 // callF(uint256,uint256): 3, 1 -> false
 // callEmpty(uint256,uint256): 3, 1 -> true
 // callUnknown(uint256,uint256): 3, 1 -> false
+// callF(uint256,uint256): 4, 0 -> true
+// callF(uint256,uint256): 4, 1 -> false
+// callUnknown(uint256,uint256): 4, 1 -> true
+// callShort(uint256,uint256): 4, 1 -> true
+// callEmpty(uint256,uint256): 4, 1 -> true
