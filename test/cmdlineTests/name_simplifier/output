@@ -18,11 +18,11 @@ object "C_59" {
             {
                 /// @src 0:346:625  "contract C {..."
                 mstore(64, memoryguard(128))
+                if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
                     if eq(0xf8eddcc6, shr(224, calldataload(0)))
                     {
-                        if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 32) { revert(0, 0) }
                         let offset := calldataload(4)
                         if gt(offset, 0xffffffffffffffff) { revert(0, 0) }

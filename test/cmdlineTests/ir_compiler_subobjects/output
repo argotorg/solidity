@@ -45,11 +45,11 @@ object "D_16" {
                 /// @src 0:96:165  "contract D {..."
                 let _1 := memoryguard(128)
                 mstore(64, _1)
+                if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
                     if eq(0x26121ff0, shr(224, calldataload(0)))
                     {
-                        if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         /// @src 0:149:156  "new C()"
                         let _2 := datasize("C_3")

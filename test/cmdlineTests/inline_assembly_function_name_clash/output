@@ -3,37 +3,37 @@
         "input.sol:C": {
             "function-debug-runtime": {
                 "abi_decode": {
-                    "entryPoint": 79,
+                    "entryPoint": 89,
                     "parameterSlots": 2,
                     "returnSlots": 0
                 },
                 "abi_encode_uint256": {
-                    "entryPoint": 110,
+                    "entryPoint": 120,
                     "parameterSlots": 2,
                     "returnSlots": 1
                 },
                 "abi_encode_uint256_to_uint256": {
-                    "entryPoint": 97,
+                    "entryPoint": 107,
                     "parameterSlots": 2,
                     "returnSlots": 0
                 },
                 "allocate_unbounded": {
-                    "entryPoint": 65,
+                    "entryPoint": 69,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "cleanup_uint256": {
-                    "entryPoint": 94,
+                    "entryPoint": 104,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "convert_uint256_to_uint256": {
-                    "entryPoint": 275,
+                    "entryPoint": 265,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "external_fun_f": {
-                    "entryPoint": 131,
+                    "entryPoint": 141,
                     "parameterSlots": 0,
                     "returnSlots": 0
                 },
@@ -43,128 +43,128 @@
                     "returnSlots": 0
                 },
                 "fun_f": {
-                    "entryPoint": 441,
+                    "entryPoint": 431,
                     "id": 25,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "fun_f_inner": {
-                    "entryPoint": 429,
+                    "entryPoint": 419,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "fun_g": {
-                    "entryPoint": 563,
+                    "entryPoint": 553,
                     "id": 36,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "fun_g_inner": {
-                    "entryPoint": 551,
+                    "entryPoint": 541,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "identity": {
-                    "entryPoint": 272,
+                    "entryPoint": 262,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m": {
-                    "entryPoint": 508,
+                    "entryPoint": 498,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m_17": {
-                    "entryPoint": 343,
+                    "entryPoint": 333,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m_19": {
-                    "entryPoint": 386,
+                    "entryPoint": 376,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m_28": {
-                    "entryPoint": 465,
+                    "entryPoint": 455,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "prepare_store_uint256": {
-                    "entryPoint": 303,
+                    "entryPoint": 293,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "revert_error_42b3090547df1d2001c96683413b8cf91c1b902ef5e3cb8d9f6f304cf7446f74": {
-                    "entryPoint": 237,
+                    "entryPoint": 227,
                     "parameterSlots": 0,
                     "returnSlots": 0
                 },
                 "revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb": {
-                    "entryPoint": 71,
-                    "parameterSlots": 0,
-                    "returnSlots": 0
-                },
-                "revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b": {
                     "entryPoint": 75,
                     "parameterSlots": 0,
                     "returnSlots": 0
                 },
+                "revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b": {
+                    "entryPoint": 85,
+                    "parameterSlots": 0,
+                    "returnSlots": 0
+                },
                 "shift_left": {
-                    "entryPoint": 245,
+                    "entryPoint": 235,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "shift_right_unsigned": {
-                    "entryPoint": 59,
+                    "entryPoint": 79,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "update_byte_slice_shift": {
-                    "entryPoint": 250,
+                    "entryPoint": 240,
                     "parameterSlots": 2,
                     "returnSlots": 1
                 },
                 "update_storage_value_offset_uint256_to_uint256": {
-                    "entryPoint": 306,
+                    "entryPoint": 296,
                     "parameterSlots": 2,
                     "returnSlots": 0
                 },
                 "usr$f": {
-                    "entryPoint": 338,
+                    "entryPoint": 328,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "usr$f_17": {
-                    "entryPoint": 381,
+                    "entryPoint": 371,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "usr$f_22": {
-                    "entryPoint": 424,
+                    "entryPoint": 414,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "usr$f_26": {
-                    "entryPoint": 460,
+                    "entryPoint": 450,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "usr$f_32": {
-                    "entryPoint": 503,
+                    "entryPoint": 493,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "usr$f_37": {
-                    "entryPoint": 546,
+                    "entryPoint": 536,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "zero_value_for_split_uint256": {
-                    "entryPoint": 241,
+                    "entryPoint": 231,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 }

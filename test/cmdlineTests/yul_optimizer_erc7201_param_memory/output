@@ -16,11 +16,11 @@ object "C_16" {
         code {
             {
                 let _1 := memoryguard(128)
+                if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
                     if eq(0x26121ff0, shr(224, calldataload(0)))
                     {
-                        if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let newFreePtr := add(_1, 64)
                         if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _1))

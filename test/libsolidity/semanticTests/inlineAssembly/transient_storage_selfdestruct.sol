@@ -40,14 +40,14 @@ contract D {
 // EVMVersion: >=cancun
 // ----
 // constructor() ->
-// gas irOptimized: 127548
-// gas irOptimized code: 220400
+// gas irOptimized: 127145
+// gas irOptimized code: 215200
 // gas legacy: 149480
 // gas legacy code: 501200
 // gas legacyOptimized: 125846
 // gas legacyOptimized code: 203400
-// gas ssaCFGOptimized: 122940
-// gas ssaCFGOptimized code: 166400
+// gas ssaCFGOptimized: 122530
+// gas ssaCFGOptimized code: 161200
 // destroy() ->
 // createAndDestroy() ->
 // gas legacy: 67048

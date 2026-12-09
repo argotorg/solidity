@@ -15,11 +15,11 @@ object "C_14" {
     object "C_14_deployed" {
         code {
             {
+                if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
                     if eq(0x26121ff0, shr(224, calldataload(0)))
                     {
-                        if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let _1 := tload(0)
                         let sum := add(_1, 0x01)
