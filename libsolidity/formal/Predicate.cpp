@@ -204,6 +204,7 @@ bool Predicate::isNondetInterface() const
 std::string Predicate::formatSummaryCall(
 	std::vector<smtutil::Expression> const& _args,
 	langutil::CharStreamProvider const& _charStreamProvider,
+	std::map<std::string, Type const*> const& _txMemberTypes,
 	bool _appendTxVars
 ) const
 {
@@ -269,11 +270,12 @@ std::string Predicate::formatSummaryCall(
 		}
 
 		// Here we are interested in txData from the summary predicate.
-		auto txValues = readTxVars(_args.at(txValuesIndex()));
+		auto const& txData = _args.at(txValuesIndex());
 		std::vector<std::string> values;
-		for (auto const& _var: txVars)
-			if (auto v = txValues.at(_var))
-				values.push_back(_var + ": " + *v);
+		for (auto&& [index, entry]: _txMemberTypes | ranges::views::enumerate)
+			if (txVars.count(entry.first))
+				if (auto value = expressionToString(txData.arguments.at(index), entry.second))
+					values.push_back(entry.first + ": " + *value);
 
 		if (!values.empty())
 			txModel = "{ " + boost::algorithm::join(values, ", ") + " }";
@@ -477,14 +479,4 @@ std::map<std::string, std::string> Predicate::expressionSubstitution(std::vector
 	}
 
 	return subst;
-}
-
-
-std::map<std::string, std::optional<std::string>> Predicate::readTxVars(smtutil::Expression const& _tx) const
-{
-	std::map<std::string, Type const*> const txVars = transactionMemberTypes();
-	std::map<std::string, std::optional<std::string>> vars;
-	for (auto&& [i, v]: txVars | ranges::views::enumerate)
-		vars.emplace(v.first, expressionToString(_tx.arguments.at(i), v.second));
-	return vars;
 }

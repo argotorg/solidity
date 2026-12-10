@@ -668,10 +668,12 @@ smtutil::Expression assignMember(smtutil::Expression const _tuple, std::map<std:
 	return smtutil::Expression::tuple_constructor(sortExpr, args);
 }
 
-std::map<std::string, frontend::Type const*> transactionMemberTypes()
+std::map<std::string, frontend::Type const*> transactionMemberTypes(
+	langutil::EVMVersion _evmVersion
+)
 {
 	// TODO: gasleft
-	return {
+	std::map<std::string, frontend::Type const*> types{
 		{"block.basefee", TypeProvider::uint256()},
 		{"block.blobbasefee", TypeProvider::uint256()},
 		{"block.chainid", TypeProvider::uint256()},
@@ -690,9 +692,22 @@ std::map<std::string, frontend::Type const*> transactionMemberTypes()
 		{"tx.gasprice", TypeProvider::uint256()},
 		{"tx.origin", TypeProvider::address()}
 	};
+	// State gas changes during execution and is read independently of the transaction tuple.
+	for (auto const& member: MagicType::transactionMembers())
+		if (
+			!member.function &&
+			member.name != "stategasleft" &&
+			_evmVersion.hasOpcode(member.instruction)
+		)
+			types.emplace(
+				"tx." + member.name, TypeProvider::fromElementaryTypeName(member.resultType)
+			);
+	return types;
 }
 
-std::map<std::string, SortPointer> transactionMemberSorts()
+std::map<std::string, SortPointer> transactionMemberSorts(
+	std::map<std::string, frontend::Type const*> const& _types
+)
 {
 	// NOTE: `blockhash` and `blobhash` need proper `ArraySort`, `smtSort()` wraps array types into array+length pair
 	auto toSort = [&](auto const& entry) -> SortPointer
@@ -701,8 +716,7 @@ std::map<std::string, SortPointer> transactionMemberSorts()
 			return std::make_shared<ArraySort>(SortProvider::uintSort, SortProvider::uintSort);
 		return smtSort(*entry.second);
 	};
-	auto types = transactionMemberTypes();
-	return types
+	return _types
 	| ranges::views::transform([&](auto const& entry) { return std::make_pair(entry.first, toSort(entry)); })
 	| ranges::to<std::map<std::string, SortPointer>>();
 }
