@@ -16,11 +16,11 @@ object "V3_12" {
         code {
             {
                 mstore(64, 128)
+                if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
                     if eq(0xaecc42ab, shr(224, calldataload(0)))
                     {
-                        if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 64) { revert(0, 0) }
                         let usr$flag := calldataload(4)
                         let usr$ptr := 128
