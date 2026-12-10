@@ -57,7 +57,7 @@ Members of ``address``
 - ``<address payable>.transfer(uint256 amount)``: send given amount of Wei to :ref:`address`, throws on failure (deprecated)
 
 .. index:: blockhash, blobhash, block, block;basefee, block;blobbasefee, block;chainid, block;coinbase, block;difficulty, block;gaslimit, block;number, block;prevrandao, block;slotnum, block;timestamp
-.. index:: gasleft, msg;data, msg;sender, msg;sig, msg;value, tx;gasprice, tx;origin
+.. index:: gasleft, msg;data, msg;sender, msg;sig, msg;value, tx;gasprice, tx;origin, tx;sender, tx;approve, tx;hasclaim
 
 Block and Transaction Properties
 ================================
@@ -84,6 +84,24 @@ Block and Transaction Properties
 - ``msg.value`` (``uint``): number of wei sent with the message
 - ``tx.gasprice`` (``uint``): gas price of the transaction
 - ``tx.origin`` (``address``): sender of the transaction (full call chain)
+- ``tx.txtype``, ``tx.nonce``, ``tx.sender``, ``tx.maxpriorityfee``, ``tx.maxfee``, ``tx.blobcount``,
+  ``tx.sighash``, ``tx.framecount``, ``tx.frameindex``, ``tx.stategasleft``:
+  values of a frame transaction (``EVM >= Bogota``, experimental, see :ref:`frame-transactions`)
+- ``tx.frametarget``, ``tx.framegaslimit``, ``tx.framemode``, ``tx.frameflags``, ``tx.framedatalength``,
+  ``tx.framestatus``, ``tx.framescope``, ``tx.frameatomic``, ``tx.framevalue``, ``tx.framestategaslimit``,
+  ``tx.framegasused``, ``tx.framestategasused``: fields read by frame index (``EVM >= Bogota``)
+- ``tx.framedataword(uint index, uint offset) returns (bytes32)`` and ``tx.framedata(uint index) returns (bytes memory)``: data of a frame (``EVM >= Bogota``)
+- ``tx.hasclaim(address verifier, bytes32 key, bytes32 message) returns (bool)``: whether the transaction proves a claim (``EVM >= Bogota``)
+- ``tx.approve(uint scope)`` and ``tx.approve(uint scope, bytes memory data)``: approve a scope and end the call frame (``EVM >= Bogota``)
+- ``tx.balancechanges``, ``tx.slotchanges``, ``tx.codechanges``, ``tx.noncechanges``, ``tx.eventcount``,
+  ``tx.gasprecharge``, ``tx.gaspayer``: transaction trace values in assertion frames (``EVM == @future``)
+- ``tx.balanceaddress``, ``tx.balancebefore``, ``tx.balanceafter``, ``tx.slotaddress``, ``tx.slotbefore``,
+  ``tx.slotafter``, ``tx.slotkey``, ``tx.codeaddress``, ``tx.codebefore``, ``tx.codeafter``,
+  ``tx.nonceaddress``, ``tx.noncebefore``, ``tx.nonceafter``: state changes by index in assertion frames
+  (``EVM == @future``, see :ref:`frame-transactions`)
+- ``tx.eventaddress``, ``tx.eventtopiccount``, ``tx.eventtopic0``, ``tx.eventtopic1``, ``tx.eventtopic2``,
+  ``tx.eventtopic3``, ``tx.eventdatalength``, ``tx.eventdata``: event fields by index in assertion frames
+  (``EVM == @future``)
 
 .. index:: assert, require, revert
 
@@ -115,7 +133,7 @@ Mathematical and Cryptographic Functions
 - ``erc7201(string memory id) returns (uint)``: compute the base slot of an ``erc7201`` storage namespace.
   Can be used in compile time context.
 
-.. index:: this, super, selfdestruct
+.. index:: this, super, selfdestruct, setselfdelegate
 
 Contract-related
 ================
@@ -123,6 +141,9 @@ Contract-related
 - ``this`` (current contract's type): the current contract, explicitly convertible to ``address`` or ``address payable``
 - ``super``: a contract one level higher in the inheritance hierarchy
 - ``selfdestruct(address payable recipient)``: send all funds to the given address and (only on EVMs before Cancun or when invoked within the transaction creating the contract) destroy the contract.
+- ``setselfdelegate(address delegate)``: end the current call cleanly with empty return data and set the
+  current account's ECDSA-disabled delegation when the top-level frame ends successfully
+  (``EVM >= Bogota``, experimental, see :ref:`setselfdelegate <setselfdelegate>`)
 
 .. index:: type;name, type;creationCode, type;runtimeCode, type;interfaceId, type;min, type;max
 

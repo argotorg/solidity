@@ -188,6 +188,18 @@ Note that the compiler introduces a new option only for forks that actually chan
    - ``clz`` builtin function is available in inline assembly. (`EIP-7939 <https://eips.ethereum.org/EIPS/eip-7939>`_)
 - ``amsterdam`` (**experimental**)
    - The beacon chain slot number (`EIP-7843 <https://eips.ethereum.org/EIPS/eip-7843>`_) can be accessed via the global ``block.slotnum`` or ``slotnum()`` in inline assembly.
+- ``bogota`` (**experimental**)
+   - The frame transaction opcodes ``approve``, ``txparam``, ``framedataload``, ``framedatacopy``,
+     ``frameparam`` and ``hasclaim`` are available in inline assembly (see
+     `EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_). Solidity exposes them as
+     :ref:`members of tx <frame-transactions>`.
+   - ``setselfdelegate`` is available in inline assembly and as a
+     :ref:`Solidity global function <setselfdelegate>` (see
+     `EIP-7851 <https://eips.ethereum.org/EIPS/eip-7851>`_).
+- ``@future`` (**experimental**)
+   - Adds the transaction trace opcodes ``txtrace`` and ``eventdatacopy`` in inline assembly
+     and the corresponding Solidity members of ``tx`` (see
+     `EIP-7906 <https://eips.ethereum.org/EIPS/eip-7906>`_).
 
 .. index:: ! standard JSON, ! --standard-json
 .. _compiler-api:
@@ -366,7 +378,7 @@ Input Description
         // Version of the EVM to compile for (optional).
         // Affects type checking and code generation. Can be constantinople,
         // petersburg, istanbul, berlin, london, paris, shanghai, cancun,
-        // prague, osaka (default), amsterdam (experimental), or @future (experimental).
+        // prague, osaka (default), amsterdam (experimental), bogota (experimental), or @future (experimental).
         "evmVersion": "osaka",
         // Optional: Change compilation pipeline to go through the Yul intermediate representation.
         // This is false by default.
