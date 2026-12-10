@@ -130,6 +130,7 @@ private:
 	/// @returns writes a word to memory
 	/// Does not adjust msize, use @a accessMemory for that
 	void writeMemoryWord(u256 const& _offset, u256 const& _value);
+	u256 recordLoad(u256 const& _value);
 
 	void logTrace(
 		evmasm::Instruction _instruction,

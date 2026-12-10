@@ -208,7 +208,7 @@ u256 EVMInstructionInterpreter::eval(
 			return u256("0x1234cafe1234cafe1234cafe") + arg[0];
 		uint64_t offset = uint64_t(arg[0] & uint64_t(-1));
 		uint64_t size = uint64_t(arg[1] & uint64_t(-1));
-		return u256(keccak256(m_state.readMemory(offset, size)));
+		return recordLoad(u256(keccak256(m_state.readMemory(offset, size))));
 	}
 	case Instruction::ADDRESS:
 		return h256(m_state.address, h256::AlignRight);
@@ -311,7 +311,7 @@ u256 EVMInstructionInterpreter::eval(
 	// --------------- memory / storage / logs ---------------
 	case Instruction::MLOAD:
 		accessMemory(arg[0], 0x20);
-		return readMemoryWord(arg[0]);
+		return recordLoad(readMemoryWord(arg[0]));
 	case Instruction::MSTORE:
 		accessMemory(arg[0], 0x20);
 		writeMemoryWord(arg[0], arg[1]);
@@ -321,7 +321,7 @@ u256 EVMInstructionInterpreter::eval(
 		m_state.memory[arg[0]] = uint8_t(arg[1] & 0xff);
 		return 0;
 	case Instruction::SLOAD:
-		return m_state.storage[h256(arg[0])];
+		return recordLoad(u256(m_state.storage[h256(arg[0])]));
 	case Instruction::SSTORE:
 		m_state.storage[h256(arg[0])] = h256(arg[1]);
 		return 0;
@@ -617,6 +617,13 @@ void EVMInstructionInterpreter::writeMemoryWord(u256 const& _offset, u256 const&
 		m_state.memory[_offset + i] = uint8_t((_value >> (8 * (31 - i))) & 0xff);
 }
 
+
+u256 EVMInstructionInterpreter::recordLoad(u256 const& _value)
+{
+	if (m_state.loadedValues)
+		m_state.loadedValues->push_back(_value);
+	return _value;
+}
 
 void EVMInstructionInterpreter::logTrace(
 	evmasm::Instruction _instruction,
