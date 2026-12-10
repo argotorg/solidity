@@ -31,8 +31,8 @@ bool EncodingContext::IdCompare::operator()(ASTNode const* lhs, ASTNode const* r
 	return lhs->id() < rhs->id();
 }
 
-EncodingContext::EncodingContext():
-	m_state(*this)
+EncodingContext::EncodingContext(langutil::EVMVersion _evmVersion):
+	m_state(*this, _evmVersion)
 {
 }
 

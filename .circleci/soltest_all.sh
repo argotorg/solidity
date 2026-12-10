@@ -76,6 +76,22 @@ do
         INDEX_SHIFT="$INDEX_SHIFT" \
         "${REPODIR}/.circleci/soltest.sh"
 
+        # SMTChecker tests are skipped after the first iteration by @nooptions,
+        # so run the EVM-gated frame-transaction SMT tests on their target versions.
+        if [ "${OPTIMIZE}" = "0" ] && [ "${CIRCLE_NODE_INDEX:-0}" = "0" ] &&
+            [[ " ${SOLTEST_FLAGS:-} " != *" --no-smt "* ]] &&
+            { [ "${EVM}" = "bogota" ] || [ "${EVM}" = "@future" ]; }
+        then
+            IFS=" " read -r -a SOLTEST_FLAGS_ARR <<< "${SOLTEST_FLAGS:-}"
+            "${REPODIR}/build/test/soltest" -l test_suite \
+                --color_output=no \
+                --show_progress=yes \
+                --logger="JUNIT,error,test_results/${EVM}_frame_smt.xml" \
+                --logger=HRF,error,stdout \
+                -t smtCheckerTests/frame_transactions \
+                -- --evm-version="$EVM" "${SOLTEST_FLAGS_ARR[@]}"
+        fi
+
         INDEX_SHIFT=$((INDEX_SHIFT + 1))
     done
 done
