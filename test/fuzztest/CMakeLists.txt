@@ -38,6 +38,7 @@ set(yul_fuzztest_sources
 	libyul/StackShufflerPropertyTest.cpp
 	libyul/TarjanSCCPropertyTest.cpp
 	libyul/TLSFFreeListPropertyTest.cpp
+	libyul/UnusedStoreEliminatorPropertyTest.cpp
 	libyul/YulProgramGenerator.cpp
 	libyul/YulProgramGenerator.h
 )
