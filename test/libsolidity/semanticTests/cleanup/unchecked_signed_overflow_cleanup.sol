@@ -102,12 +102,12 @@ contract C {
 // compileViaYul: true
 // ----
 // div8(int8,int8): -128, 1 -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80
-// div8(int8,int8): -128, -1 -> 0x0000000000000000000000000000000000000000000000000000000000000080
-// divAssign8(int8,int8): -128, -1 -> 0x0000000000000000000000000000000000000000000000000000000000000080
-// div16(int16,int16): -32768, -1 -> 0x0000000000000000000000000000000000000000000000000000000000008000
-// div32(int32,int32): 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff80000000, -1 -> 0x0000000000000000000000000000000000000000000000000000000080000000
-// div64(int64,int64): 0xffffffffffffffffffffffffffffffffffffffffffffffff8000000000000000, -1 -> 0x0000000000000000000000000000000000000000000000008000000000000000
-// div128(int128,int128): 0xffffffffffffffffffffffffffffffff80000000000000000000000000000000, -1 -> 0x0000000000000000000000000000000080000000000000000000000000000000
+// div8(int8,int8): -128, -1 -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80
+// divAssign8(int8,int8): -128, -1 -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80
+// div16(int16,int16): -32768, -1 -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8000
+// div32(int32,int32): 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff80000000, -1 -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff80000000
+// div64(int64,int64): 0xffffffffffffffffffffffffffffffffffffffffffffffff8000000000000000, -1 -> 0xffffffffffffffffffffffffffffffffffffffffffffffff8000000000000000
+// div128(int128,int128): 0xffffffffffffffffffffffffffffffff80000000000000000000000000000000, -1 -> 0xffffffffffffffffffffffffffffffff80000000000000000000000000000000
 // div256(int256,int256): 0x8000000000000000000000000000000000000000000000000000000000000000, -1 -> 0x8000000000000000000000000000000000000000000000000000000000000000
 // mul8(int8,int8): -128, -1 -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80
 // mulAssign8(int8,int8): -128, -1 -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80
