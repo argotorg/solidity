@@ -2114,10 +2114,14 @@ std::string YulUtilFunctions::copyArrayToStorageDefinition(
 	return templ.render();
 }
 
-// The generated function compares storage regions: the target's contiguous span and,
-// recursively, the data areas of dynamic arrays below it, descending only into types
-// that can contain a value of the source type. A slot is in a region iff its wrapping
+// The generated function compares storage regions: recursively the data areas of
+// dynamic arrays below the target, descending only into types that can contain a
+// value of the source type. A slot is in an array data region iff its wrapping
 // distance from the region start, sub(slot, start), is below the region size.
+//
+// Structs have no contiguous own-span check: a nested source always lives in an
+// enclosing array's data area (covered by the array check), and a struct cannot
+// contain its own type inline (rejected by the type checker).
 std::string YulUtilFunctions::targetContainsSourceFunction(Type const& _targetType, Type const& _sourceType)
 {
 	solAssert(_targetType.dataStoredIn(DataLocation::Storage));
@@ -2184,10 +2188,6 @@ std::string YulUtilFunctions::targetContainsSourceFunction(Type const& _targetTy
 				});
 			}
 			return Whiskers(R"(
-			if lt(sub(sourceSlot, targetSlot), <storageSize>) {
-				sourceInTarget := true
-				leave
-			}
 			<#member>
 			if <memberContainsSource>(add(targetSlot, <slotDiff>), sourceSlot) {
 				sourceInTarget := true
@@ -2195,7 +2195,6 @@ std::string YulUtilFunctions::targetContainsSourceFunction(Type const& _targetTy
 			}
 			</member>
 		)")
-			("storageSize", structType->storageSize().str())
 			("member", members)
 			.render();
 		});
