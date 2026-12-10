@@ -1146,6 +1146,20 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 			m_context << Instruction::APPROVE;
 			break;
 		}
+		case FunctionType::Kind::TxTrace:
+		{
+			// Stack for the instruction: parameter on top, then the index.
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context << MagicType::calledTransactionMember(_functionCall).parameter <<
+				Instruction::TXTRACE;
+			break;
+		}
+		case FunctionType::Kind::TxEventData:
+		{
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context.callYulFunction(m_context.utilFunctions().eventDataFunction(), 1, 1);
+			break;
+		}
 		case FunctionType::Kind::SetSelfDelegate:
 		{
 			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
@@ -2029,7 +2043,14 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 			// The members that are functions are called, not evaluated.
 			if (!transactionMember->function)
 			{
-				solAssert(transactionMember->instruction == Instruction::TXPARAM);
+				solAssert(
+					transactionMember->instruction == Instruction::TXPARAM ||
+					transactionMember->instruction == Instruction::TXTRACE,
+					""
+				);
+				// TXTRACE takes an index below the parameter. Value members use index zero.
+				if (transactionMember->instruction == Instruction::TXTRACE)
+					m_context << u256(0);
 				m_context << transactionMember->parameter << transactionMember->instruction;
 			}
 		}

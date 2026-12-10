@@ -1640,6 +1640,23 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 		}
 		break;
 	}
+	case FunctionType::Kind::TxTrace:
+	{
+		solAssert(arguments.size() == 1);
+		define(_functionCall) <<
+			"txtrace(" <<
+			formatNumber(MagicType::calledTransactionMember(_functionCall).parameter) << ", " <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) <<
+			")\n";
+		break;
+	}
+	case FunctionType::Kind::TxEventData:
+	{
+		solAssert(arguments.size() == 1);
+		define(_functionCall) << m_utils.eventDataFunction() << "(" <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) << ")\n";
+		break;
+	}
 	case FunctionType::Kind::Creation:
 	{
 		solAssert(!functionType->gasSet(), "Gas limit set for contract creation.");
@@ -1996,9 +2013,15 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 			// The members that are functions are called, not evaluated.
 			if (!transactionMember->function)
 			{
-				solAssert(transactionMember->instruction == evmasm::Instruction::TXPARAM);
-				define(_memberAccess) <<
-					"txparam(" << formatNumber(transactionMember->parameter) << ")\n";
+				if (transactionMember->instruction == evmasm::Instruction::TXPARAM)
+					define(_memberAccess) <<
+						"txparam(" << formatNumber(transactionMember->parameter) << ")\n";
+				else
+				{
+					solAssert(transactionMember->instruction == evmasm::Instruction::TXTRACE, "");
+					define(_memberAccess) <<
+						"txtrace(" << formatNumber(transactionMember->parameter) << ", 0)\n";
+				}
 			}
 		}
 		else if (member == "coinbase")

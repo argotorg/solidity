@@ -1,0 +1,42 @@
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "C_26" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("C_26_deployed")
+            codecopy(_1, dataoffset("C_26_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "C_26_deployed" {
+        code {
+            {
+                mstore(64, 128)
+                if callvalue() { revert(0, 0) }
+                let expr := txtrace(17, 0)
+                let length := txtrace(24, expr)
+                if gt(length, 0xffffffffffffffff) { panic_error_0x41() }
+                let memPtr := mload(64)
+                let newFreePtr := add(memPtr, and(add(and(add(length, 31), not(31)), 63), not(31)))
+                if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, memPtr)) { panic_error_0x41() }
+                mstore(64, newFreePtr)
+                mstore(memPtr, length)
+                eventdatacopy(expr, add(memPtr, 0x20), 0, length)
+                mstore(0, txtrace(10, expr))
+                mstore(0x20, mload(memPtr))
+                return(0, 64)
+            }
+            function panic_error_0x41()
+            {
+                mstore(0, shl(224, 0x4e487b71))
+                mstore(4, 0x41)
+                revert(0, 0x24)
+            }
+        }
+        data ".metadata" hex""
+    }
+}

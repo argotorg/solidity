@@ -4970,6 +4970,25 @@ std::string YulUtilFunctions::frameDataFunction()
 	});
 }
 
+std::string YulUtilFunctions::eventDataFunction()
+{
+	std::string const functionName = "event_data";
+	unsigned const dataLength = static_cast<unsigned>(evmasm::TxTraceParam::EventDataLength);
+	return m_functionCollector.createFunction(functionName, [&]() {
+		return Whiskers(R"(
+			function <functionName>(index) -> data {
+				let length := txtrace(<dataLength>, index)
+				data := <allocateArray>(length)
+				eventdatacopy(index, add(data, 32), 0, length)
+			}
+		)")
+		("functionName", functionName)
+		("dataLength", std::to_string(dataLength))
+		("allocateArray", allocateMemoryArrayFunction(*TypeProvider::bytesMemory()))
+		.render();
+	});
+}
+
 std::string YulUtilFunctions::externalFunctionPointersEqualFunction()
 {
 	std::string const functionName = "externalFunctionPointersEqualFunction";

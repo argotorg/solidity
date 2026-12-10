@@ -583,6 +583,9 @@ public:
 	/// Copies a frame's data into a newly allocated bytes array.
 	/// Signature: (index) -> mpos
 	std::string frameDataFunction();
+	/// Copies a trace event's data into a newly allocated bytes array.
+	/// Signature: (index) -> mpos
+	std::string eventDataFunction();
 
 	/// @return the name of a function that checks if two external functions pointers are equal or not
 	std::string externalFunctionPointersEqualFunction();
