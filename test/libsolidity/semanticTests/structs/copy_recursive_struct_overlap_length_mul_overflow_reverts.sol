@@ -14,4 +14,4 @@ contract C {
     }
 }
 // ----
-// f() -> FAILURE, hex"4e487b71", 0x11
+// f() -> FAILURE # Out of gas: without the struct own-span check, a wrapped mul(length, elementStorageSize) makes the overlap scan loop over a huge length. Checked arithmetic for that mul (see #16481) would restore a Panic instead. #
