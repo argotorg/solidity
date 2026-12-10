@@ -8,6 +8,7 @@ Language Features:
 Compiler Features:
 
 Bugfixes:
+* Type Checker: Report an error instead of ICE when the base type of an array created with `new` is too large for memory.
 
 
 ### 0.9.0 (2026-12-08)
