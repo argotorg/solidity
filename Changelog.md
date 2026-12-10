@@ -8,6 +8,7 @@ Language Features:
 Compiler Features:
 
 Bugfixes:
+* Yul IR Code Generation: Fix missing dirty bits cleanup for unchecked signed integer division.
 
 
 ### 0.9.0 (2026-12-08)

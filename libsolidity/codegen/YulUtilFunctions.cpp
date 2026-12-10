@@ -852,7 +852,11 @@ std::string YulUtilFunctions::wrappingIntDivFunction(IntegerType const& _type)
 				x := <cleanupFunction>(x)
 				y := <cleanupFunction>(y)
 				if iszero(y) { <error>() }
-				r := <?signed>s</signed>div(x, y)
+				<?signed>
+				r := <cleanupFunction>(sdiv(x, y))
+				<!signed>
+				r := div(x, y)
+				</signed>
 			}
 			)")
 			("functionName", functionName)
