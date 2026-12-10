@@ -51,7 +51,9 @@ namespace solidity::yul
 struct Identifier;
 
 ///
-/// Assembly class that abstracts both the libevmasm assembly and the new Yul assembly.
+/// Interface for emitting EVM assembly: instructions, labels, jumps, sub-assemblies and data
+/// - EthAssemblyAdapter writes into an evmasm::Assembly
+/// - NoOutputAssembly tracks the stack height, for compilation dry-runs
 ///
 class AbstractAssembly
 {
