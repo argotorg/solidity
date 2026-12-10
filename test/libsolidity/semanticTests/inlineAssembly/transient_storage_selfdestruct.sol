@@ -46,8 +46,8 @@ contract D {
 // gas legacy code: 501200
 // gas legacyOptimized: 125846
 // gas legacyOptimized code: 203400
-// gas ssaCFGOptimized: 125130
-// gas ssaCFGOptimized code: 193400
+// gas ssaCFGOptimized: 122940
+// gas ssaCFGOptimized code: 166400
 // destroy() ->
 // createAndDestroy() ->
 // gas legacy: 67048

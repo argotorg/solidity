@@ -20,6 +20,8 @@
  */
 #pragma once
 
+#include <libyul/backends/evm/ssa/SSACFGTypes.h>
+
 namespace solidity::yul::ssa
 {
 
@@ -27,9 +29,19 @@ class SSACFG;
 
 namespace transform
 {
+class UseCounts;
+
 /// Rewrites every ConditionalJump whose condition is a compile-time constant into an unconditional
 /// Jump to the taken successor and detaches the edge to the dropped successor.
 void foldConstantConditions(SSACFG& _cfg);
+
+/// Turns the ConditionalJump exit of `_block` into a Jump to `_jumpTarget` and detaches the other edge.
+void foldConditionalJump(
+	SSACFG& _cfg,
+	BlockId _block,
+	BlockId _jumpTarget,
+	UseCounts const& _useCounts
+);
 }
 
 }
