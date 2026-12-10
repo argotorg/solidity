@@ -1314,7 +1314,7 @@ Complete ERC20 Example
                     returnTrue()
                 }
                 case 0x095ea7b3 /* "approve(address,uint256)" */ {
-                    approve(decodeAsAddress(0), decodeAsUint(1))
+                    approveSpender(decodeAsAddress(0), decodeAsUint(1))
                     returnTrue()
                 }
                 case 0xdd62ed3e /* "allowance(address,address)" */ {
@@ -1338,7 +1338,7 @@ Complete ERC20 Example
                 function transfer(to, amount) {
                     executeTransfer(caller(), to, amount)
                 }
-                function approve(spender, amount) {
+                function approveSpender(spender, amount) {
                     revertIfZeroAddress(spender)
                     setAllowance(caller(), spender, amount)
                     emitApproval(caller(), spender, amount)

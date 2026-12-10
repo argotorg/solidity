@@ -81,6 +81,8 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 			break;
 		case Instruction::RETURN:
 		case Instruction::REVERT:
+		case Instruction::APPROVE:
+			// This estimates execution gas. Payment approval can also consume state gas.
 			gas = runGas(_item.instruction(), m_evmVersion);
 			gas += memoryGas(0, -1);
 			break;
@@ -106,6 +108,7 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 			break;
 		case Instruction::CALLDATACOPY:
 		case Instruction::CODECOPY:
+		case Instruction::FRAMEDATACOPY:
 		case Instruction::RETURNDATACOPY:
 			gas = runGas(_item.instruction(), m_evmVersion);
 			gas += memoryGas(0, -2);
@@ -131,6 +134,16 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 			gas = GasCosts::extCodeGas(m_evmVersion);
 			gas += memoryGas(-1, -3);
 			gas += wordGas(GasCosts::copyGas, m_state->relativeStackElement(-3));
+			break;
+		case Instruction::EVENTDATACOPY:
+			// Stack: event index, memory offset, data offset, length.
+			gas = runGas(_item.instruction(), m_evmVersion);
+			gas += memoryGas(-1, -3);
+			gas += wordGas(GasCosts::copyGas, m_state->relativeStackElement(-3));
+			break;
+		case Instruction::SETSELFDELEGATE:
+			// Access is always charged; the write cost applies when the pending indicator changes.
+			gas = GasCosts::setSelfDelegateAccessGas + GasCosts::setSelfDelegateWriteGas;
 			break;
 		case Instruction::LOG0:
 		case Instruction::LOG1:

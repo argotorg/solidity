@@ -1003,6 +1003,50 @@ BOOST_AUTO_TEST_CASE(clear_unreachable_code)
 	);
 }
 
+BOOST_AUTO_TEST_CASE(clear_unreachable_code_after_approve)
+{
+	AssemblyItems items{
+		Instruction::APPROVE,
+		Instruction::POP,
+		Instruction::JUMP,
+		AssemblyItem(Tag, 1),
+		Instruction::STOP
+	};
+	AssemblyItems expectation{
+		Instruction::APPROVE,
+		AssemblyItem(Tag, 1),
+		Instruction::STOP
+	};
+	PeepholeOptimiser peepOpt(items, langutil::EVMVersion::bogota());
+	BOOST_REQUIRE(peepOpt.optimise());
+	BOOST_CHECK_EQUAL_COLLECTIONS(
+		items.begin(), items.end(),
+		expectation.begin(), expectation.end()
+	);
+}
+
+BOOST_AUTO_TEST_CASE(clear_unreachable_code_after_setselfdelegate)
+{
+	AssemblyItems items{
+		Instruction::SETSELFDELEGATE,
+		Instruction::POP,
+		Instruction::JUMP,
+		AssemblyItem(Tag, 1),
+		Instruction::STOP
+	};
+	AssemblyItems expectation{
+		Instruction::SETSELFDELEGATE,
+		AssemblyItem(Tag, 1),
+		Instruction::STOP
+	};
+	PeepholeOptimiser peepOpt(items, langutil::EVMVersion::bogota());
+	BOOST_REQUIRE(peepOpt.optimise());
+	BOOST_CHECK_EQUAL_COLLECTIONS(
+		items.begin(), items.end(),
+		expectation.begin(), expectation.end()
+	);
+}
+
 BOOST_AUTO_TEST_CASE(deduplicateNextTagBlockSize3)
 {
 	AssemblyItems items{

@@ -50,6 +50,16 @@ BOOST_AUTO_TEST_CASE(has_opcode)
 		{Instruction::BLOBBASEFEE, EVMVersion::cancun()},
 		{Instruction::CLZ, EVMVersion::osaka()},
 		{Instruction::SLOTNUM, EVMVersion::amsterdam()},
+		{Instruction::APPROVE, EVMVersion::bogota()},
+		{Instruction::TXPARAM, EVMVersion::bogota()},
+		{Instruction::FRAMEDATALOAD, EVMVersion::bogota()},
+		{Instruction::FRAMEDATACOPY, EVMVersion::bogota()},
+		{Instruction::FRAMEPARAM, EVMVersion::bogota()},
+		{Instruction::HASCLAIM, EVMVersion::bogota()},
+		// EIP-7906 transaction trace instructions are only available in @future.
+		{Instruction::TXTRACE, EVMVersion::future()},
+		{Instruction::EVENTDATACOPY, EVMVersion::future()},
+		{Instruction::SETSELFDELEGATE, EVMVersion::bogota()},
 	};
 
 	for (EVMVersion const& version: EVMVersion::allVersions())
@@ -62,6 +72,20 @@ BOOST_AUTO_TEST_CASE(has_opcode)
 				name << " on " << version.name() << ": expected " << (expected ? "available" : "unavailable")
 			);
 		}
+}
+
+BOOST_AUTO_TEST_CASE(set_self_delegate_availability)
+{
+	BOOST_CHECK_EQUAL(static_cast<uint8_t>(Instruction::SETSELFDELEGATE), 0xa7);
+	for (EVMVersion const version: EVMVersion::allVersions())
+	{
+		bool const expected = version >= EVMVersion::bogota();
+		BOOST_CHECK_EQUAL(version.hasSelfDelegate(), expected);
+		BOOST_CHECK_EQUAL(version.hasOpcode(Instruction::SETSELFDELEGATE), expected);
+		BOOST_CHECK_EQUAL(
+			instructionInfo(Instruction::SETSELFDELEGATE, version).name, "SETSELFDELEGATE"
+		);
+	}
 }
 
 BOOST_AUTO_TEST_SUITE_END()

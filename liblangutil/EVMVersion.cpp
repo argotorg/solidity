@@ -28,6 +28,11 @@ using namespace solidity::langutil;
 
 bool EVMVersion::hasOpcode(Instruction _opcode) const
 {
+	if (evmasm::isFrameTransactionInstruction(_opcode))
+		return hasFrameTransactions();
+	if (evmasm::isTransactionTraceInstruction(_opcode))
+		return hasTransactionTrace();
+
 	switch (_opcode)
 	{
 	case Instruction::CLZ:
@@ -44,6 +49,8 @@ bool EVMVersion::hasOpcode(Instruction _opcode) const
 		return hasBlobBaseFee();
 	case Instruction::SLOTNUM:
 		return hasSlotNum();
+	case Instruction::SETSELFDELEGATE:
+		return hasSelfDelegate();
 	case Instruction::PUSH0:
 		return hasPush0();
 	case Instruction::MCOPY:

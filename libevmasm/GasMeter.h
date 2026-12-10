@@ -138,6 +138,9 @@ namespace GasCosts
 	static unsigned const callStipend = 2300;                  // GAS_CALL_STIPEND
 	static unsigned const callValueTransferGas = 9000;         // GAS_CALL_VALUE
 	static unsigned const callNewAccountGas = 25000;           // GAS_NEW_ACCOUNT / GAS_SELF_DESTRUCT_NEW_ACCOUNT
+	/// Warm account access and code write costs of SETSELFDELEGATE according to EIP-7851.
+	static unsigned const setSelfDelegateAccessGas = warmStorageReadCost;
+	static unsigned const setSelfDelegateWriteGas = 9000;
 	inline unsigned selfdestructGas(langutil::EVMVersion _evmVersion) // GAS_SELF_DESTRUCT
 	{
 		if (_evmVersion >= langutil::EVMVersion::berlin())
