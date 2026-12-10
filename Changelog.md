@@ -8,6 +8,7 @@ Language Features:
 Compiler Features:
 
 Bugfixes:
+* Syntax Checker: Report the first invalid UTF-8 byte position in malformed string literals instead of a later position.
 
 
 ### 0.9.0 (2026-12-08)
