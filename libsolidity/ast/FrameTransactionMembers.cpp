@@ -167,6 +167,63 @@ std::vector<MagicType::TransactionMember> const& MagicType::transactionMembers()
 			Instruction::APPROVE
 		);
 
+		// The transaction trace (EIP-7906) uses index zero for selectors without a list.
+		auto traceValue = [&](std::string _name, std::string _type, TxTraceParam _parameter)
+		{
+			value(
+				std::move(_name),
+				std::move(_type),
+				Instruction::TXTRACE,
+				static_cast<unsigned>(_parameter)
+			);
+		};
+		auto trace = [&](std::string _name, std::string _type, TxTraceParam _parameter)
+		{
+			function(
+				std::move(_name),
+				FunctionType::Kind::TxTrace,
+				{"uint256"},
+				std::move(_type),
+				StateMutability::View,
+				Instruction::TXTRACE,
+				static_cast<unsigned>(_parameter)
+			);
+		};
+		traceValue("balancechanges", "uint256", TxTraceParam::BalanceChanges);
+		traceValue("slotchanges", "uint256", TxTraceParam::SlotChanges);
+		traceValue("codechanges", "uint256", TxTraceParam::CodeChanges);
+		traceValue("noncechanges", "uint256", TxTraceParam::NonceChanges);
+		trace("balanceaddress", "address", TxTraceParam::BalanceAddress);
+		trace("balancebefore", "uint256", TxTraceParam::BalanceBefore);
+		trace("balanceafter", "uint256", TxTraceParam::BalanceAfter);
+		trace("slotaddress", "address", TxTraceParam::SlotAddress);
+		trace("slotbefore", "bytes32", TxTraceParam::SlotBefore);
+		trace("slotafter", "bytes32", TxTraceParam::SlotAfter);
+		trace("slotkey", "bytes32", TxTraceParam::SlotKey);
+		trace("codeaddress", "address", TxTraceParam::CodeAddress);
+		trace("codebefore", "bytes32", TxTraceParam::CodeBefore);
+		trace("codeafter", "bytes32", TxTraceParam::CodeAfter);
+		trace("nonceaddress", "address", TxTraceParam::NonceAddress);
+		trace("noncebefore", "uint256", TxTraceParam::NonceBefore);
+		trace("nonceafter", "uint256", TxTraceParam::NonceAfter);
+		traceValue("eventcount", "uint256", TxTraceParam::EventCount);
+		trace("eventaddress", "address", TxTraceParam::EventAddress);
+		trace("eventtopiccount", "uint256", TxTraceParam::EventTopicCount);
+		trace("eventtopic0", "bytes32", TxTraceParam::EventTopic0);
+		trace("eventtopic1", "bytes32", TxTraceParam::EventTopic1);
+		trace("eventtopic2", "bytes32", TxTraceParam::EventTopic2);
+		trace("eventtopic3", "bytes32", TxTraceParam::EventTopic3);
+		trace("eventdatalength", "uint256", TxTraceParam::EventDataLength);
+		traceValue("gasprecharge", "uint256", TxTraceParam::GasPrecharge);
+		traceValue("gaspayer", "address", TxTraceParam::GasPayer);
+		function(
+			"eventdata",
+			FunctionType::Kind::TxEventData,
+			{"uint256"},
+			"bytes memory",
+			StateMutability::View,
+			Instruction::EVENTDATACOPY
+		);
 		return result;
 	}();
 	return members;

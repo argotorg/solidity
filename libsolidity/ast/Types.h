@@ -1313,6 +1313,8 @@ public:
 		TxFrameData, ///< FRAMEPARAM and FRAMEDATACOPY, `tx.framedata(index)`
 		TxHasClaim, ///< HASCLAIM, `tx.hasclaim(verifier, key, message)`
 		TxApprove, ///< APPROVE, `tx.approve(scope)` and `tx.approve(scope, data)`
+		TxTrace, ///< TXTRACE, the members `tx.<field>(index)` of the transaction trace of EIP-7906
+		TxEventData, ///< TXTRACE and EVENTDATACOPY, `tx.eventdata(index)`
 		SetSelfDelegate, ///< SETSELFDELEGATE
 		AddMod, ///< ADDMOD
 		MulMod, ///< MULMOD

@@ -54,4 +54,36 @@ enum class FrameParam: unsigned
 	StateGasUsed = 0x0b,
 };
 
+/// Selectors for TXTRACE (EIP-7906).
+enum class TxTraceParam: unsigned
+{
+	BalanceChanges = 0x00,
+	SlotChanges = 0x01,
+	CodeChanges = 0x02,
+	NonceChanges = 0x03,
+	BalanceAddress = 0x04,
+	BalanceBefore = 0x05,
+	BalanceAfter = 0x06,
+	SlotAddress = 0x07,
+	SlotBefore = 0x08,
+	SlotAfter = 0x09,
+	SlotKey = 0x0a,
+	CodeAddress = 0x0b,
+	CodeBefore = 0x0c,
+	CodeAfter = 0x0d,
+	NonceAddress = 0x0e,
+	NonceBefore = 0x0f,
+	NonceAfter = 0x10,
+	EventCount = 0x11,
+	EventAddress = 0x12,
+	EventTopicCount = 0x13,
+	EventTopic0 = 0x14,
+	EventTopic1 = 0x15,
+	EventTopic2 = 0x16,
+	EventTopic3 = 0x17,
+	EventDataLength = 0x18,
+	GasPrecharge = 0x19,
+	GasPayer = 0x1a,
+};
+
 }

@@ -268,6 +268,24 @@ BOOST_AUTO_TEST_CASE(frame_transaction_opcodes)
 	});
 }
 
+BOOST_AUTO_TEST_CASE(transaction_trace_opcodes)
+{
+	checkRuntimeInstructions(EVMVersion::future(), R"(
+		contract C {
+			function events() external view returns (uint256) { return tx.eventcount; }
+			function payer() external view returns (address) { return tx.gaspayer; }
+			function key(uint256 i) external view returns (bytes32) { return tx.slotkey(i); }
+			function topic(uint256 i) external view returns (bytes32) { return tx.eventtopic0(i); }
+			function data(uint256 i) external view returns (bytes memory) {
+				return tx.eventdata(i);
+			}
+		}
+	)", {
+		{Instruction::TXTRACE, 5},
+		{Instruction::EVENTDATACOPY, 1},
+	});
+}
+
 BOOST_AUTO_TEST_CASE(literal_true)
 {
 	char const* sourceCode = R"(
