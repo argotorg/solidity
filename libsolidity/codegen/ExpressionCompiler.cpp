@@ -1100,6 +1100,52 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 				m_context << Instruction::BLOBHASH;
 			break;
 		}
+		case FunctionType::Kind::TxFrameParam:
+		{
+			// Stack for the instruction: frame index on top, then the parameter.
+			m_context << MagicType::calledTransactionMember(_functionCall).parameter;
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context << Instruction::FRAMEPARAM;
+			break;
+		}
+		case FunctionType::Kind::TxFrameDataWord:
+		{
+			// Stack for the instruction: offset on top, then the frame index.
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			acceptAndConvert(*arguments[1], *function.parameterTypes()[1], true);
+			m_context << Instruction::FRAMEDATALOAD;
+			break;
+		}
+		case FunctionType::Kind::TxFrameData:
+		{
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context.callYulFunction(m_context.utilFunctions().frameDataFunction(), 1, 1);
+			break;
+		}
+		case FunctionType::Kind::TxHasClaim:
+		{
+			// Stack for the instruction: verifier on top, then the key, then the message.
+			for (unsigned i = 3; i > 0; --i)
+				acceptAndConvert(*arguments[i - 1], *function.parameterTypes()[i - 1], true);
+			m_context << Instruction::HASCLAIM;
+			break;
+		}
+		case FunctionType::Kind::TxApprove:
+		{
+			// Stack for the instruction: offset on top, then the length, then the scope.
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			if (arguments.size() == 1)
+				m_context << u256(0) << u256(0);
+			else
+			{
+				acceptAndConvert(*arguments[1], *function.parameterTypes()[1], true);
+				// Stack: <scope> <pointer to the bytes in memory>
+				m_context << Instruction::DUP1 << Instruction::MLOAD << Instruction::SWAP1;
+				m_context << u256(32) << Instruction::ADD;
+			}
+			m_context << Instruction::APPROVE;
+			break;
+		}
 		case FunctionType::Kind::SetSelfDelegate:
 		{
 			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
@@ -1973,8 +2019,21 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 			);
 		break;
 	case Type::Category::Magic:
-		// we can ignore the kind of magic and only look at the name of the member
-		if (member == "coinbase")
+	{
+		auto const& magicType =
+			dynamic_cast<MagicType const&>(*_memberAccess.expression().annotation().type);
+		auto const* transactionMember = magicType.kind() == MagicType::Kind::Transaction ?
+			MagicType::transactionMember(member) : nullptr;
+		if (transactionMember)
+		{
+			// The members that are functions are called, not evaluated.
+			if (!transactionMember->function)
+			{
+				solAssert(transactionMember->instruction == Instruction::TXPARAM);
+				m_context << transactionMember->parameter << transactionMember->instruction;
+			}
+		}
+		else if (member == "coinbase")
 			m_context << Instruction::COINBASE;
 		else if (member == "timestamp")
 			m_context << Instruction::TIMESTAMP;
@@ -2066,6 +2125,7 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 		else
 			solAssert(false, "Unknown magic member.");
 		break;
+	}
 	case Type::Category::Struct:
 	{
 		StructType const& type = dynamic_cast<StructType const&>(*_memberAccess.expression().annotation().type);

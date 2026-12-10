@@ -580,6 +580,9 @@ public:
 	/// allocated byte array in memory.
 	/// Signature: (address) -> mpos
 	std::string externalCodeFunction();
+	/// Copies a frame's data into a newly allocated bytes array.
+	/// Signature: (index) -> mpos
+	std::string frameDataFunction();
 
 	/// @return the name of a function that checks if two external functions pointers are equal or not
 	std::string externalFunctionPointersEqualFunction();

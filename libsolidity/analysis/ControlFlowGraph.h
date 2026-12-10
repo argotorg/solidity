@@ -114,7 +114,7 @@ struct FunctionFlow
 	/// Entry node. Control flow of the function starts here.
 	/// This node is empty and does not have any entries.
 	CFGNode* entry = nullptr;
-	/// Exit node. All non-reverting control flow of the function ends here.
+	/// Exit node. Ordinary returns from the function end here.
 	/// This node is empty and does not have any exits, but may have multiple entries
 	/// (e.g. all return statements of the function).
 	CFGNode* exit = nullptr;
@@ -122,7 +122,7 @@ struct FunctionFlow
 	/// This node is empty and does not have any exits, but may have multiple entries
 	/// (e.g. all assert, require, revert and throw statements).
 	CFGNode* revert = nullptr;
-	/// Transaction return node. Destination node for inline assembly "return" calls.
+	/// Transaction return node. Destination for successful termination of the EVM call.
 	/// This node is empty and does not have any exits, but may have multiple entries
 	/// (e.g. all inline assembly return calls).
 	CFGNode* transactionReturn = nullptr;

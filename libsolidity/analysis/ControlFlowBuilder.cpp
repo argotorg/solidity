@@ -307,12 +307,15 @@ bool ControlFlowBuilder::visit(FunctionCall const& _functionCall)
 		{
 			case FunctionType::Kind::Revert:
 			case FunctionType::Kind::SetSelfDelegate:
+			case FunctionType::Kind::TxApprove:
 			{
 				visitNode(_functionCall);
 				_functionCall.expression().accept(*this);
 				ASTNode::listAccept(_functionCall.arguments(), *this);
 
 				evmasm::Instruction const instruction =
+					functionType->kind() == FunctionType::Kind::TxApprove ?
+						evmasm::Instruction::APPROVE :
 					functionType->kind() == FunctionType::Kind::SetSelfDelegate ?
 						evmasm::Instruction::SETSELFDELEGATE :
 						evmasm::Instruction::REVERT;

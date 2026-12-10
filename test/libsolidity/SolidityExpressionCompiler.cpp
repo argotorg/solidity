@@ -234,6 +234,40 @@ BOOST_AUTO_TEST_CASE(set_self_delegate_opcode)
 		)", {{Instruction::SETSELFDELEGATE, 2}});
 }
 
+BOOST_AUTO_TEST_CASE(frame_transaction_opcodes)
+{
+	checkRuntimeInstructions(EVMVersion::bogota(), R"(
+		contract C {
+			function sighash() external view returns (bytes32) { return tx.sighash; }
+			function sender() external view returns (address) { return tx.sender; }
+			function mode(uint256 i) external view returns (uint256) { return tx.framemode(i); }
+			function atomic(uint256 i) external view returns (bool) { return tx.frameatomic(i); }
+			function word(uint256 i, uint256 o) external view returns (bytes32) {
+				return tx.framedataword(i, o);
+			}
+			function data(uint256 i) external view returns (bytes memory) {
+				return tx.framedata(i);
+			}
+			function claim(address verifier, bytes32 key, bytes32 message)
+				external view returns (bool)
+			{
+				return tx.hasclaim(verifier, key, message);
+			}
+			function approveScope(uint256 s) external { tx.approve(s); }
+			function approveData(uint256 s, bytes memory payload) external {
+				tx.approve(s, payload);
+			}
+		}
+	)", {
+		{Instruction::TXPARAM, 2},
+		{Instruction::FRAMEPARAM, 3},
+		{Instruction::FRAMEDATALOAD, 1},
+		{Instruction::FRAMEDATACOPY, 1},
+		{Instruction::HASCLAIM, 1},
+		{Instruction::APPROVE, 2},
+	});
+}
+
 BOOST_AUTO_TEST_CASE(literal_true)
 {
 	char const* sourceCode = R"(
