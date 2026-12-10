@@ -26,6 +26,7 @@
 #include <libsolidity/codegen/ir/IRGeneratorForStatements.h>
 
 #include <libsolidity/ast/AST.h>
+#include <libsolidity/ast/ASTUtils.h>
 #include <libsolidity/ast/ASTVisitor.h>
 #include <libsolidity/codegen/ABIFunctions.h>
 #include <libsolidity/codegen/CompilerUtils.h>
@@ -84,24 +85,6 @@ std::set<CallableDeclaration const*, ASTNode::CompareByID> collectReachableCalla
 			reachableCallables.emplace(std::get<CallableDeclaration const*>(reachableNode));
 
 	return reachableCallables;
-}
-
-/// @returns true if any function of the contract accepts Ether, including receive and fallback.
-/// Mirrors the helper of the same name in ContractCompiler.cpp.
-bool hasPayableFunctions(ContractDefinition const& _contract)
-{
-	if (_contract.receiveFunction())
-		return true;
-
-	FunctionDefinition const* fallback = _contract.fallbackFunction();
-	if (fallback && fallback->isPayable())
-		return true;
-
-	for (auto const& it: _contract.interfaceFunctions())
-		if (it.second->isPayable())
-			return true;
-
-	return false;
 }
 
 }

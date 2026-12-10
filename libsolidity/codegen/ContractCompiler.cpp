@@ -385,28 +385,6 @@ void ContractCompiler::appendInternalSelector(
 	}
 }
 
-namespace
-{
-
-// Helper function to check if any function is payable
-bool hasPayableFunctions(ContractDefinition const& _contract)
-{
-	if (_contract.receiveFunction())
-		return true;
-
-	FunctionDefinition const* fallback = _contract.fallbackFunction();
-	if (fallback && fallback->isPayable())
-		return true;
-
-	for (auto const& it: _contract.interfaceFunctions())
-		if (it.second->isPayable())
-			return true;
-
-	return false;
-}
-
-}
-
 void ContractCompiler::appendFunctionSelector(ContractDefinition const& _contract)
 {
 	std::map<FixedHash<4>, FunctionTypePointer> interfaceFunctions = _contract.interfaceFunctions();

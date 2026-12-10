@@ -66,4 +66,7 @@ u256 layoutBaseForInheritanceHierarchy(ContractDefinition const& _topLevelContra
 /// Assumes FunctionCall refers to erc7201 builtin.
 std::optional<u256> erc7201CompileTimeValue(FunctionCall const& _erc7201Call);
 
+/// @returns true if any function of the contract accepts Ether, including receive and fallback.
+bool hasPayableFunctions(ContractDefinition const& _contract);
+
 }
