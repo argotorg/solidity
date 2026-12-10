@@ -129,6 +129,12 @@ public:
 	bool hasMcopy() const { return *this >= cancun(); }
 	bool supportsTransientStorage() const { return *this >= cancun(); }
 	bool hasSlotNum() const { return *this >= amsterdam(); }
+	/// EIP-8141: APPROVE, TXPARAM, FRAMEDATALOAD, FRAMEDATACOPY, FRAMEPARAM and HASCLAIM.
+	bool hasFrameTransactions() const { return *this >= bogota(); }
+	/// EIP-7906: TXTRACE and EVENTDATACOPY.
+	bool hasTransactionTrace() const { return *this >= future(); }
+	/// EIP-7851: SETSELFDELEGATE.
+	bool hasSelfDelegate() const { return *this >= bogota(); }
 	constexpr size_t reachableStackDepth() const { return 16; }
 
 	bool hasOpcode(evmasm::Instruction _opcode) const;

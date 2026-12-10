@@ -38,11 +38,10 @@
 
 #include <libevmasm/Instruction.h>
 
-#include <boost/algorithm/string.hpp>
-
 #include <fmt/format.h>
 
 #include <functional>
+#include <string_view>
 
 using namespace std::string_literals;
 using namespace solidity;
@@ -687,16 +686,33 @@ void AsmAnalyzer::expectValidIdentifier(YulName _identifier, SourceLocation cons
 
 bool AsmAnalyzer::validateInstructions(std::string_view _instructionIdentifier, langutil::SourceLocation const& _location)
 {
-	// NOTE: This function uses the default EVM version instead of the currently selected one.
-	auto const& defaultEVMDialect = EVMDialect::strictAssemblyForEVMObjects(EVMVersion{});
-	auto const builtinHandle = defaultEVMDialect.findBuiltin(_instructionIdentifier);
-	if (builtinHandle && defaultEVMDialect.builtin(*builtinHandle).instruction.has_value())
-		return validateInstructions(*defaultEVMDialect.builtin(*builtinHandle).instruction, _location);
+	// Use the default dialect for existing builtins and look up new reserved names separately.
+	auto const& dialect = EVMDialect::strictAssemblyForEVMObjects(EVMVersion{});
+	if (auto const handle = dialect.findBuiltin(_instructionIdentifier))
+		if (auto const instruction = dialect.builtin(*handle).instruction)
+			return validateInstructions(*instruction, _instructionIdentifier, _location);
+
+	if (!dynamic_cast<EVMDialect const*>(&m_dialect))
+		return false;
+
+	auto const& futureDialect = EVMDialect::strictAssemblyForEVMObjects(EVMVersion::future());
+	if (auto const handle = futureDialect.findBuiltin(_instructionIdentifier))
+		if (auto const instruction = futureDialect.builtin(*handle).instruction)
+			if (
+				evmasm::isFrameTransactionInstruction(*instruction) ||
+				evmasm::isTransactionTraceInstruction(*instruction) ||
+				*instruction == evmasm::Instruction::SETSELFDELEGATE
+			)
+				return validateInstructions(*instruction, _instructionIdentifier, _location);
 
 	return false;
 }
 
-bool AsmAnalyzer::validateInstructions(evmasm::Instruction _instr, SourceLocation const& _location)
+bool AsmAnalyzer::validateInstructions(
+	evmasm::Instruction _instr,
+	std::string_view _name,
+	SourceLocation const& _location
+)
 {
 	// These instructions are disabled in the dialect.
 	yulAssert(
@@ -711,16 +727,14 @@ bool AsmAnalyzer::validateInstructions(evmasm::Instruction _instr, SourceLocatio
 			_location,
 			fmt::format(
 				"The \"{instruction}\" instruction is {kind} VMs (you are currently compiling for \"{version}\").",
-				fmt::arg("instruction", boost::to_lower_copy(instructionInfo(_instr, m_evmVersion).name)),
+				fmt::arg("instruction", _name),
 				fmt::arg("kind", vmKindMessage),
 				fmt::arg("version", m_evmVersion.name())
 			)
 		);
 	};
 
-	// The errors below are meant to be issued when processing an undeclared identifier matching a builtin name
-	// present on the default EVM version but not on the currently selected one,
-	// since the other `validateInstructions()` overload uses the default EVM version.
+	// These errors are for undeclared identifiers that name a builtin in the lookup dialect.
 	if (_instr == evmasm::Instruction::CLZ && !m_evmVersion.hasCLZ())
 		errorForVM(4948_error, "only available for Osaka-compatible");
 	else if (_instr == evmasm::Instruction::CHAINID && !m_evmVersion.hasChainID())
@@ -733,6 +747,12 @@ bool AsmAnalyzer::validateInstructions(evmasm::Instruction _instr, SourceLocatio
 		errorForVM(6679_error, "only available for Cancun-compatible");
 	else if (_instr == evmasm::Instruction::SLOTNUM && !m_evmVersion.hasSlotNum())
 		errorForVM(1049_error, "only available for Amsterdam-compatible");
+	else if (evmasm::isFrameTransactionInstruction(_instr) && !m_evmVersion.hasFrameTransactions())
+		errorForVM(8777_error, "only available for Bogota-compatible");
+	else if (_instr == evmasm::Instruction::SETSELFDELEGATE && !m_evmVersion.hasSelfDelegate())
+		errorForVM(3911_error, "only available for Bogota-compatible");
+	else if (evmasm::isTransactionTraceInstruction(_instr) && !m_evmVersion.hasTransactionTrace())
+		errorForVM(4473_error, "only available for @future-compatible");
 	else if (_instr == evmasm::Instruction::BLOBHASH && !m_evmVersion.hasBlobHash())
 		errorForVM(8314_error, "only available for Cancun-compatible");
 	else if (_instr == evmasm::Instruction::MCOPY && !m_evmVersion.hasMcopy())
@@ -754,8 +774,7 @@ bool AsmAnalyzer::validateInstructions(evmasm::Instruction _instr, SourceLocatio
 		return false;
 	}
 
-	// Sanity check
-	// PC is not available in strict assembly but it is always valid opcode in legacy evm.
+	// PC is disallowed in strict assembly, but is always valid in the legacy EVM.
 	solAssert(_instr == evmasm::Instruction::PC || !m_evmVersion.hasOpcode(_instr));
 	return true;
 }
@@ -770,9 +789,10 @@ bool AsmAnalyzer::validateInstructions(FunctionCall const& _functionCall)
 
 void AsmAnalyzer::warnIfFutureKeywordOrReservedIdentifier(YulName _identifier, langutil::SourceLocation const& _location)
 {
+	std::string_view const name = _identifier.str();
 	if (
-		TokenTraits::isFutureYulKeyword(_identifier.str()) ||
-		TokenTraits::isFutureYulReservedIdentifier(_identifier.str())
+		TokenTraits::isFutureYulKeyword(name) ||
+		TokenTraits::isFutureYulReservedIdentifier(name)
 	)
 		m_errorReporter.warning(
 			5470_error,
@@ -780,8 +800,8 @@ void AsmAnalyzer::warnIfFutureKeywordOrReservedIdentifier(YulName _identifier, l
 			fmt::format(
 				"\"{}\" will be promoted to Yul {} in the future "
 				"and will not be allowed anymore as an identifier.",
-				_identifier.str(),
-				(TokenTraits::isFutureYulKeyword(_identifier.str()) ? "keyword" : "reserved identifier")
+				name,
+				TokenTraits::isFutureYulKeyword(name) ? "keyword" : "reserved identifier"
 			)
 		);
 }

@@ -207,6 +207,8 @@ void UnusedStoreEliminator::visit(Statement const& _statement)
 		*instruction == Instruction::MSTORE ||
 		*instruction == Instruction::MSTORE8 ||
 		*instruction == Instruction::MCOPY ||
+		*instruction == Instruction::FRAMEDATACOPY ||
+		*instruction == Instruction::EVENTDATACOPY ||
 		*instruction == Instruction::RETURNDATACOPY;
 	bool const isBlacklisted =
 		// Removing MCOPY is complicated because it's not just a store but also a load.
@@ -215,7 +217,11 @@ void UnusedStoreEliminator::visit(Statement const& _statement)
 		// That's because we always immediately ABI-decode the result and only if we can optimize out that decoding, `returndatacopy()` becomes truly unused.
 		// Removing it is also hard in a general case because it's not side-effect free - it reverts on out-of-bounds access and we have to preserve that revert.
 		// Simple approaches like relying on the size being equal to `returndatasize()` are error-prone, because they have to account for the variable storing the size going stale.
-		*instruction == Instruction::RETURNDATACOPY;
+		*instruction == Instruction::RETURNDATACOPY ||
+		// These halt when the source is unavailable (outside a frame transaction,
+		// for an unknown frame or event, or out of range), and that halt has to be preserved.
+		*instruction == Instruction::FRAMEDATACOPY ||
+		*instruction == Instruction::EVENTDATACOPY;
 	bool const isSemanticCandidateForRemoval =
 		SemanticInformation::otherState(*instruction) != SemanticInformation::Write && (
 			SemanticInformation::storage(*instruction) == SemanticInformation::Write ||

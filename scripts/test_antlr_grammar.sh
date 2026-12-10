@@ -83,6 +83,13 @@ done < <(
       grep -v -E 'inlineAssembly/clz_pre_osaka.sol' |
       # Skipping a test with "let slotnum := ..."
       grep -v -E 'inlineAssembly/slotnum_pre_amsterdam_function.sol' |
+      # Skipping tests that use the names of fork-gated builtins as identifiers
+      grep -v -E 'inlineAssembly/bogota_builtins_as_identifiers_pre_bogota.sol' |
+      grep -v -E 'inlineAssembly/bogota_builtins_reserved.sol' |
+      grep -v -E 'inlineAssembly/future_builtins_as_identifiers_before_future.sol' |
+      grep -v -E 'inlineAssembly/future_builtins_reserved.sol' |
+      grep -v -E 'inlineAssembly/frame_builtin_names_before_bogota.sol' |
+      grep -v -E 'inlineAssembly/trace_builtin_names_before_future.sol' |
       # Skipping tests with "let tstore/tload := ..."
       grep -v -E 'inlineAssembly/tload_tstore_not_reserved_before_cancun.sol' |
       # Skipping license error, unrelated to the grammar

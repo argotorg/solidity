@@ -394,6 +394,7 @@ u256 EVMInstructionInterpreter::eval(
 			(arg[1] == util::h160::Arith(m_state.address) || (arg[1] & 1))
 		) ? 1 : 0;
 	case Instruction::RETURN:
+	case Instruction::APPROVE:
 	{
 		m_state.returndata = {};
 		if (accessMemory(arg[0], arg[1]))
@@ -423,6 +424,36 @@ u256 EVMInstructionInterpreter::eval(
 		BOOST_THROW_EXCEPTION(ExplicitlyTerminated());
 	case Instruction::POP:
 		return 0;
+	// --------------- frame transactions (placeholders) ---------------
+	// The test interpreter uses fixed placeholder rules for frame transactions.
+	// Parameters are deterministic, data and traces are empty, and claims fail.
+	case Instruction::TXPARAM:
+		return u256(keccak256(h256(arg[0]))) & 0xffffff;
+	case Instruction::FRAMEPARAM:
+		return u256(keccak256(h256(arg[0]).asBytes() + h256(arg[1]).asBytes())) & 0xffffff;
+	case Instruction::FRAMEDATALOAD:
+	case Instruction::HASCLAIM:
+	case Instruction::TXTRACE:
+		return 0;
+	case Instruction::SETSELFDELEGATE:
+		m_state.returndata = {};
+		logTrace(_instruction, arg);
+		BOOST_THROW_EXCEPTION(ExplicitlyTerminatedWithReturn());
+	case Instruction::FRAMEDATACOPY:
+	case Instruction::EVENTDATACOPY:
+	{
+		size_t const memoryIndex = _instruction == Instruction::FRAMEDATACOPY ? 0 : 1;
+		u256 const& start = arg[memoryIndex];
+		u256 const& offset = arg[memoryIndex + 1];
+		u256 const& size = arg[memoryIndex + 2];
+		if (accessMemory(start, size))
+			copyZeroExtended(
+				m_state.memory, bytes{},
+				size_t(start), size_t(offset), size_t(size)
+			);
+		logTrace(_instruction, arg);
+		return 0;
+	}
 	// --------------- invalid in strict assembly ---------------
 	case Instruction::JUMP:
 	case Instruction::JUMPI:
@@ -673,7 +704,11 @@ std::pair<bool, size_t> EVMInstructionInterpreter::isInputMemoryPtrModified(
 	std::vector<u256> const& _arguments
 )
 {
-	if (_pseudoInstruction == "RETURN" || _pseudoInstruction == "REVERT")
+	if (
+		_pseudoInstruction == "RETURN" ||
+		_pseudoInstruction == "REVERT" ||
+		_pseudoInstruction == "APPROVE"
+	)
 	{
 		if (_arguments[1] == 0)
 			return {true, 0};
@@ -681,15 +716,18 @@ std::pair<bool, size_t> EVMInstructionInterpreter::isInputMemoryPtrModified(
 			return {false, 0};
 	}
 	else if (
-		_pseudoInstruction == "RETURNDATACOPY" || _pseudoInstruction == "CALLDATACOPY"
-		|| _pseudoInstruction == "CODECOPY")
+		_pseudoInstruction == "RETURNDATACOPY" ||
+		_pseudoInstruction == "CALLDATACOPY" ||
+		_pseudoInstruction == "CODECOPY" ||
+		_pseudoInstruction == "FRAMEDATACOPY"
+	)
 	{
 		if (_arguments[2] == 0)
 			return {true, 0};
 		else
 			return {false, 0};
 	}
-	else if (_pseudoInstruction == "EXTCODECOPY")
+	else if (_pseudoInstruction == "EXTCODECOPY" || _pseudoInstruction == "EVENTDATACOPY")
 	{
 		if (_arguments[3] == 0)
 			return {true, 1};

@@ -139,6 +139,19 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 		return _instr == evmasm::Instruction::SLOTNUM && !_evmVersion.hasSlotNum();
 	};
 
+	// Names of frame transaction, transaction trace and delegation instructions stay free on
+	// older versions.
+	auto futureInstructionException = [&](evmasm::Instruction _instruction) -> bool
+	{
+		return
+			(
+				evmasm::isFrameTransactionInstruction(_instruction) ||
+				evmasm::isTransactionTraceInstruction(_instruction) ||
+				_instruction == evmasm::Instruction::SETSELFDELEGATE
+			) &&
+			!_evmVersion.hasOpcode(_instruction);
+	};
+
 	std::set<std::string, std::less<>> reserved;
 	for (auto const& instr: evmasm::c_instructions)
 	{
@@ -151,7 +164,8 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 			!mcopyException(instr.second) &&
 			!transientStorageException(instr.second) &&
 			!clzException(instr.second) &&
-			!slotNumException(instr.second)
+			!slotNumException(instr.second) &&
+			!futureInstructionException(instr.second)
 		)
 			reserved.emplace(name);
 	}
