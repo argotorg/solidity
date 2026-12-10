@@ -130,6 +130,9 @@ EVMHost::EVMHost(langutil::EVMVersion _evmVersion, evmc::VM& _vm):
 		m_evmRevision = EVMC_OSAKA;
 	else if (_evmVersion == langutil::EVMVersion::amsterdam())
 		m_evmRevision = EVMC_AMSTERDAM;
+	else if (_evmVersion == langutil::EVMVersion::bogota())
+		// Use the experimental EVMC revision until the bundled header supports Bogota.
+		m_evmRevision = EVMC_MAX_REVISION;
 	else if (_evmVersion == langutil::EVMVersion::future())
 		m_evmRevision = EVMC_MAX_REVISION;
 	else
