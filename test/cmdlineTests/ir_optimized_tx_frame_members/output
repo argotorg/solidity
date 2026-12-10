@@ -1,0 +1,46 @@
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "C_48" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("C_48_deployed")
+            codecopy(_1, dataoffset("C_48_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "C_48_deployed" {
+        code {
+            {
+                let _1 := memoryguard(128)
+                let expr := frameparam(txparam(10), 2)
+                let expr_1 := txparam(2)
+                let expr_2 := framedataload(0x00, expr)
+                if hasclaim(and(expr_1, sub(shl(160, 1), 1)), expr_2, txparam(8)) { approve(0x00, 0x00, 0x01) }
+                let length := frameparam(expr, 4)
+                if gt(length, 0xffffffffffffffff)
+                {
+                    mstore(0x00, shl(224, 0x4e487b71))
+                    mstore(4, 0x41)
+                    revert(0x00, 0x24)
+                }
+                let newFreePtr := add(_1, and(add(and(add(length, 31), not(31)), 63), not(31)))
+                if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _1))
+                {
+                    mstore(0x00, shl(224, 0x4e487b71))
+                    mstore(4, 0x41)
+                    revert(0x00, 0x24)
+                }
+                mstore(64, newFreePtr)
+                mstore(_1, length)
+                let _2 := add(_1, 0x20)
+                framedatacopy(_2, 0x00, length, expr)
+                approve(_2, mload(_1), 2)
+            }
+        }
+        data ".metadata" hex""
+    }
+}

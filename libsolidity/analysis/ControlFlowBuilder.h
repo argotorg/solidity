@@ -21,6 +21,7 @@
 #include <libsolidity/analysis/ControlFlowGraph.h>
 #include <libsolidity/ast/AST.h>
 #include <libsolidity/ast/ASTVisitor.h>
+#include <libyul/ControlFlowSideEffects.h>
 #include <libyul/optimiser/ASTWalker.h>
 
 #include <array>
@@ -153,6 +154,7 @@ private:
 	CFGNode* newLabel();
 	CFGNode* createLabelHere();
 	void placeAndConnectLabel(CFGNode* _node);
+	void applyControlFlowSideEffects(yul::ControlFlowSideEffects const& _effects);
 
 	CFG::NodeContainer& m_nodeContainer;
 

@@ -306,14 +306,24 @@ bool ControlFlowBuilder::visit(FunctionCall const& _functionCall)
 		switch (functionType->kind())
 		{
 			case FunctionType::Kind::Revert:
+			case FunctionType::Kind::SetSelfDelegate:
+			case FunctionType::Kind::TxApprove:
+			{
 				visitNode(_functionCall);
 				_functionCall.expression().accept(*this);
 				ASTNode::listAccept(_functionCall.arguments(), *this);
 
-				connect(m_currentNode, m_revertNode);
-
-				m_currentNode = newLabel();
+				evmasm::Instruction const instruction =
+					functionType->kind() == FunctionType::Kind::TxApprove ?
+						evmasm::Instruction::APPROVE :
+					functionType->kind() == FunctionType::Kind::SetSelfDelegate ?
+						evmasm::Instruction::SETSELFDELEGATE :
+						evmasm::Instruction::REVERT;
+				applyControlFlowSideEffects(
+					yul::ControlFlowSideEffects::fromInstruction(instruction)
+				);
 				return false;
+			}
 			case FunctionType::Kind::Require:
 			case FunctionType::Kind::Assert:
 			{
@@ -574,14 +584,17 @@ void ControlFlowBuilder::operator()(yul::FunctionCall const& _functionCall)
 	yul::ASTWalker::operator()(_functionCall);
 
 	if (auto const* builtinFunction = resolveBuiltinFunction(_functionCall.functionName, m_inlineAssembly->dialect()))
-	{
-		if (builtinFunction->controlFlowSideEffects.canTerminate)
-			connect(m_currentNode, m_transactionReturnNode);
-		if (builtinFunction->controlFlowSideEffects.canRevert)
-			connect(m_currentNode, m_revertNode);
-		if (!builtinFunction->controlFlowSideEffects.canContinue)
-			m_currentNode = newLabel();
-	}
+		applyControlFlowSideEffects(builtinFunction->controlFlowSideEffects);
+}
+
+void ControlFlowBuilder::applyControlFlowSideEffects(yul::ControlFlowSideEffects const& _effects)
+{
+	if (_effects.canTerminate)
+		connect(m_currentNode, m_transactionReturnNode);
+	if (_effects.canRevert)
+		connect(m_currentNode, m_revertNode);
+	if (!_effects.canContinue)
+		m_currentNode = newLabel();
 }
 
 void ControlFlowBuilder::operator()(yul::FunctionDefinition const&)

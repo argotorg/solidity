@@ -4,8 +4,16 @@ Important Bugfixes:
 * Yul Optimizer: Fix `UnusedStoreEliminator` incorrectly removing `mstore` or `sstore` instructions when handling reassigned variables or variables declared inside a loop.
 
 Language Features:
+* Type Checker: Introduce the global function `setselfdelegate()` for EIP-7851, available since the Bogota EVM version. `setselfdelegate()` ends the current EVM call on both success and failure.
+* Type Checker: Introduce the members `tx.txtype`, `tx.nonce`, `tx.sender`, `tx.maxpriorityfee`, `tx.maxfee`, `tx.blobcount`, `tx.sighash`, `tx.framecount`, `tx.frameindex` and `tx.stategasleft`, the functions `tx.frametarget()`, `tx.framegaslimit()`, `tx.framemode()`, `tx.frameflags()`, `tx.framedatalength()`, `tx.framestatus()`, `tx.framescope()`, `tx.frameatomic()`, `tx.framevalue()`, `tx.framestategaslimit()`, `tx.framegasused()`, `tx.framestategasused()`, `tx.framedataword()`, `tx.framedata()`, `tx.hasclaim()` and `tx.approve()` for the instructions of the frame transactions of EIP-8141, available since the Bogota EVM version. `tx.approve()` ends the current EVM call on both success and failure.
+* Type Checker: Introduce the members `tx.balancechanges`, `tx.slotchanges`, `tx.codechanges`, `tx.noncechanges`, `tx.eventcount`, `tx.gasprecharge`, `tx.gaspayer` and the functions `tx.balanceaddress()`, `tx.balancebefore()`, `tx.balanceafter()`, `tx.slotaddress()`, `tx.slotbefore()`, `tx.slotafter()`, `tx.slotkey()`, `tx.codeaddress()`, `tx.codebefore()`, `tx.codeafter()`, `tx.nonceaddress()`, `tx.noncebefore()`, `tx.nonceafter()`, `tx.eventaddress()`, `tx.eventtopiccount()`, `tx.eventtopic0()` to `tx.eventtopic3()`, `tx.eventdatalength()` and `tx.eventdata()` for the transaction trace of EIP-7906, available in the `@future` EVM version.
+* Yul: Introduce `approve()`, `txparam()`, `framedataload()`, `framedatacopy()`, `frameparam()` and `hasclaim()` for EIP-8141, available since the Bogota EVM version.
+* Yul: Introduce `setselfdelegate()` for EIP-7851, available since the Bogota EVM version.
+* Yul: Introduce `txtrace()` and `eventdatacopy()` for EIP-7906, available in the `@future` EVM version.
 
 Compiler Features:
+* EVM: Support for the experimental EVM version "Bogota".
+* SMTChecker: Model frame transaction members, approval and delegation call exits, and transaction trace reads.
 * Yul Optimizer: Shorten the default step sequence of the experimental SSA CFG pipeline, which reduces gas usage and compilation time.
 
 Bugfixes:

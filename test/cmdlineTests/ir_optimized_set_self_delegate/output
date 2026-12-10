@@ -1,0 +1,41 @@
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "C_19" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("C_19_deployed")
+            codecopy(_1, dataoffset("C_19_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "C_19_deployed" {
+        code {
+            {
+                if gt(calldatasize(), 3)
+                {
+                    switch shr(224, calldataload(0))
+                    case 0x028ff538 {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 32) { revert(0, 0) }
+                        let value := calldataload(4)
+                        if iszero(eq(value, and(value, sub(shl(160, 1), 1)))) { revert(0, 0) }
+                        setselfdelegate(value)
+                    }
+                    case 0xce5494bb {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 32) { revert(0, 0) }
+                        let value_1 := calldataload(4)
+                        if iszero(eq(value_1, and(value_1, sub(shl(160, 1), 1)))) { revert(0, 0) }
+                        setselfdelegate(value_1)
+                    }
+                }
+                revert(0, 0)
+            }
+        }
+        data ".metadata" hex""
+    }
+}

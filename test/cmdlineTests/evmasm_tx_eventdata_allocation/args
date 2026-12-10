@@ -1,0 +1,1 @@
+--experimental --evm-version @future --asm --no-cbor-metadata --debug-info none

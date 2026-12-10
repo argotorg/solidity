@@ -24,6 +24,8 @@
 #include <libsmtutil/Sorts.h>
 #include <libsmtutil/SolverInterface.h>
 
+#include <liblangutil/EVMVersion.h>
+
 namespace solidity::frontend::smt
 {
 
@@ -83,13 +85,18 @@ private:
  *   - msg value
  *   - tx gasprice
  *   - tx origin
+ *   - transaction and trace value members supported by the target EVM
  */
 class SymbolicState
 {
 public:
-	SymbolicState(EncodingContext& _context): m_context(_context) {}
+	SymbolicState(EncodingContext& _context, langutil::EVMVersion _evmVersion):
+		m_context(_context),
+		m_evmVersion(_evmVersion),
+		m_txMemberTypes(transactionMemberTypes(_evmVersion)) {}
 
 	void reset();
+	langutil::EVMVersion evmVersion() const { return m_evmVersion; }
 
 	/// Error flag.
 	//@{
@@ -146,6 +153,10 @@ public:
 	smtutil::Expression tx() const { return m_tx.value(); }
 	smtutil::Expression tx(unsigned _idx) const { return m_tx.value(_idx); }
 	smtutil::SortPointer const& txSort() const { return m_tx.sort(); }
+	std::map<std::string, frontend::Type const*> const& txMemberTypes() const
+	{
+		return m_txMemberTypes;
+	}
 	void newTx() { m_tx.newVar(); }
 	smtutil::Expression txMember(std::string const& _member) const;
 	smtutil::Expression txFunctionConstraints(FunctionDefinition const& _function) const;
@@ -218,6 +229,7 @@ private:
 	void buildBytesConcatFunctions(std::set<FunctionCall const*, ASTCompareByID<FunctionCall>> const& _bytesConcatCalls);
 
 	EncodingContext& m_context;
+	langutil::EVMVersion const m_evmVersion;
 
 	SymbolicIntVariable m_error{
 		TypeProvider::uint256(),
@@ -240,7 +252,8 @@ private:
 	/// and the element is a tuple containing the state variables of that contract.
 	std::unique_ptr<BlockchainVariable> m_state;
 
-	BlockchainVariable m_tx{"tx", transactionMemberSorts(), m_context};
+	std::map<std::string, frontend::Type const*> const m_txMemberTypes;
+	BlockchainVariable m_tx{"tx", transactionMemberSorts(m_txMemberTypes), m_context};
 
 	BlockchainVariable m_crypto{
 		"crypto",

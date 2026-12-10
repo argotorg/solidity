@@ -24,7 +24,9 @@
 
 #include <test/libsolidity/ErrorCheck.h>
 
+#include <libsolidity/analysis/ControlFlowGraph.h>
 #include <libsolidity/ast/AST.h>
+#include <libsolidity/interface/CompilerStack.h>
 
 #include <libyul/YulStack.h>
 
@@ -291,6 +293,39 @@ BOOST_AUTO_TEST_CASE(inline_assembly_shadowed_instruction_declaration)
 BOOST_AUTO_TEST_CASE(revert)
 {
 	BOOST_CHECK(successAssemble("{ revert(0, 0) }"));
+}
+
+BOOST_AUTO_TEST_CASE(approval_control_flow)
+{
+	CompilerStack stack;
+	stack.setExperimental(true);
+	stack.setEVMVersion(EVMVersion::bogota());
+	stack.setSources({{"", R"(
+		contract C {
+			function solidityApproval() external { tx.approve(2); }
+			function assemblyApproval() external { assembly { approve(0, 0, 2) } }
+		}
+	)"}});
+	BOOST_REQUIRE(stack.parseAndAnalyze());
+
+	ErrorList errors;
+	ErrorReporter errorReporter(errors);
+	CFG cfg(errorReporter);
+	BOOST_REQUIRE(cfg.constructFlow(stack.ast("")));
+	BOOST_REQUIRE_EQUAL(cfg.allFunctionFlows().size(), 2u);
+	for (auto const& [key, flow]: cfg.allFunctionFlows())
+	{
+		BOOST_TEST_CONTEXT(key.function->name())
+		{
+			BOOST_REQUIRE_EQUAL(flow->transactionReturn->entries.size(), 1u);
+			BOOST_REQUIRE_EQUAL(flow->revert->entries.size(), 1u);
+			BOOST_CHECK_EQUAL(
+				flow->transactionReturn->entries.front(),
+				flow->revert->entries.front()
+			);
+			BOOST_CHECK_EQUAL(flow->revert->entries.front()->exits.size(), 2u);
+		}
+	}
 }
 
 BOOST_AUTO_TEST_CASE(large_constant)

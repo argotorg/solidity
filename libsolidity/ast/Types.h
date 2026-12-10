@@ -36,12 +36,19 @@
 
 #include <boost/rational.hpp>
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <optional>
 #include <set>
 #include <string>
 #include <utility>
+#include <vector>
+
+namespace solidity::evmasm
+{
+enum class Instruction: uint8_t;
+}
 
 namespace solidity::frontend
 {
@@ -1301,6 +1308,14 @@ public:
 		SetValue, ///< modify the default value transfer for the function call
 		BlockHash, ///< BLOCKHASH
 		BlobHash, ///< BLOBHASH
+		TxFrameParam, ///< FRAMEPARAM, the members `tx.frame<field>(index)`
+		TxFrameDataWord, ///< FRAMEDATALOAD, `tx.framedataword(index, offset)`
+		TxFrameData, ///< FRAMEPARAM and FRAMEDATACOPY, `tx.framedata(index)`
+		TxHasClaim, ///< HASCLAIM, `tx.hasclaim(verifier, key, message)`
+		TxApprove, ///< APPROVE, `tx.approve(scope)` and `tx.approve(scope, data)`
+		TxTrace, ///< TXTRACE, the members `tx.<field>(index)` of the transaction trace of EIP-7906
+		TxEventData, ///< TXTRACE and EVENTDATACOPY, `tx.eventdata(index)`
+		SetSelfDelegate, ///< SETSELFDELEGATE
 		AddMod, ///< ADDMOD
 		MulMod, ///< MULMOD
 		ArrayPush, ///< .push() to a dynamically sized array in storage
@@ -1728,6 +1743,30 @@ public:
 	Type const* typeArgument() const;
 
 	Type const* mobileType() const override { return nullptr; }
+
+	/// A member of `tx` exposed by EIP-8141 or EIP-7906. A member can be a value or a function.
+	struct TransactionMember
+	{
+		std::string name;
+		/// Function type kind. A value member leaves this empty.
+		std::optional<FunctionType::Kind> function;
+		/// Names of the elementary types of the parameters (for a function).
+		std::vector<std::string> parameterTypes;
+		/// Name of the elementary value or return type. Empty for functions with no result.
+		std::string resultType;
+		StateMutability mutability = StateMutability::View;
+		/// The instruction that determines the member's availability.
+		evmasm::Instruction instruction;
+		/// The selector operand for TXPARAM, FRAMEPARAM and TXTRACE.
+		u256 parameter;
+	};
+	/// @returns the members of `tx` introduced by EIP-8141 and EIP-7906.
+	/// The list holds one entry for each overload.
+	static std::vector<TransactionMember> const& transactionMembers();
+	/// @returns the first entry of transactionMembers() with the given name or nullptr.
+	static TransactionMember const* transactionMember(std::string const& _name);
+	/// @returns the entry for a call to a member of `tx`. Overloads share the same instruction.
+	static TransactionMember const& calledTransactionMember(FunctionCall const& _call);
 
 protected:
 	std::vector<std::tuple<std::string, Type const*>> makeStackItems() const override { return {}; }

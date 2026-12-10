@@ -31,14 +31,21 @@
 #include <libsolidity/analysis/DeclarationTypeChecker.h>
 #include <libsolidity/codegen/CompilerContext.h>
 #include <libsolidity/codegen/ExpressionCompiler.h>
+#include <libsolidity/interface/CompilerStack.h>
 #include <libsolidity/ast/AST.h>
 #include <libsolidity/ast/TypeProvider.h>
 #include <libsolidity/analysis/TypeChecker.h>
 #include <liblangutil/ErrorReporter.h>
+#include <libevmasm/AssemblyItem.h>
 #include <libevmasm/LinkerObject.h>
 #include <test/Common.h>
 
 #include <boost/test/unit_test.hpp>
+
+#include <algorithm>
+#include <cstddef>
+#include <initializer_list>
+#include <utility>
 
 using namespace solidity::evmasm;
 using namespace solidity::langutil;
@@ -179,6 +186,105 @@ bytes compileFirstExpression(
 } // end anonymous namespace
 
 BOOST_AUTO_TEST_SUITE(SolidityExpressionCompiler)
+
+namespace
+{
+
+void checkRuntimeInstructions(
+	EVMVersion _version,
+	std::string const& _source,
+	std::initializer_list<std::pair<Instruction, std::ptrdiff_t>> _expected
+)
+{
+	CompilerStack compiler;
+	compiler.setExperimental(true);
+	compiler.setEVMVersion(_version);
+	compiler.setOptimiserSettings(true);
+	compiler.setSources({{"", "pragma solidity >=0.0;\n" + _source}});
+	BOOST_REQUIRE(compiler.compile());
+	auto const* items = compiler.runtimeAssemblyItems("C");
+	BOOST_REQUIRE(items);
+	for (auto const& [instruction, count]: _expected)
+		BOOST_CHECK_EQUAL(
+			std::count_if(items->begin(), items->end(), [instruction](AssemblyItem const& _item) {
+				return _item.type() == Operation && _item.instruction() == instruction;
+			}),
+			count
+		);
+}
+
+}
+
+BOOST_AUTO_TEST_CASE(set_self_delegate_opcode)
+{
+	for (EVMVersion const version: {EVMVersion::bogota(), EVMVersion::future()})
+		checkRuntimeInstructions(version, R"(
+			contract C {
+				bytes32 key;
+
+				function migrate(bytes32 newKey, address next) external {
+					key = newKey;
+					setselfdelegate(next);
+				}
+
+				function delegate(address next) external {
+					assembly { setselfdelegate(next) }
+				}
+			}
+		)", {{Instruction::SETSELFDELEGATE, 2}});
+}
+
+BOOST_AUTO_TEST_CASE(frame_transaction_opcodes)
+{
+	checkRuntimeInstructions(EVMVersion::bogota(), R"(
+		contract C {
+			function sighash() external view returns (bytes32) { return tx.sighash; }
+			function sender() external view returns (address) { return tx.sender; }
+			function mode(uint256 i) external view returns (uint256) { return tx.framemode(i); }
+			function atomic(uint256 i) external view returns (bool) { return tx.frameatomic(i); }
+			function word(uint256 i, uint256 o) external view returns (bytes32) {
+				return tx.framedataword(i, o);
+			}
+			function data(uint256 i) external view returns (bytes memory) {
+				return tx.framedata(i);
+			}
+			function claim(address verifier, bytes32 key, bytes32 message)
+				external view returns (bool)
+			{
+				return tx.hasclaim(verifier, key, message);
+			}
+			function approveScope(uint256 s) external { tx.approve(s); }
+			function approveData(uint256 s, bytes memory payload) external {
+				tx.approve(s, payload);
+			}
+		}
+	)", {
+		{Instruction::TXPARAM, 2},
+		{Instruction::FRAMEPARAM, 3},
+		{Instruction::FRAMEDATALOAD, 1},
+		{Instruction::FRAMEDATACOPY, 1},
+		{Instruction::HASCLAIM, 1},
+		{Instruction::APPROVE, 2},
+	});
+}
+
+BOOST_AUTO_TEST_CASE(transaction_trace_opcodes)
+{
+	checkRuntimeInstructions(EVMVersion::future(), R"(
+		contract C {
+			function events() external view returns (uint256) { return tx.eventcount; }
+			function payer() external view returns (address) { return tx.gaspayer; }
+			function key(uint256 i) external view returns (bytes32) { return tx.slotkey(i); }
+			function topic(uint256 i) external view returns (bytes32) { return tx.eventtopic0(i); }
+			function data(uint256 i) external view returns (bytes memory) {
+				return tx.eventdata(i);
+			}
+		}
+	)", {
+		{Instruction::TXTRACE, 5},
+		{Instruction::EVENTDATACOPY, 1},
+	});
+}
 
 BOOST_AUTO_TEST_CASE(literal_true)
 {

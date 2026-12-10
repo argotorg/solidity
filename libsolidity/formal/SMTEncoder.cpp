@@ -45,6 +45,28 @@ using namespace solidity::langutil;
 using namespace solidity::frontend;
 using namespace std::string_literals;
 
+namespace
+{
+
+bool isTransactionMemberFunction(FunctionType::Kind _kind)
+{
+	switch (_kind)
+	{
+	case FunctionType::Kind::TxFrameParam:
+	case FunctionType::Kind::TxFrameDataWord:
+	case FunctionType::Kind::TxFrameData:
+	case FunctionType::Kind::TxHasClaim:
+	case FunctionType::Kind::TxApprove:
+	case FunctionType::Kind::TxTrace:
+	case FunctionType::Kind::TxEventData:
+		return true;
+	default:
+		return false;
+	}
+}
+
+}
+
 SMTEncoder::SMTEncoder(
 	smt::EncodingContext& _context,
 	ModelCheckerSettings _settings,
@@ -573,6 +595,16 @@ bool SMTEncoder::visit(FunctionCall const& _funCall)
 			arg->accept(*this);
 		return false;
 	}
+
+	// The call is encoded in endVisit. Visit only the arguments to avoid warning about
+	// the unsupported type of the `tx` object.
+	else if (isTransactionMemberFunction(funType.kind()))
+	{
+		for (auto const& argument: _funCall.arguments())
+			if (argument)
+				argument->accept(*this);
+		return false;
+	}
 	return true;
 }
 
@@ -641,6 +673,13 @@ void SMTEncoder::endVisit(FunctionCall const& _funCall)
 		break;
 	case FunctionType::Kind::BlobHash:
 		visitBlobHash(_funCall);
+		break;
+	case FunctionType::Kind::TxFrameParam:
+	case FunctionType::Kind::TxFrameDataWord:
+	case FunctionType::Kind::TxHasClaim:
+	case FunctionType::Kind::TxTrace:
+		// Abstract the result as an arbitrary value of its type.
+		m_context.setUnknownValue(*m_context.expression(_funCall));
 		break;
 	case FunctionType::Kind::AddMod:
 	case FunctionType::Kind::MulMod:
@@ -1370,6 +1409,15 @@ bool SMTEncoder::visit(MemberAccess const& _memberAccess)
 
 	if (exprType->category() == Type::Category::Magic)
 	{
+		if (
+			dynamic_cast<MagicType const&>(*exprType).kind() == MagicType::Kind::Transaction &&
+			_memberAccess.memberName() == "stategasleft"
+		)
+		{
+			m_context.setUnknownValue(*m_context.expression(_memberAccess));
+			return false;
+		}
+
 		if (auto const* identifier = dynamic_cast<Identifier const*>(&memberExpr))
 		{
 			auto const& name = identifier->name();

@@ -162,6 +162,7 @@ public:
 	std::string formatSummaryCall(
 		std::vector<smtutil::Expression> const& _args,
 		langutil::CharStreamProvider const& _charStreamProvider,
+		std::map<std::string, Type const*> const& _txMemberTypes,
 		bool _appendTxVars = false
 	) const;
 
@@ -191,7 +192,6 @@ private:
 	/// and false if at least one element could not be built.
 	bool fillArray(smtutil::Expression const& _expr, std::vector<std::string>& _array, ArrayType const& _type) const;
 
-	std::map<std::string, std::optional<std::string>> readTxVars(smtutil::Expression const& _tx) const;
 
 	/// @returns index at which transaction values start in args list
 	size_t txValuesIndex() const { return m_bytesConcatFunctionInContext ? 5 : 4; }

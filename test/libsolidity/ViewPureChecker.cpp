@@ -57,6 +57,13 @@ BOOST_AUTO_TEST_CASE(environment_access)
 		view.emplace_back("blobhash(7)");
 	if (solidity::test::CommonOptions::get().evmVersion().hasSlotNum())
 		view.emplace_back("block.slotnum");
+	if (solidity::test::CommonOptions::get().evmVersion().hasFrameTransactions())
+	{
+		view.emplace_back("tx.txtype");
+		view.emplace_back("tx.sender");
+		view.emplace_back("tx.sighash");
+		view.emplace_back("tx.frameindex");
+	}
 
 	// ``block.blockhash`` and ``blockhash`` are tested separately below because their usage will
 	// produce warnings that can't be handled in a generic way.

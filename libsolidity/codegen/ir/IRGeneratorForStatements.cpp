@@ -52,6 +52,9 @@
 #include <range/v3/algorithm/all_of.hpp>
 #include <range/v3/view/transform.hpp>
 
+#include <map>
+#include <string_view>
+
 using namespace solidity;
 using namespace solidity::util;
 using namespace solidity::frontend;
@@ -1565,19 +1568,93 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 	case FunctionType::Kind::Selfdestruct:
 	case FunctionType::Kind::BlockHash:
 	case FunctionType::Kind::BlobHash:
+	case FunctionType::Kind::SetSelfDelegate:
 	{
-		static std::map<FunctionType::Kind, std::string> functions = {
+		static std::map<FunctionType::Kind, std::string_view> const functions{
 			{FunctionType::Kind::GasLeft, "gas"},
 			{FunctionType::Kind::Selfdestruct, "selfdestruct"},
 			{FunctionType::Kind::BlockHash, "blockhash"},
 			{FunctionType::Kind::BlobHash, "blobhash"},
+			{FunctionType::Kind::SetSelfDelegate, "setselfdelegate"},
 		};
-		solAssert(functions.find(functionType->kind()) != functions.end());
+		auto const function = functions.find(functionType->kind());
+		solAssert(function != functions.end());
 
 		std::string args;
 		for (size_t i = 0; i < arguments.size(); ++i)
 			args += (args.empty() ? "" : ", ") + expressionAsType(*arguments[i], *(parameterTypes[i]));
-		define(_functionCall) << functions[functionType->kind()] << "(" << args << ")\n";
+		define(_functionCall) << function->second << "(" << args << ")\n";
+		break;
+	}
+	case FunctionType::Kind::TxFrameParam:
+	{
+		solAssert(arguments.size() == 1);
+		define(_functionCall) <<
+			"frameparam(" <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) << ", " <<
+			formatNumber(MagicType::calledTransactionMember(_functionCall).parameter) <<
+			")\n";
+		break;
+	}
+	case FunctionType::Kind::TxFrameDataWord:
+	{
+		solAssert(arguments.size() == 2);
+		define(_functionCall) <<
+			"framedataload(" <<
+			expressionAsType(*arguments[1], *parameterTypes[1]) << ", " <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) <<
+			")\n";
+		break;
+	}
+	case FunctionType::Kind::TxFrameData:
+	{
+		solAssert(arguments.size() == 1);
+		define(_functionCall) << m_utils.frameDataFunction() << "(" <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) << ")\n";
+		break;
+	}
+	case FunctionType::Kind::TxHasClaim:
+	{
+		solAssert(arguments.size() == 3);
+		define(_functionCall) <<
+			"hasclaim(" <<
+			expressionAsCleanedType(*arguments[0], *parameterTypes[0]) << ", " <<
+			expressionAsType(*arguments[1], *parameterTypes[1]) << ", " <<
+			expressionAsType(*arguments[2], *parameterTypes[2]) <<
+			")\n";
+		break;
+	}
+	case FunctionType::Kind::TxApprove:
+	{
+		solAssert(arguments.size() == parameterTypes.size());
+		solAssert(arguments.size() == 1 || arguments.size() == 2);
+		std::string const scope = expressionAsType(*arguments[0], *parameterTypes[0]);
+		if (arguments.size() == 1)
+			appendCode() << "approve(0, 0, " << scope << ")\n";
+		else
+		{
+			std::string const data =
+				convert(*arguments[1], *parameterTypes[1]).part("mpos").name();
+			appendCode() << "approve(add(" << data << ", 32), mload(" << data << "), " <<
+				scope << ")\n";
+		}
+		break;
+	}
+	case FunctionType::Kind::TxTrace:
+	{
+		solAssert(arguments.size() == 1);
+		define(_functionCall) <<
+			"txtrace(" <<
+			formatNumber(MagicType::calledTransactionMember(_functionCall).parameter) << ", " <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) <<
+			")\n";
+		break;
+	}
+	case FunctionType::Kind::TxEventData:
+	{
+		solAssert(arguments.size() == 1);
+		define(_functionCall) << m_utils.eventDataFunction() << "(" <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) << ")\n";
 		break;
 	}
 	case FunctionType::Kind::Creation:
@@ -1926,8 +2003,28 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 			);
 		break;
 	case Type::Category::Magic:
-		// we can ignore the kind of magic and only look at the name of the member
-		if (member == "coinbase")
+	{
+		auto const& magicType =
+			dynamic_cast<MagicType const&>(*_memberAccess.expression().annotation().type);
+		auto const* transactionMember = magicType.kind() == MagicType::Kind::Transaction ?
+			MagicType::transactionMember(member) : nullptr;
+		if (transactionMember)
+		{
+			// The members that are functions are called, not evaluated.
+			if (!transactionMember->function)
+			{
+				if (transactionMember->instruction == evmasm::Instruction::TXPARAM)
+					define(_memberAccess) <<
+						"txparam(" << formatNumber(transactionMember->parameter) << ")\n";
+				else
+				{
+					solAssert(transactionMember->instruction == evmasm::Instruction::TXTRACE, "");
+					define(_memberAccess) <<
+						"txtrace(" << formatNumber(transactionMember->parameter) << ", 0)\n";
+				}
+			}
+		}
+		else if (member == "coinbase")
 			define(_memberAccess) << "coinbase()\n";
 		else if (member == "timestamp")
 			define(_memberAccess) << "timestamp()\n";
@@ -2036,6 +2133,7 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 		else
 			solAssert(false, "Unknown magic member.");
 		break;
+	}
 	case Type::Category::Struct:
 	{
 		auto const& structType = dynamic_cast<StructType const&>(*_memberAccess.expression().annotation().type);

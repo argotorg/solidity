@@ -26,6 +26,8 @@
 #include <libsolutil/JSON.h>
 #include <libevmasm/Disassemble.h>
 #include <libevmasm/Ethdebug.h>
+#include <libevmasm/GasMeter.h>
+#include <libevmasm/KnownState.h>
 #include <libyul/Exceptions.h>
 
 #include <test/Common.h>
@@ -34,6 +36,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <initializer_list>
 #include <limits>
 #include <map>
 #include <memory>
@@ -80,6 +83,84 @@ BOOST_AUTO_TEST_CASE(disassembly_difficulty_prevrandao)
 			disassemble(util::fromHex("44"), evmVersion),
 			evmVersion.hasPrevRandao() ? "PREVRANDAO " : "DIFFICULTY "
 		);
+}
+
+BOOST_AUTO_TEST_CASE(disassembly_opcode_0xa7)
+{
+	// SETSELFDELEGATE is available starting with Bogota.
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("a7"), EVMVersion::osaka()), "0xA7 ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("a7"), EVMVersion::amsterdam()), "0xA7 ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("a7"), EVMVersion::bogota()), "SETSELFDELEGATE ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("a7"), EVMVersion::future()), "SETSELFDELEGATE ");
+}
+
+BOOST_AUTO_TEST_CASE(frame_transaction_opcode_gas)
+{
+	auto checkCost = [](
+		EVMVersion _version,
+		Instruction _instruction,
+		std::initializer_list<unsigned> _stack,
+		unsigned _expected
+	)
+	{
+		AssemblyItems stack;
+		for (unsigned value: _stack)
+			stack.emplace_back(u256(value));
+		AssemblyItem const operation(_instruction);
+
+		GasMeter meter(std::make_shared<KnownState>(), _version);
+		for (AssemblyItem const& item: stack)
+			meter.estimateMax(item);
+		GasMeter::GasConsumption const gas = meter.estimateMax(operation);
+		BOOST_CHECK(!gas.isInfinite);
+		BOOST_CHECK_EQUAL(gas.value, _expected);
+	};
+
+	EVMVersion const bogota = EVMVersion::bogota();
+	EVMVersion const future = EVMVersion::future();
+	checkCost(bogota, Instruction::SETSELFDELEGATE, {1}, 9100);
+	checkCost(future, Instruction::SETSELFDELEGATE, {1}, 9100);
+	checkCost(bogota, Instruction::TXPARAM, {0}, 2);
+	checkCost(bogota, Instruction::FRAMEPARAM, {0, 0}, 2);
+	checkCost(bogota, Instruction::FRAMEDATALOAD, {0, 0}, 3);
+	checkCost(bogota, Instruction::HASCLAIM, {0, 0, 0}, 3);
+	checkCost(future, Instruction::TXTRACE, {0, 0}, 100);
+
+	// Offset 64 and length 33 reach four memory words and copy two words.
+	checkCost(bogota, Instruction::APPROVE, {2, 33, 64}, 12);
+	checkCost(bogota, Instruction::FRAMEDATACOPY, {0, 33, 0, 64}, 21);
+	checkCost(future, Instruction::EVENTDATACOPY, {33, 0, 64, 0}, 21);
+	checkCost(bogota, Instruction::APPROVE, {2, 0, 64}, 0);
+	checkCost(bogota, Instruction::FRAMEDATACOPY, {0, 0, 0, 64}, 3);
+	checkCost(future, Instruction::EVENTDATACOPY, {0, 0, 64, 0}, 3);
+}
+
+BOOST_AUTO_TEST_CASE(frame_transaction_opcodes_assembly_json_roundtrip)
+{
+	std::tuple<Instruction, char const*, EVMVersion, uint8_t> const instructions[]{
+		{Instruction::SETSELFDELEGATE, "SETSELFDELEGATE", EVMVersion::bogota(), 0xa7},
+		{Instruction::SETSELFDELEGATE, "SETSELFDELEGATE", EVMVersion::future(), 0xa7},
+		{Instruction::APPROVE, "APPROVE", EVMVersion::bogota(), 0xaa},
+		{Instruction::TXPARAM, "TXPARAM", EVMVersion::bogota(), 0xb0},
+		{Instruction::FRAMEDATALOAD, "FRAMEDATALOAD", EVMVersion::bogota(), 0xb1},
+		{Instruction::FRAMEDATACOPY, "FRAMEDATACOPY", EVMVersion::bogota(), 0xb2},
+		{Instruction::FRAMEPARAM, "FRAMEPARAM", EVMVersion::bogota(), 0xb3},
+		{Instruction::HASCLAIM, "HASCLAIM", EVMVersion::bogota(), 0xb4},
+		{Instruction::TXTRACE, "TXTRACE", EVMVersion::future(), 0xb6},
+		{Instruction::EVENTDATACOPY, "EVENTDATACOPY", EVMVersion::future(), 0xb7},
+	};
+	for (auto const& [instruction, name, version, byte]: instructions)
+	{
+		BOOST_CHECK_EQUAL(static_cast<uint8_t>(instruction), byte);
+		Assembly assembly(version, true, "");
+		for (int arg = 0; arg < instructionInfo(instruction, version).args; ++arg)
+			assembly.append(u256(0));
+		assembly.append(instruction);
+		Json const json = assembly.assemblyJSON({});
+		BOOST_CHECK_EQUAL(json.at(".code").back().at("name").get<std::string>(), name);
+		auto const imported = Assembly::fromJSON(json, {}, 0, version).first;
+		BOOST_CHECK_EQUAL(imported->assemble().toHex(), assembly.assemble().toHex());
+	}
 }
 
 BOOST_AUTO_TEST_CASE(disassembly_truncated_push_immediate)

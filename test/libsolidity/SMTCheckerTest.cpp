@@ -19,6 +19,11 @@
 #include <test/libsolidity/SMTCheckerTest.h>
 #include <test/Common.h>
 
+#include <libsolidity/formal/SymbolicTypes.h>
+
+#include <liblangutil/EVMVersion.h>
+
+#include <boost/test/unit_test.hpp>
 #include <range/v3/action/remove_if.hpp>
 
 using namespace solidity;
@@ -151,6 +156,9 @@ SMTCheckerTest::SMTCheckerTest(std::string const& _filename):
 void SMTCheckerTest::setupCompiler(CompilerStack& _compiler)
 {
 	SyntaxTest::setupCompiler(_compiler);
+	// SMT fixtures use the default target unless they explicitly require an EVM version.
+	if (m_reader.stringSetting("EVMVersion", "any") != "any")
+		_compiler.setEVMVersion(CommonOptions::get().evmVersion());
 
 	_compiler.setModelCheckerSettings(m_modelCheckerSettings);
 }
@@ -186,3 +194,22 @@ void SMTCheckerTest::printUpdatedExpectations(std::ostream &_stream, const std::
 std::unique_ptr<CompilerStack> SMTCheckerTest::createStack() const {
 	return std::make_unique<CompilerStack>(universalCallback.callback());
 }
+
+BOOST_AUTO_TEST_SUITE(SMTChecker)
+
+BOOST_AUTO_TEST_CASE(transaction_tuple_follows_evm_version)
+{
+	for (auto const version: EVMVersion::allVersions())
+	{
+		auto const members = smt::transactionMemberTypes(version);
+		BOOST_TEST_CONTEXT(version.name())
+		{
+			BOOST_CHECK_EQUAL(members.count("tx.framecount") > 0, version.hasFrameTransactions());
+			BOOST_CHECK_EQUAL(members.count("tx.eventcount") > 0, version.hasTransactionTrace());
+			BOOST_CHECK_EQUAL(members.count("tx.stategasleft"), 0u);
+			BOOST_CHECK_EQUAL(members.count("tx.origin"), 1u);
+		}
+	}
+}
+
+BOOST_AUTO_TEST_SUITE_END()
