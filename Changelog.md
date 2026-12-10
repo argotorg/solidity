@@ -8,6 +8,7 @@ Language Features:
 Compiler Features:
 
 Bugfixes:
+* Type Checker: Report a proper error instead of ICE for immutable arrays of mappings and structs containing them.
 
 
 ### 0.9.0 (2026-12-08)
