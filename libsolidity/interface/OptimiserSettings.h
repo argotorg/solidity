@@ -69,23 +69,23 @@ struct OptimiserSettings
 
 	/// Default sequence if the SSA CFG code transform is used.
 	static char constexpr DefaultSSACFGYulOptimiserSteps[] =
-		"dDvlnTUI"                     // None of these can make stack problems worse
+		"DvlnI"                        // None of these can make stack problems worse
 
-		"xa[r]scL"                     // Turn into SSA and simplify
-		"u [j]"                        // Prune unused code and join expressions
+		"xarscL"                       // Turn into SSA and simplify
+		"uj"                           // Prune unused code and join expressions
 
 		"Trpeu"                        // Run functional expression inliner
 		"xcL"                          // Split expressions and simplify
 		"viu"                          // Run full inliner and prune unused code
-		"caLSsTFtDnca[r]uc"            // SSA plus simplify
+		"cLSsTFtncru"                  // Simplify and specialize
 
-		"sCTUt"
+		"s"
 		"viuf"                         // Run full inliner and prune unused code
-		"x[scCTUt] TtnDu"              // Perform structural simplification
-		"viu"                          // Run full inliner and prune unused code
-		"xa[r]cE"                      // Turn into SSA once more and share subexpressions
+		"x[sc] TtnDu"                  // Perform structural simplification
+		"vi"                           // Run full inliner
+		"xarcE"                        // Turn into SSA once more and share subexpressions
 
-		"jul[j] O";                    // Join expressions and prune unused code
+		"julj O";                      // Join expressions and prune unused code
 
 	static char constexpr DefaultSSACFGYulOptimiserCleanupSteps[] = "mu";
 
