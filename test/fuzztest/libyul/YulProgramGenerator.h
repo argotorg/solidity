@@ -189,6 +189,13 @@ struct GeneratorStatistics
 
 fuzztest::Domain<std::vector<Instruction>> instructionsDomain();
 
+struct GeneratorOptions
+{
+	/// Access storage and memory only through location variables, not expressions like `add(v0, 32)`, so that
+	/// accesses keep sharing names after the ExpressionSplitter.
+	bool addressThroughVariables = false;
+};
+
 /// Turns a list of instructions into a Yul program, adding to @a _statistics what it produced, if given.
 ///
 /// Locations (v0, v1, ...) address storage and memory, data variables (d0, d1, ...) hold what was loaded.
@@ -210,7 +217,8 @@ fuzztest::Domain<std::vector<Instruction>> instructionsDomain();
 ///   }
 std::string buildProgram(
 	std::vector<Instruction> const& _instructions,
-	GeneratorStatistics* _statistics = nullptr
+	GeneratorStatistics* _statistics = nullptr,
+	GeneratorOptions const& _options = {}
 );
 
 /// The calldata of one run, as the value of each 32-byte word, not as the bytes themselves; toCalldata encodes it.
