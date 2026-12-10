@@ -3210,6 +3210,7 @@ std::string FunctionType::richIdentifier() const
 	case Kind::ABIEncodeWithSignature: id += "abiencodewithsignature"; break;
 	case Kind::ABIDecode: id += "abidecode"; break;
 	case Kind::BlobHash: id += "blobhash"; break;
+	case Kind::SetSelfDelegate: id += "setselfdelegate"; break;
 	case Kind::MetaType: id += "metatype"; break;
 	case Kind::ERC7201: id += "erc7201"; break;
 	}

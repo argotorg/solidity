@@ -65,7 +65,8 @@ int magicVariableToID(std::string const& _name)
 		{"type", -27},
 		{"this", -28},
 		{"blobhash", -29},
-		{"erc7201", -30}
+		{"erc7201", -30},
+		{"setselfdelegate", -31}
 	};
 
 	if (auto id = magicVariables.find(_name); id != magicVariables.end())
@@ -117,6 +118,20 @@ inline std::vector<std::shared_ptr<MagicVariableDeclaration const>> constructMag
 	if (_evmVersion >= langutil::EVMVersion::cancun())
 		magicVariableDeclarations.push_back(
 			magicVarDecl("blobhash", TypeProvider::function(strings{"uint256"}, strings{"bytes32"}, FunctionType::Kind::BlobHash, StateMutability::View))
+		);
+
+	// Keep the name available to user code before the opcode is introduced.
+	if (_evmVersion.hasSelfDelegate())
+		magicVariableDeclarations.push_back(
+			magicVarDecl(
+				"setselfdelegate",
+				TypeProvider::function(
+					strings{"address"},
+					strings{},
+					FunctionType::Kind::SetSelfDelegate,
+					StateMutability::NonPayable
+				)
+			)
 		);
 
 	return magicVariableDeclarations;

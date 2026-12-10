@@ -1100,6 +1100,12 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 				m_context << Instruction::BLOBHASH;
 			break;
 		}
+		case FunctionType::Kind::SetSelfDelegate:
+		{
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context << Instruction::SETSELFDELEGATE;
+			break;
+		}
 		case FunctionType::Kind::AddMod:
 		case FunctionType::Kind::MulMod:
 		{
