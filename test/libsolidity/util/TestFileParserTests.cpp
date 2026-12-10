@@ -883,7 +883,36 @@ BOOST_AUTO_TEST_CASE(call_arguments_colon)
 		// h256():
 		// -> 1
 	)";
-	BOOST_REQUIRE_THROW(parse(source), TestParserError);
+	auto const calls = parse(source);
+	BOOST_REQUIRE_EQUAL(calls.size(), 1);
+	testFunctionCall(
+		calls.at(0),
+		Mode::MultiLine,
+		"h256()",
+		false,
+		bytes{},
+		fmt::encodeArgs(1)
+	);
+}
+
+BOOST_AUTO_TEST_CASE(call_arguments_empty_with_ether_value)
+{
+	char const* source = R"(
+		// deposit(bytes,bytes,bytes,bytes32), 32 ether: -> FAILURE # Empty input #
+	)";
+	auto const calls = parse(source);
+	BOOST_REQUIRE_EQUAL(calls.size(), 1);
+	testFunctionCall(
+		calls.at(0),
+		Mode::SingleLine,
+		"deposit(bytes,bytes,bytes,bytes32)",
+		true,
+		bytes{},
+		bytes{},
+		{exp256(u256(10), u256(18)) * 32, FunctionValueUnit::Ether},
+		"",
+		" Empty input "
+	);
 }
 
 BOOST_AUTO_TEST_CASE(call_arguments_newline_colon)
