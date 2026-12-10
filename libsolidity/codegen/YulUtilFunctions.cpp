@@ -26,6 +26,8 @@
 #include <libsolidity/codegen/CompilerUtils.h>
 #include <libsolidity/codegen/ir/IRVariable.h>
 
+#include <libevmasm/FrameTransactionParams.h>
+
 #include <libsolutil/CommonData.h>
 #include <libsolutil/FunctionSelector.h>
 #include <libsolutil/Whiskers.h>
@@ -4945,6 +4947,24 @@ std::string YulUtilFunctions::externalCodeFunction()
 			}
 		)")
 		("functionName", functionName)
+		("allocateArray", allocateMemoryArrayFunction(*TypeProvider::bytesMemory()))
+		.render();
+	});
+}
+
+std::string YulUtilFunctions::frameDataFunction()
+{
+	std::string const functionName = "frame_data";
+	return m_functionCollector.createFunction(functionName, [&]() {
+		return Whiskers(R"(
+			function <functionName>(index) -> data {
+				let length := frameparam(index, <dataLength>)
+				data := <allocateArray>(length)
+				framedatacopy(add(data, 32), 0, length, index)
+			}
+		)")
+		("functionName", functionName)
+		("dataLength", std::to_string(static_cast<unsigned>(evmasm::FrameParam::DataLength)))
 		("allocateArray", allocateMemoryArrayFunction(*TypeProvider::bytesMemory()))
 		.render();
 	});

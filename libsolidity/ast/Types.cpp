@@ -3210,6 +3210,11 @@ std::string FunctionType::richIdentifier() const
 	case Kind::ABIEncodeWithSignature: id += "abiencodewithsignature"; break;
 	case Kind::ABIDecode: id += "abidecode"; break;
 	case Kind::BlobHash: id += "blobhash"; break;
+	case Kind::TxFrameParam: id += "txframeparam"; break;
+	case Kind::TxFrameDataWord: id += "txframedataword"; break;
+	case Kind::TxFrameData: id += "txframedata"; break;
+	case Kind::TxHasClaim: id += "txhasclaim"; break;
+	case Kind::TxApprove: id += "txapprove"; break;
 	case Kind::SetSelfDelegate: id += "setselfdelegate"; break;
 	case Kind::MetaType: id += "metatype"; break;
 	case Kind::ERC7201: id += "erc7201"; break;
@@ -4293,10 +4298,29 @@ MemberList::MemberMap MagicType::nativeMembers(ASTNode const*) const
 			{"sig", TypeProvider::fixedBytes(4)}
 		});
 	case Kind::Transaction:
-		return MemberList::MemberMap({
+	{
+		MemberList::MemberMap members{
 			{"origin", TypeProvider::address()},
 			{"gasprice", TypeProvider::uint256()}
-		});
+		};
+		for (TransactionMember const& member: transactionMembers())
+			if (member.function)
+				members.emplace_back(
+					member.name.c_str(),
+					TypeProvider::function(
+						member.parameterTypes,
+						member.resultType.empty() ? strings{} : strings{member.resultType},
+						*member.function,
+						member.mutability
+					)
+				);
+			else
+				members.emplace_back(
+					member.name.c_str(),
+					TypeProvider::fromElementaryTypeName(member.resultType)
+				);
+		return members;
+	}
 	case Kind::ABI:
 		return MemberList::MemberMap({
 			{"encode", TypeProvider::function(

@@ -21,6 +21,7 @@ set(sources
 	Exceptions.h
 	ExpressionClasses.cpp
 	ExpressionClasses.h
+	FrameTransactionParams.h
 	GasMeter.cpp
 	GasMeter.h
 	Inliner.cpp

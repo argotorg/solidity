@@ -2977,6 +2977,24 @@ MemberList::Member TypeChecker::resolveOverloads(MemberAccess const& _memberAcce
 		}
 	}
 
+	if (
+		auto const* magicType = dynamic_cast<MagicType const*>(owningObjectType);
+		magicType && magicType->kind() == MagicType::Kind::Transaction
+	)
+		if (
+			auto const* member = MagicType::transactionMember(memberName);
+			member && !m_evmVersion.hasOpcode(member->instruction)
+		)
+		{
+			std::string const message = fmt::format(
+				R"("{}" is not supported by the VM version.)", memberName
+			);
+			ErrorId const error = 5214_error;
+			if (possibleMembers.size() != 1)
+				m_errorReporter.fatalTypeError(error, _memberAccess.location(), message);
+			m_errorReporter.typeError(error, _memberAccess.location(), message);
+		}
+
 	if (possibleMembers.empty())
 	{
 		auto [errorID, errorMsg] = diagnoseUnresolvedMemberAccess(_memberAccess, possibleMemberCountBeforeOverloading);
@@ -3371,8 +3389,8 @@ bool TypeChecker::visit(MemberAccess const& _memberAccess)
 			break;
 		}
 		// Empty cases.
-		case MagicType::Kind::Message:
 		case MagicType::Kind::Transaction:
+		case MagicType::Kind::Message:
 		case MagicType::Kind::Error:
 			break;
 		}
