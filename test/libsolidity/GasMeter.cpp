@@ -441,6 +441,32 @@ BOOST_AUTO_TEST_CASE(
 	testRunTimeGas("overlap_full()", {encodeArgs()});
 }
 
+BOOST_AUTO_TEST_CASE(dupn_swapn_gas)
+{
+	// DUPN and SWAPN cost 3 gas, the same as DUP1-16 and SWAP1-16 (https://eips.ethereum.org/EIPS/eip-8024).
+	EVMVersion const amsterdam = EVMVersion::amsterdam();
+	for (size_t depth: {1u, 16u, 17u, 100u, 235u})
+	{
+		BOOST_CHECK_EQUAL(GasMeter::dupGas(depth, amsterdam), 3);
+		BOOST_CHECK_EQUAL(GasMeter::swapGas(depth, amsterdam), 3);
+	}
+
+	// Depths that cannot be encoded.
+	BOOST_CHECK_THROW(GasMeter::dupGas(236, amsterdam), InternalCompilerError);
+	BOOST_CHECK_THROW(GasMeter::swapGas(236, amsterdam), InternalCompilerError);
+	// Depths above 16 are not available before Amsterdam.
+	BOOST_CHECK_THROW(GasMeter::dupGas(17, EVMVersion::osaka()), InternalCompilerError);
+	BOOST_CHECK_THROW(GasMeter::swapGas(17, EVMVersion::osaka()), InternalCompilerError);
+
+	GasMeter meter(std::make_shared<KnownState>(), amsterdam);
+	for (AssemblyItem const& item: {AssemblyItem::dup(17), AssemblyItem::swap(17), AssemblyItem::dup(235), AssemblyItem::swap(235)})
+	{
+		GasMeter::GasConsumption const gas = meter.estimateMax(item);
+		BOOST_CHECK(!gas.isInfinite);
+		BOOST_CHECK_EQUAL(gas.value, 3);
+	}
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 }
