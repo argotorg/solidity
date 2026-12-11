@@ -471,7 +471,7 @@ Input Description
         //   evm.deployedBytecode* - Deployed bytecode (has all the options that evm.bytecode has)
         //   evm.deployedBytecode.immutableReferences - Map from AST ids to bytecode ranges that reference immutables
         //   evm.methodIdentifiers - The list of function hashes
-        //   evm.gasEstimates - Function gas estimates
+        //   evm.gasEstimates - Function gas estimates. Deprecated and scheduled to be removed in a future release.
         //
         // Global level (needs "*" as file name and "*" as contract name):
         //   ethdebug.resources - Global ethdebug type and pointer tables (ethdebug/format/info/resources schema, Solidity input only) (experimental)
