@@ -365,6 +365,5 @@ bool solidity::evmasm::isValidImmediateData(Instruction _inst, u256 const& _imme
 {
 	if (_inst == Instruction::SWAPN || _inst == Instruction::DUPN)
 		return _immediate <= std::numeric_limits<uint8_t>::max() && isValidDupSwapNImmediate(static_cast<uint8_t>(_immediate));
-	else
-		return true;
+	return true;
 }
