@@ -168,7 +168,7 @@ schema::Type TypeRegistry::buildTypeDocument(Type const& _canonicalType)
 	case Type::Category::FixedBytes:
 	{
 		auto const& bytesType = dynamic_cast<FixedBytesType const&>(_canonicalType);
-		return schema::Type{schema::Type::Bytes{.size = schema::data::Unsigned{bytesType.numBytes()}}};
+		return schema::Type{schema::Type::Bytes{.size = bytesType.numBytes()}};
 	}
 	case Type::Category::Array:
 	{
@@ -181,8 +181,8 @@ schema::Type TypeRegistry::buildTypeDocument(Type const& _canonicalType)
 		if (!arrayType.isDynamicallySized())
 			count = schema::data::Unsigned{schema::data::HexValue{toCompactBigEndian(arrayType.length(), 1)}};
 		return schema::Type{schema::Type::Array{
-			.contains = registerAndWrapType(std::nullopt, *arrayType.baseType()),
-			.count = std::move(count),
+			registerAndWrapType(std::nullopt, *arrayType.baseType()),
+			std::move(count),
 		}};
 	}
 	case Type::Category::Contract:

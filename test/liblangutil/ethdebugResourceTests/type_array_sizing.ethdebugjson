@@ -1,0 +1,13 @@
+{
+    "t_array_dynamic": {"kind": "array", "contains": {"type": {"kind": "bool"}}},
+    "t_array_fixed": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": 3},
+    "t_array_fixed_hex": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": "0x02"},
+    "t_array_uint64_max": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": 18446744073709551615},
+    "t_array_uint256_max": {
+        "kind": "array",
+        "contains": {"type": {"kind": "bool"}},
+        "count": "0x00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+}
+// ----
+// Input and output are identical.

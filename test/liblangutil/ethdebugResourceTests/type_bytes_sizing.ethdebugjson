@@ -1,0 +1,7 @@
+{
+    "t_bytes": {"kind": "bytes"},
+    "t_bytes1": {"kind": "bytes", "size": 1},
+    "t_bytes32": {"kind": "bytes", "size": 32}
+}
+// ----
+// Input and output are identical.
