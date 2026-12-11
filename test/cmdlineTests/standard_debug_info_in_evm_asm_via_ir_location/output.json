@@ -77,31 +77,31 @@ stop
 sub_0: assembly {
         /* \"C\":79:503  contract C... */
       mstore(0x40, 0x80)
-      jumpi(tag_2, gt(calldatasize, 0x03))
+      jumpi(tag_26, callvalue)
+      jumpi(tag_4, gt(calldatasize, 0x03))
       0x00
       dup1
       revert
-    tag_2:
+    tag_4:
       shr(0xe0, calldataload(0x00))
       dup1
       0x26121ff0
       eq
-      tag_4
+      tag_6
       jumpi
       dup1
       0x793816ec
       eq
-      tag_6
+      tag_8
       jumpi
       0x9942ec6f
       eq
-      tag_8
+      tag_10
       jumpi
       0x00
       dup1
       revert
-    tag_8:
-      jumpi(tag_26, callvalue)
+    tag_10:
       jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
       sload(0x00)
       sub(shl(0xff, 0x01), 0x01)
@@ -263,8 +263,7 @@ sub_0: assembly {
         /* \"C\":120:122  41 */
       revert
         /* \"C\":79:503  contract C... */
-    tag_6:
-      jumpi(tag_26, callvalue)
+    tag_8:
       jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
       0x20
       sload(0x00)
@@ -273,8 +272,7 @@ sub_0: assembly {
       dup2
       mstore
       return
-    tag_4:
-      jumpi(tag_26, callvalue)
+    tag_6:
       jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
         /* \"C\":326:334  immutVar */
       immutable(\"0xe4b1702d9298fee62dfeccc57d322a463ad55ca201256d01f62b45b2e1c21c10\")
@@ -423,31 +421,31 @@ stop
 sub_0: assembly {
         /* \"D\":91:181  contract D is C(3)... */
       mstore(0x40, 0x80)
-      jumpi(tag_2, gt(calldatasize, 0x03))
+      jumpi(tag_26, callvalue)
+      jumpi(tag_4, gt(calldatasize, 0x03))
       0x00
       dup1
       revert
-    tag_2:
+    tag_4:
       shr(0xe0, calldataload(0x00))
       dup1
       0x26121ff0
       eq
-      tag_4
+      tag_6
       jumpi
       dup1
       0x793816ec
       eq
-      tag_6
+      tag_8
       jumpi
       0x9942ec6f
       eq
-      tag_8
+      tag_10
       jumpi
       0x00
       dup1
       revert
-    tag_8:
-      jumpi(tag_26, callvalue)
+    tag_10:
       jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
       sload(0x00)
       sub(shl(0xff, 0x01), 0x01)
@@ -609,8 +607,7 @@ sub_0: assembly {
         /* \"C\":120:122  41 */
       revert
         /* \"D\":91:181  contract D is C(3)... */
-    tag_6:
-      jumpi(tag_26, callvalue)
+    tag_8:
       jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
       0x20
       sload(0x00)
@@ -619,8 +616,7 @@ sub_0: assembly {
       dup2
       mstore
       return
-    tag_4:
-      jumpi(tag_26, callvalue)
+    tag_6:
       jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
         /* \"C\":326:334  immutVar */
       immutable(\"0xe4b1702d9298fee62dfeccc57d322a463ad55ca201256d01f62b45b2e1c21c10\")

@@ -14,14 +14,14 @@ contract C {
 }
 // ----
 // constructor() ->
-// gas irOptimized: 70908
-// gas irOptimized code: 94400
+// gas irOptimized: 70704
+// gas irOptimized code: 91400
 // gas legacy: 82688
 // gas legacy code: 153800
 // gas legacyOptimized: 69675
 // gas legacyOptimized code: 79200
-// gas ssaCFGOptimized: 70547
-// gas ssaCFGOptimized code: 92800
+// gas ssaCFGOptimized: 70343
+// gas ssaCFGOptimized code: 89800
 // initCode() -> 0x20, 0
 // f() -> true
 // g() -> 0

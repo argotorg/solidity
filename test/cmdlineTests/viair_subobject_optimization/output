@@ -105,17 +105,17 @@ stop
 sub_0: assembly {
         /* "input.sol":669:772  contract D {... */
       0x80
-      jumpi(tag_1, gt(calldatasize, 0x03))
-      0x00
-      dup1
-      revert
-    tag_1:
-      jumpi(tag_3, eq(0x26121ff0, shr(0xe0, calldataload(0x00))))
+      jumpi(tag_7, callvalue)
+      jumpi(tag_3, gt(calldatasize, 0x03))
       0x00
       dup1
       revert
     tag_3:
-      jumpi(tag_7, callvalue)
+      jumpi(tag_5, eq(0x26121ff0, shr(0xe0, calldataload(0x00))))
+      0x00
+      dup1
+      revert
+    tag_5:
       jumpi(tag_7, slt(add(not(0x03), calldatasize), 0x00))
         /* "input.sol":745:765  type(C).creationCode */
       dataSize(sub_0)

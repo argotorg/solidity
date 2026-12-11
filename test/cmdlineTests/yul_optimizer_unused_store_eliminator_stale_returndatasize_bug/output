@@ -16,11 +16,11 @@ object "C_19" {
         code {
             {
                 mstore(64, 128)
+                if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
                     switch shr(224, calldataload(0))
                     case 0x26121ff0 {
-                        if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         mstore(0, shl(225, 0x51616b33))
                         pop(staticcall(gas(), address(), 0, 4, 0, 0))
@@ -37,7 +37,6 @@ object "C_19" {
             }
             function external_fun_e1()
             {
-                if callvalue() { revert(0, 0) }
                 if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                 let memPos := mload(64)
                 mstore(memPos, 0x01)
@@ -45,7 +44,6 @@ object "C_19" {
             }
             function external_fun_e()
             {
-                if callvalue() { revert(0, 0) }
                 if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                 return(0, 0)
             }

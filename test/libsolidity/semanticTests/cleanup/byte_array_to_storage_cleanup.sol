@@ -28,16 +28,16 @@ contract C {
 // compileViaYul: also
 // ----
 // constructor() ->
-// gas irOptimized: 82570
-// gas irOptimized code: 363400
+// gas irOptimized: 81497
+// gas irOptimized code: 350000
 // gas legacy: 101811
 // gas legacy code: 608200
 // gas legacyOptimized: 85196
 // gas legacyOptimized code: 394800
-// gas ssaCFGOptimized: 79795
-// gas ssaCFGOptimized code: 330600
+// gas ssaCFGOptimized: 78874
+// gas ssaCFGOptimized code: 318800
 // h() -> 0x20, 0x40, 0x00, 0
 // ~ emit ev(uint256[],uint256): 0x40, 0x21, 0x02, 0x00, 0x00
 // g() -> 0x20, 0x40, 0, 0x00
 // f(bytes): 0x20, 33, 0, -1 -> 0x20, 0x22, 0, 0xff00000000000000000000000000000000000000000000000000000000000000
-// gas irOptimized: 54114
+// gas irOptimized: 54053

@@ -15,11 +15,11 @@ object "D_12" {
         code {
             {
                 /// @src 0:82:175  "contract D {..."
+                if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
                     if eq(0x26121ff0, shr(224, calldataload(0)))
                     {
-                        if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         return(0, 0)
                     }

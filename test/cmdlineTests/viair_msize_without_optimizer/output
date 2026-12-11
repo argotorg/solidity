@@ -38,32 +38,47 @@ stop
 
 sub_0: assembly {
       mstore(0x40, 0x80)
-      jumpi(tag_10, iszero(gt(calldatasize, 0x03)))
+      jumpi(tag_10, iszero(callvalue))
       tag_11
-      calldataload(0x00)
-      tag_1
+      tag_2
       jump	// in
     tag_11:
+    tag_10:
+      jumpi(tag_12, iszero(gt(calldatasize, 0x03)))
+      tag_13
+      calldataload(0x00)
+      tag_3
+      jump	// in
+    tag_13:
       dup1
       0x26121ff0
       dup2
       sub
-      tag_12
-      jumpi
       tag_14
+      jumpi
+      tag_16
       tag_7
       jump	// in
+    tag_16:
     tag_14:
+      pop
+      pop
     tag_12:
-      pop
-      pop
-    tag_10:
-      tag_15
+      tag_17
       tag_8
       jump	// in
-    tag_15:
-      jump(tag_16)
+    tag_17:
+      jump(tag_18)
     tag_1:
+      0x00
+      mload(0x40)
+      swap1
+      pop
+      swap1
+      jump	// out
+    tag_2:
+      revert(0x00, 0x00)
+    tag_3:
       0x00
       dup2
       0xe0
@@ -74,15 +89,6 @@ sub_0: assembly {
       swap1
       pop
       jump	// out
-    tag_2:
-      0x00
-      mload(0x40)
-      swap1
-      pop
-      swap1
-      jump	// out
-    tag_3:
-      revert(0x00, 0x00)
     tag_4:
       revert(0x00, 0x00)
     tag_5:
@@ -92,13 +98,13 @@ sub_0: assembly {
       sub
       slt
       iszero
-      tag_22
+      tag_24
       jumpi
-      tag_23
+      tag_25
       tag_4
       jump	// in
-    tag_23:
-    tag_22:
+    tag_25:
+    tag_24:
       pop
       pop
       jump	// out
@@ -114,12 +120,6 @@ sub_0: assembly {
       pop
       jump	// out
     tag_7:
-      jumpi(tag_26, iszero(callvalue))
-      tag_27
-      tag_3
-      jump	// in
-    tag_27:
-    tag_26:
       tag_28
       calldatasize
       0x04
@@ -131,7 +131,7 @@ sub_0: assembly {
       jump	// in
     tag_29:
       tag_30
-      tag_2
+      tag_1
       jump	// in
     tag_30:
       tag_31
@@ -167,7 +167,7 @@ sub_0: assembly {
       pop
       pop
       jump	// out
-    tag_16:
+    tag_18:
 
     auxdata: <AUXDATA REMOVED>
 }
@@ -196,6 +196,10 @@ object "C_7" {
     object "C_7_deployed" {
         code {
             mstore(64, memoryguard(128))
+            if callvalue()
+            {
+                revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb()
+            }
             if gt(calldatasize(), 3)
             {
                 let selector := shift_right_224_unsigned(calldataload(0))
@@ -204,12 +208,12 @@ object "C_7" {
                 default { }
             }
             revert_error_42b3090547df1d2001c96683413b8cf91c1b902ef5e3cb8d9f6f304cf7446f74()
-            function shift_right_224_unsigned(value) -> newValue
-            { newValue := shr(224, value) }
             function allocate_unbounded() -> memPtr
             { memPtr := mload(64) }
             function revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb()
             { revert(0, 0) }
+            function shift_right_224_unsigned(value) -> newValue
+            { newValue := shr(224, value) }
             function revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b()
             { revert(0, 0) }
             function abi_decode_tuple_(headStart, dataEnd)
@@ -223,10 +227,6 @@ object "C_7" {
             { tail := add(headStart, 0) }
             function external_fun_f_6()
             {
-                if callvalue()
-                {
-                    revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb()
-                }
                 abi_decode_tuple_(4, calldatasize())
                 fun_f_6()
                 let memPos := allocate_unbounded()

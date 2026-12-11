@@ -156,4 +156,20 @@ std::optional<u256> erc7201CompileTimeValue(FunctionCall const& _erc7201Call)
 	solAssert(baseSlot <= std::numeric_limits<u256>::max());
 	return u256(baseSlot);
 }
+
+bool hasPayableFunctions(ContractDefinition const& _contract)
+{
+	if (_contract.receiveFunction())
+		return true;
+
+	if (FunctionDefinition const* fallback = _contract.fallbackFunction(); fallback && fallback->isPayable())
+		return true;
+
+	for (auto const& it: _contract.interfaceFunctionList())
+		if (it.second->isPayable())
+			return true;
+
+	return false;
+}
+
 }

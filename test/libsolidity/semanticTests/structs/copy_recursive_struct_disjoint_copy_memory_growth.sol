@@ -106,7 +106,7 @@ contract C {
 // gas legacyOptimized: 119205
 // gas ssaCFGOptimized: 117542
 // copyViaPointer() -> 0, 8
-// gas irOptimized: 106570
+// gas irOptimized: 106543
 // gas legacy: 116430
 // gas legacyOptimized: 107071
 // gas ssaCFGOptimized: 106167

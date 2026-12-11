@@ -48,14 +48,14 @@ contract test {
 }
 // ----
 // constructor()
-// gas irOptimized: 170574
-// gas irOptimized code: 1577200
+// gas irOptimized: 169847
+// gas irOptimized code: 1568200
 // gas legacy: 195206
 // gas legacy code: 1999000
 // gas legacyOptimized: 168857
 // gas legacyOptimized code: 1556200
-// gas ssaCFGOptimized: 164589
-// gas ssaCFGOptimized code: 1506200
+// gas ssaCFGOptimized: 163987
+// gas ssaCFGOptimized code: 1497200
 // div(uint256,uint256): 3141592653589793238, 88714123 -> 35412542528203691288251815328
 // gas irOptimized: 21909
 // gas legacy: 22475
