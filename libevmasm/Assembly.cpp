@@ -106,6 +106,9 @@ std::map<std::string, std::shared_ptr<std::string const>> Assembly::s_sharedSour
 
 AssemblyItem const& Assembly::append(AssemblyItem _i)
 {
+	// DUPN/SWAPN are not Yul builtins, so AsmAnalyzer cannot reject them for older EVM versions.
+	// They are chosen by AssemblyItem::swap()/dup() based on depth alone, and this is the first
+	// place where the EVM version is known.
 	solAssert(m_evmVersion.hasDupSwapN() || (_i.type() != SwapN && _i.type() != DupN));
 
 	assertThrow(m_deposit >= 0, AssemblyException, "Stack underflow.");
