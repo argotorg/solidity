@@ -1,0 +1,11 @@
+{
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Assembly import error: Invalid depth for instruction 'DUPN'.",
+            "message": "Assembly import error: Invalid depth for instruction 'DUPN'.",
+            "severity": "error",
+            "type": "Exception"
+        }
+    ]
+}

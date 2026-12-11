@@ -1,0 +1,70 @@
+{
+    "contracts": {
+        "A": {
+            "": {
+                "evm": {
+                    "assembly": "    /* \"<stdin>\":0:10   */
+  dupn(17)
+  dupn(235)
+  swapn(144)
+  swapn(145)
+  pop
+  pop
+",
+                    "bytecode": {
+                        "object": "<BYTECODE REMOVED>",
+                        "opcodes":"<OPCODES REMOVED>",
+                        "sourceMap":"<SOURCEMAP REMOVED>"
+                    },
+                    "legacyAssembly": {
+                        ".code": [
+                            {
+                                "begin": 0,
+                                "end": 10,
+                                "name": "DUPN",
+                                "source": 0,
+                                "value": "17"
+                            },
+                            {
+                                "begin": 0,
+                                "end": 10,
+                                "name": "DUPN",
+                                "source": 0,
+                                "value": "235"
+                            },
+                            {
+                                "begin": 0,
+                                "end": 10,
+                                "name": "SWAPN",
+                                "source": 0,
+                                "value": "144"
+                            },
+                            {
+                                "begin": 0,
+                                "end": 10,
+                                "name": "SWAPN",
+                                "source": 0,
+                                "value": "145"
+                            },
+                            {
+                                "begin": 0,
+                                "end": 10,
+                                "name": "POP",
+                                "source": 0
+                            },
+                            {
+                                "begin": 0,
+                                "end": 10,
+                                "name": "POP",
+                                "source": 0
+                            }
+                        ],
+                        "sourceList": [
+                            "<stdin>"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}
