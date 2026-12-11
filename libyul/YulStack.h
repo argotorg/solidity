@@ -75,14 +75,6 @@ public:
 		AnalysisSuccessful
 	};
 
-	YulStack():
-		YulStack(
-			langutil::EVMVersion{},
-			solidity::frontend::OptimiserSettings::none(),
-			langutil::DebugInfoSelection::Default()
-		)
-	{}
-
 	YulStack(
 		langutil::EVMVersion _evmVersion,
 		solidity::frontend::OptimiserSettings _optimiserSettings,

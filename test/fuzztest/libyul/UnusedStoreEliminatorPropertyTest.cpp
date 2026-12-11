@@ -170,7 +170,7 @@ void checkRemovedStoresUnobservable(
 	std::vector<CalldataWords> const& _calldataWordsPerRun
 )
 {
-	YulStack stack;
+	YulStack stack{langutil::EVMVersion::current(), frontend::OptimiserSettings::none(), langutil::DebugInfoSelection::Default()};
 	ASSERT_TRUE(stack.parseAndAnalyze("source", _source)) << _source;
 	std::shared_ptr<Object const> const object = stack.parserResult();
 	ASSERT_TRUE(object && object->hasCode() && object->analysisInfo) << _source;

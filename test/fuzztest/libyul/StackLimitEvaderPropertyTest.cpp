@@ -412,7 +412,7 @@ static void RelocationPreservesProgramBehaviour(FuzzInput const& _input)
 
 	static auto constexpr printAst = [](Dialect const& _dialect, Block const& _root) { return AsmPrinter{_dialect}(_root); };
 
-	YulStack yulStack;
+	YulStack yulStack{langutil::EVMVersion::current(), frontend::OptimiserSettings::none(), langutil::DebugInfoSelection::Default()};
 	ASSERT_TRUE(yulStack.parseAndAnalyze("source", source)) << source;
 	std::shared_ptr<Object const> const object = yulStack.parserResult();
 	ASSERT_TRUE(object && object->hasCode()) << yulStack.print();

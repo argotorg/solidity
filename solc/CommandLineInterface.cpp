@@ -1264,13 +1264,16 @@ void CommandLineInterface::assembleYul()
 	std::map<std::string, yul::MachineAssemblyObject> objects;
 	for (auto const& [sourceUnitName, yulSource]: m_fileReader.sourceUnits())
 	{
-		auto& stack = yulStacks[sourceUnitName] = yul::YulStack(
+		auto [it, inserted] = yulStacks.try_emplace(
+			sourceUnitName,
 			m_options.output.evmVersion,
 			m_options.optimiserSettings(),
 			m_options.output.debugInfoSelection.has_value() ?
 				m_options.output.debugInfoSelection.value() :
 				DebugInfoSelection::Default()
 		);
+		solAssert(inserted);
+		auto& stack = it->second;
 
 		successful = successful && stack.parseAndAnalyze(sourceUnitName, yulSource);
 		if (!successful)
@@ -1319,7 +1322,7 @@ void CommandLineInterface::assembleYul()
 
 	for (auto const& [sourceUnitName, yulSource]: m_fileReader.sourceUnits())
 	{
-		yul::YulStack const& stack = yulStacks[sourceUnitName];
+		yul::YulStack const& stack = yulStacks.at(sourceUnitName);
 		yul::MachineAssemblyObject const& object = objects[sourceUnitName];
 
 		std::string machine = "EVM";
