@@ -55,8 +55,7 @@ namespace
 std::optional<Error> parseAndReturnFirstError(
 	std::string const& _source,
 	bool _assemble = false,
-	bool _allowWarnings = true,
-	YulStack::Machine _machine = YulStack::Machine::EVM
+	bool _allowWarnings = true
 )
 {
 	YulStack stack(
@@ -66,7 +65,7 @@ std::optional<Error> parseAndReturnFirstError(
 	);
 	bool success = stack.parseAndAnalyze("", _source);
 	if (success && _assemble)
-		stack.assemble(_machine);
+		stack.assemble();
 	std::shared_ptr<Error const> error;
 	for (auto const& e: stack.errors())
 	{
@@ -89,17 +88,16 @@ std::optional<Error> parseAndReturnFirstError(
 bool successParse(
 	std::string const& _source,
 	bool _assemble = false,
-	bool _allowWarnings = true,
-	YulStack::Machine _machine = YulStack::Machine::EVM
+	bool _allowWarnings = true
 )
 {
-	return !parseAndReturnFirstError(_source, _assemble, _allowWarnings, _machine);
+	return !parseAndReturnFirstError(_source, _assemble, _allowWarnings);
 }
 
 bool successAssemble(std::string const& _source, bool _allowWarnings = true)
 {
 	return
-		successParse(_source, true, _allowWarnings, YulStack::Machine::EVM);
+		successParse(_source, true, _allowWarnings);
 }
 
 Error expectError(

@@ -45,7 +45,7 @@ void SyntaxTest::parseAndAnalyze()
 	{
 		// Assemble the object so that we can test CodeGenerationErrors too.
 		yulStack.optimize();
-		yulStack.assemble(YulStack::Machine::EVM);
+		yulStack.assemble();
 	}
 	for (auto const& error: yulStack.errors())
 	{

@@ -230,19 +230,14 @@ void YulStack::reparse()
 	// locations and fewer warnings.
 }
 
-MachineAssemblyObject YulStack::assemble(Machine _machine, bool _viaSSACFG)
+MachineAssemblyObject YulStack::assemble(bool _viaSSACFG)
 {
 	yulAssert(m_stackState >= AnalysisSuccessful);
 	yulAssert(m_parserResult, "");
 	yulAssert(m_parserResult->hasCode(), "");
 	yulAssert(m_parserResult->analysisInfo, "");
 
-	switch (_machine)
-	{
-	case Machine::EVM:
-		return assembleWithDeployed({}, _viaSSACFG).first;
-	}
-	unreachable();
+	return assembleWithDeployed({}, _viaSSACFG).first;
 }
 
 std::pair<MachineAssemblyObject, MachineAssemblyObject>

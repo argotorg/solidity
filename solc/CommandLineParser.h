@@ -208,14 +208,6 @@ struct CommandLineOptions
 		CompilerStack::State stopAfter = CompilerStack::State::CompilationSuccessful;
 	} output;
 
-	struct Assembly
-	{
-		bool operator==(Assembly const&) const noexcept = default;
-		bool operator!=(Assembly const&) const noexcept = default;
-
-		yul::YulStack::Machine targetMachine = yul::YulStack::Machine::EVM;
-	} assembly;
-
 	struct Linker
 	{
 		bool operator==(Linker const&) const noexcept = default;

@@ -271,13 +271,13 @@ BOOST_AUTO_TEST_CASE(via_ir_options)
 
 BOOST_AUTO_TEST_CASE(assembly_mode_options)
 {
-	static std::vector<std::tuple<std::vector<std::string>, YulStack::Machine>> const allowedCombinations = {
-		{{"--machine=evm", "--yul-dialect=evm", "--strict-assembly"}, YulStack::Machine::EVM},
-		{{"--machine=evm", "--strict-assembly"}, YulStack::Machine::EVM},
-		{{"--strict-assembly"}, YulStack::Machine::EVM},
+	static std::vector<std::vector<std::string>> const allowedCombinations = {
+		{"--machine=evm", "--yul-dialect=evm", "--strict-assembly"},
+		{"--machine=evm", "--strict-assembly"},
+		{"--strict-assembly"},
 	};
 
-	for (auto const& [assemblyOptions, expectedMachine]: allowedCombinations)
+	for (auto const& assemblyOptions: allowedCombinations)
 	{
 		std::vector<std::string> commandLine = {
 			"solc",
@@ -338,7 +338,6 @@ BOOST_AUTO_TEST_CASE(assembly_mode_options)
 		expectedOptions.output.revertStrings = RevertStrings::Strip;
 		expectedOptions.output.debugInfoSelection = DebugInfoSelection::fromString("location");
 		expectedOptions.formatting.json = JsonFormat {JsonFormat::Pretty, 1};
-		expectedOptions.assembly.targetMachine = expectedMachine;
 		expectedOptions.linker.libraries = {
 			{"dir1/file1.sol:L", h160("1234567890123456789012345678901234567890")},
 			{"dir2/file2.sol:L", h160("1111122222333334444455555666667777788888")},
