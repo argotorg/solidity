@@ -1103,6 +1103,19 @@ BOOST_AUTO_TEST_CASE(cli_no_output)
 	BOOST_REQUIRE(result.success);
 }
 
+BOOST_AUTO_TEST_CASE(cli_machine_option_deprecated)
+{
+	std::string const deprecationWarning = "Warning: The --machine option is deprecated and will be removed in the future.\n";
+
+	OptionsReaderAndMessages resultWithMachine = runCLI({"solc", "--no-color", "--strict-assembly", "--machine", "evm", "-"}, "{}");
+	BOOST_TEST(resultWithMachine.success);
+	BOOST_TEST(resultWithMachine.stderrContent.find(deprecationWarning) != std::string::npos);
+
+	OptionsReaderAndMessages resultWithoutMachine = runCLI({"solc", "--no-color", "--strict-assembly", "-"}, "{}");
+	BOOST_TEST(resultWithoutMachine.success);
+	BOOST_TEST(resultWithoutMachine.stderrContent.find(deprecationWarning) == std::string::npos);
+}
+
 BOOST_AUTO_TEST_CASE(standard_json_include_paths)
 {
 	TemporaryDirectory tempDir({"base/", "include/", "lib/nested/"}, TEST_CASE_NAME);

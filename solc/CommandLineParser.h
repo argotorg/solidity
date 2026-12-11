@@ -267,6 +267,7 @@ struct CommandLineOptions
 	} modelChecker;
 
 	bool experimental = false;
+	bool machineOptionUsed = false;
 };
 
 /// Parses the command-line arguments and produces a filled-out CommandLineOptions structure.

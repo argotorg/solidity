@@ -679,7 +679,7 @@ General Information)").c_str(),
 		(
 			g_strMachine.c_str(),
 			po::value<std::string>()->value_name(util::joinHumanReadable(g_machineArgs, ",")),
-			"Target machine in assembly or Yul mode."
+			"Deprecated. Target machine in assembly or Yul mode."
 		)
 		(
 			g_strYulDialect.c_str(),
@@ -1318,6 +1318,7 @@ void CommandLineParser::processArgs()
 			std::string machine = m_args[g_strMachine].as<std::string>();
 			if (machine != g_strEVM)
 				solThrow(CommandLineValidationError, "Invalid option for --" + g_strMachine + ": " + machine);
+			m_options.machineOptionUsed = true;
 		}
 		if (m_args.contains(g_strYulDialect))
 		{
