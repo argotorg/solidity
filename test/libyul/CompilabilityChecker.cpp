@@ -29,6 +29,7 @@
 #include <libyul/YulStack.h>
 #include <libyul/backends/evm/EthAssemblyAdapter.h>
 #include <libyul/backends/evm/EVMObjectCompiler.h>
+#include <libyul/backends/evm/NoOutputAssembly.h>
 
 #include <libevmasm/Assembly.h>
 #include <libevmasm/Instruction.h>
@@ -471,6 +472,44 @@ BOOST_AUTO_TEST_CASE(optimized_code_transform_deep_stack_access_without_dupn_swa
 		compileWithOptimizedCodeTransform(manyLiveVariablesSource(24), EVMVersion::osaka()),
 		StackTooDeepError
 	);
+}
+
+BOOST_AUTO_TEST_CASE(no_output_assembly_dup_swap_stack_height)
+{
+	NoOutputAssembly assembly{EVMVersion::amsterdam()};
+	for (unsigned depth: {1u, 16u, 17u, 235u})
+	{
+		int const height = assembly.stackHeight();
+		assembly.appendDup(depth);
+		BOOST_CHECK_EQUAL(assembly.stackHeight(), height + 1);
+		assembly.appendSwap(depth);
+		BOOST_CHECK_EQUAL(assembly.stackHeight(), height + 1);
+	}
+
+	BOOST_CHECK_THROW(assembly.appendDup(0), YulAssertion);
+	BOOST_CHECK_THROW(assembly.appendSwap(0), YulAssertion);
+	BOOST_CHECK_THROW(assembly.appendDup(236), YulAssertion);
+	BOOST_CHECK_THROW(assembly.appendSwap(236), YulAssertion);
+
+	// Depths above 16 are not reachable before Amsterdam.
+	NoOutputAssembly osakaAssembly{EVMVersion::osaka()};
+	BOOST_CHECK_THROW(osakaAssembly.appendDup(17), YulAssertion);
+	BOOST_CHECK_THROW(osakaAssembly.appendSwap(17), YulAssertion);
+}
+
+BOOST_AUTO_TEST_CASE(dupn_swapn_rejected_by_append_instruction)
+{
+	// The stack effect of DUPN/SWAPN depends on the depth, so they must be appended
+	// via appendDup()/appendSwap(). Both assembly implementations reject them consistently.
+	NoOutputAssembly noOutputAssembly{EVMVersion::amsterdam()};
+	BOOST_CHECK_THROW(noOutputAssembly.appendInstruction(evmasm::Instruction::DUPN), YulAssertion);
+	BOOST_CHECK_THROW(noOutputAssembly.appendInstruction(evmasm::Instruction::SWAPN), YulAssertion);
+	BOOST_CHECK_EQUAL(noOutputAssembly.stackHeight(), 0);
+
+	evmasm::Assembly assembly{EVMVersion::amsterdam(), false, {}};
+	EthAssemblyAdapter adapter(assembly);
+	BOOST_CHECK_THROW(adapter.appendInstruction(evmasm::Instruction::DUPN), InternalCompilerError);
+	BOOST_CHECK_THROW(adapter.appendInstruction(evmasm::Instruction::SWAPN), InternalCompilerError);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
