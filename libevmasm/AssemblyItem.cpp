@@ -181,6 +181,11 @@ size_t AssemblyItem::bytesRequired(size_t _addressLength, langutil::EVMVersion _
 
 size_t AssemblyItem::arguments() const
 {
+	// Like DUP1-16 and SWAP1-16, DUPN and SWAPN access all stack slots down to their depth.
+	if (type() == DupN)
+		return static_cast<size_t>(data());
+	if (type() == SwapN)
+		return static_cast<size_t>(data()) + 1;
 	if (hasInstruction())
 	{
 		// The latest EVMVersion is used here, since the InstructionInfo is assumed to be
@@ -212,10 +217,11 @@ size_t AssemblyItem::returnValues() const
 	case PushLibraryAddress:
 	case PushImmutable:
 	case PushDeployTimeAddress:
-	case DupN:
 		return 1;
-	case Tag:
+	case DupN:
 	case SwapN:
+		return static_cast<size_t>(data()) + 1;
+	case Tag:
 		return 0;
 	case VerbatimBytecode:
 		return std::get<1>(*m_verbatimBytecode);

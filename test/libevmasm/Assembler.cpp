@@ -153,6 +153,23 @@ BOOST_AUTO_TEST_CASE(dup_swap_factories_dispatch_on_depth)
 	BOOST_CHECK_THROW(AssemblyItem::swap(256), InternalCompilerError);
 }
 
+BOOST_AUTO_TEST_CASE(dup_swap_arguments_and_return_values)
+{
+	// DUPN/SWAPN report their stack access like DUP1-16/SWAP1-16: DUP<n> n -> n+1, SWAP<n> n+1 -> n+1.
+	for (unsigned depth: {1u, 16u, 17u, 100u, 235u})
+	{
+		AssemblyItem const dup = AssemblyItem::dup(depth);
+		BOOST_CHECK_EQUAL(dup.arguments(), depth);
+		BOOST_CHECK_EQUAL(dup.returnValues(), depth + 1);
+		BOOST_CHECK_EQUAL(dup.deposit(), 1);
+
+		AssemblyItem const swap = AssemblyItem::swap(depth);
+		BOOST_CHECK_EQUAL(swap.arguments(), depth + 1);
+		BOOST_CHECK_EQUAL(swap.returnValues(), depth + 1);
+		BOOST_CHECK_EQUAL(swap.deposit(), 0);
+	}
+}
+
 BOOST_AUTO_TEST_CASE(legacy_dupn_swapn_rejected_before_amsterdam)
 {
 	auto assembleSingleItem = [](AssemblyItem const& _item)
