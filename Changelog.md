@@ -10,6 +10,8 @@ Compiler Features:
 * Yul Optimizer: Shorten the default step sequence of the experimental SSA CFG pipeline, which reduces gas usage and compilation time.
 
 Bugfixes:
+* Parser: Fix leading zeros in the exponent of number literals in scientific notation being interpreted as octal instead of being rejected.
+* Parser: Fix leading zeros in the version numbers of version pragmas being parsed incorrectly instead of being rejected.
 * Yul IR Code Generation: Fix missing dirty bits cleanup for unchecked signed integer division.
 
 

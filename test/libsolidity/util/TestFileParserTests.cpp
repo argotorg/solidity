@@ -400,6 +400,39 @@ BOOST_AUTO_TEST_CASE(scanner_hex_values_invalid4)
 	BOOST_REQUIRE_THROW(parse(source), TestParserError);
 }
 
+BOOST_AUTO_TEST_CASE(scanner_octal_argument_invalid)
+{
+	char const* source = R"(
+		// f(uint256): 010 -> 8
+	)";
+	BOOST_REQUIRE_THROW(parse(source), TestParserError);
+}
+
+BOOST_AUTO_TEST_CASE(scanner_octal_expectation_invalid)
+{
+	char const* source = R"(
+		// f() -> 010
+	)";
+	BOOST_REQUIRE_THROW(parse(source), TestParserError);
+}
+
+BOOST_AUTO_TEST_CASE(scanner_octal_value_invalid)
+{
+	char const* source = R"(
+		// f(), 010 wei -> 8
+	)";
+	BOOST_REQUIRE_THROW(parse(source), TestParserError);
+}
+
+BOOST_AUTO_TEST_CASE(scanner_octal_gas_invalid)
+{
+	char const* source = R"(
+		// f() ->
+		// gas ir: 010
+	)";
+	BOOST_REQUIRE_THROW(parse(source), TestParserError);
+}
+
 BOOST_AUTO_TEST_CASE(call_arguments_hex_string)
 {
 	char const* source = R"(

@@ -716,6 +716,9 @@ std::string TestFileParser::Scanner::scanIdentifierOrKeyword()
 
 std::string TestFileParser::Scanner::scanDecimalNumber()
 {
+	// Leading zeros would make the number be parsed as octal.
+	if (current() == '0' && langutil::isDecimalDigit(peek()))
+		BOOST_THROW_EXCEPTION(TestParserError("Octal numbers not allowed."));
 	std::string number;
 	number += current();
 	while (langutil::isDecimalDigit(peek()) || '.' == peek())
