@@ -800,6 +800,12 @@ void CommandLineInterface::processInput()
 			"Support for EVM versions older than london is deprecated and will be removed in the future."
 		);
 
+	if (m_options.machineOptionUsed)
+		report(
+			Error::Severity::Warning,
+			"The --machine option is deprecated and will be removed in the future."
+		);
+
 	switch (m_options.input.mode)
 	{
 	case InputMode::Help:
