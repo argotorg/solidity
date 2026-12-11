@@ -82,8 +82,8 @@ struct SemanticInformation
 	static bool isCommutativeOperation(AssemblyItem const& _item);
 	static bool isDupInstruction(AssemblyItem const& _item);
 	static bool isSwapInstruction(AssemblyItem const& _item);
-	static bool isDupInstruction(Instruction const& _inst);
-	static bool isSwapInstruction(Instruction const& _item);
+	static bool isDupInstruction(Instruction _instruction);
+	static bool isSwapInstruction(Instruction _instruction);
 	static bool altersControlFlow(AssemblyItem const& _item);
 	static bool terminatesControlFlow(AssemblyItem const& _item);
 	static bool terminatesControlFlow(Instruction _instruction);

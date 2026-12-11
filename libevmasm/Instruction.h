@@ -311,34 +311,40 @@ bool isValidImmediateData(Instruction _inst, u256 const& _immediate);
 /// Convert from string mnemonic to Instruction type.
 extern const std::map<std::string, Instruction, std::less<>> c_instructions;
 
-/// @returns true if @a _immediate encodes a valid DUPN/SWAPN stack depth.
-/// The encoded depth is `immediate + 145 (mod 256)`, so immediates in [0x80, 0xff] encode
-/// depths 17-144 and immediates in [0x00, 0x5a] encode depths 145-235. The remaining
-/// immediates in [0x5b, 0x7f] would encode the invalid depths 236-255 and 0-16.
+/// Range of stack depths reachable by DUPN/SWAPN. See https://eips.ethereum.org/EIPS/eip-8024
+unsigned constexpr c_minDupSwapNDepth = 17;
+unsigned constexpr c_maxDupSwapNDepth = 235;
+/// A DUPN/SWAPN stack depth is encoded as `depth - c_dupSwapNImmediateOffset (mod 256)`
+/// and decoded as `immediate + c_dupSwapNImmediateOffset (mod 256)`.
 /// See https://eips.ethereum.org/EIPS/eip-8024
+unsigned constexpr c_dupSwapNImmediateOffset = 145;
+
+/// @returns true if @a _immediate encodes a valid DUPN/SWAPN stack depth.
+/// Immediates in [0x80, 0xff] encode depths 17-144 and immediates in [0x00, 0x5a] encode depths 145-235.
+/// The remaining immediates in [0x5b, 0x7f] would encode the invalid depths 236-255 and 0-16.
 inline bool isValidDupSwapNImmediate(uint8_t _immediate)
 {
 	return _immediate <= 0x5a || _immediate >= 0x80;
 }
 
+/// @returns true if @a _depth can be reached by DUPN/SWAPN.
 inline bool isValidDupSwapNDepth(unsigned _depth)
 {
-	return _depth >= 17 && _depth <= 235;
+	return c_minDupSwapNDepth <= _depth && _depth <= c_maxDupSwapNDepth;
 }
 
-/// @returns the stack depth encoded by the DUPN/SWAPN immediate argument @a _immediate,
-/// i.e. `immediate + 145 (mod 256)`. See https://eips.ethereum.org/EIPS/eip-8024
+/// @returns the stack depth encoded by the DUPN/SWAPN immediate argument @a _immediate.
 inline unsigned decodeDupSwapNImmediate(uint8_t _immediate)
 {
 	solAssert(isValidDupSwapNImmediate(_immediate));
-	return static_cast<uint8_t>((_immediate + 145) % 256);
+	return (_immediate + c_dupSwapNImmediateOffset) % 256;
 }
 
-// https://eips.ethereum.org/EIPS/eip-8024
+/// @returns the DUPN/SWAPN immediate argument encoding the stack depth @a _depth.
 inline uint8_t encodeDupSwapNImmediate(unsigned _depth)
 {
 	solAssert(isValidDupSwapNDepth(_depth));
-	return static_cast<uint8_t>((_depth + 111) % 256);
+	return static_cast<uint8_t>((_depth + 256 - c_dupSwapNImmediateOffset) % 256);
 }
 
 }

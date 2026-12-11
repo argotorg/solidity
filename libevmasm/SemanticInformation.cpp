@@ -277,14 +277,14 @@ bool SemanticInformation::isSwapInstruction(AssemblyItem const& _item)
 	return isSwapInstruction(inst);
 }
 
-bool SemanticInformation::isDupInstruction(Instruction const& _inst)
+bool SemanticInformation::isDupInstruction(Instruction _instruction)
 {
-	return (Instruction::DUP1 <= _inst && _inst <= Instruction::DUP16) || _inst == Instruction::DUPN;
+	return (Instruction::DUP1 <= _instruction && _instruction <= Instruction::DUP16) || _instruction == Instruction::DUPN;
 }
 
-bool SemanticInformation::isSwapInstruction(Instruction const& _inst)
+bool SemanticInformation::isSwapInstruction(Instruction _instruction)
 {
-	return (Instruction::SWAP1 <= _inst && _inst <= Instruction::SWAP16) || _inst == Instruction::SWAPN;
+	return (Instruction::SWAP1 <= _instruction && _instruction <= Instruction::SWAP16) || _instruction == Instruction::SWAPN;
 }
 
 bool SemanticInformation::altersControlFlow(AssemblyItem const& _item)

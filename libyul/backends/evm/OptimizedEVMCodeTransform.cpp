@@ -374,18 +374,14 @@ void OptimizedEVMCodeTransform::createStackLayout(langutil::DebugData::ConstPtr 
 
 void OptimizedEVMCodeTransform::appendSwap(size_t _depth)
 {
-	if (_depth <= m_reachableStackDepth)
-		m_assembly.appendSwap(static_cast<unsigned>(_depth));
-	else
-		yulAssert(false, "Unreachable stack depth");
+	yulAssert(_depth <= m_reachableStackDepth, "Unreachable stack depth");
+	m_assembly.appendSwap(static_cast<unsigned>(_depth));
 }
 
 void OptimizedEVMCodeTransform::appendDup(size_t _depth)
 {
-	if (_depth <= m_reachableStackDepth)
-		m_assembly.appendDup(static_cast<unsigned>(_depth));
-	else
-		yulAssert(false, "Unreachable stack depth");
+	yulAssert(_depth <= m_reachableStackDepth, "Unreachable stack depth");
+	m_assembly.appendDup(static_cast<unsigned>(_depth));
 }
 
 void OptimizedEVMCodeTransform::operator()(CFG::BasicBlock const& _block)

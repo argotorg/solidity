@@ -328,7 +328,7 @@ void CodeTransform::operator()(Switch const& _switch)
 			AbstractAssembly::LabelID bodyLabel = m_assembly.newLabelId();
 			caseBodies[&c] = bodyLabel;
 			yulAssert(m_assembly.stackHeight() == expressionHeight + 1, "");
-			m_assembly.appendInstruction(evmasm::dupInstruction(2));
+			m_assembly.appendDup(2);
 			m_assembly.appendInstruction(evmasm::Instruction::EQ);
 			m_assembly.appendJumpToIf(bodyLabel);
 		}

@@ -114,7 +114,7 @@ BOOST_AUTO_TEST_CASE(each_instruction_skips_immediates)
 	check("60", {Instruction::PUSH1});
 }
 
-BOOST_AUTO_TEST_CASE(legacy_dupn_swapn_encoding_boundaries_and_wraparound)
+BOOST_AUTO_TEST_CASE(dupn_swapn_encoding_boundaries_and_wraparound)
 {
 	Assembly assembly{EVMVersion::amsterdam(), false, {}};
 
@@ -181,7 +181,7 @@ BOOST_AUTO_TEST_CASE(dup_swap_arguments_and_return_values)
 	}
 }
 
-BOOST_AUTO_TEST_CASE(legacy_dupn_swapn_rejected_before_amsterdam)
+BOOST_AUTO_TEST_CASE(dupn_swapn_rejected_before_amsterdam)
 {
 	auto assembleSingleItem = [](AssemblyItem const& _item)
 	{
@@ -219,7 +219,7 @@ BOOST_AUTO_TEST_CASE(plain_assembly_parser_dupn_swapn_depth_range)
 	}
 }
 
-BOOST_AUTO_TEST_CASE(legacy_dupn_swapn_disassembly_spec_vectors)
+BOOST_AUTO_TEST_CASE(dupn_swapn_disassembly_spec_vectors)
 {
 	// Test vectors from https://eips.ethereum.org/EIPS/eip-8024
 	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e680"), EVMVersion::amsterdam()), "DUPN 17 ");
@@ -232,7 +232,7 @@ BOOST_AUTO_TEST_CASE(legacy_dupn_swapn_disassembly_spec_vectors)
 	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e65f"), EVMVersion::amsterdam()), "INVALID_DUPN PUSH0 ");
 }
 
-BOOST_AUTO_TEST_CASE(legacy_dupn_swapn_disassembly_implicit_zero_immediate)
+BOOST_AUTO_TEST_CASE(dupn_swapn_disassembly_implicit_zero_immediate)
 {
 	// The EVM reads code beyond its end as zeros, and zero is a valid immediate (depth 145).
 	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e6"), EVMVersion::amsterdam()), "DUPN 145 ");
