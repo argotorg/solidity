@@ -113,16 +113,16 @@ contract ERC20 {
 // ----
 // constructor()
 // ~ emit Transfer(address,address,uint256): #0x00, #0x1212121212121212121212121212120000000012, 0x14
-// gas irOptimized: 120824
-// gas irOptimized code: 227400
+// gas irOptimized: 120660
+// gas irOptimized code: 225200
 // gas legacy: 163350
 // gas legacy code: 671400
 // gas legacyOptimized: 127464
 // gas legacyOptimized code: 285400
-// gas ssaCFGOptimized: 120344
-// gas ssaCFGOptimized code: 221400
+// gas ssaCFGOptimized: 120180
+// gas ssaCFGOptimized code: 219200
 // totalSupply() -> 20
-// gas irOptimized: 23331
+// gas irOptimized: 23302
 // gas legacy: 23645
 // gas legacyOptimized: 23367
 // transfer(address,uint256): 2, 5 -> true

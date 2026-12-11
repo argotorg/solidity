@@ -722,8 +722,8 @@ std::string IRGenerator::generateExternalFunction(
 	return m_context.functionCollector().createFunction(functionName, [&](std::vector<std::string>&, std::vector<std::string>&) -> std::string {
 		Whiskers t(R"X(
 			<callValueCheck>
-			<?+params>let <params> := </+params> <abiDecode>(4, calldatasize())
-			<?+retParams>let <retParams> := </+retParams> <function>(<params>)
+			<?+params>let <params> := <abiDecode>(4, calldatasize())
+			</+params><?+retParams>let <retParams> := </+retParams> <function>(<params>)
 			let memPos := <allocateUnbounded>()
 			let memEnd := <abiEncode>(memPos <?+retParams>,</+retParams> <retParams>)
 			return(memPos, sub(memEnd, memPos))
@@ -734,7 +734,11 @@ std::string IRGenerator::generateExternalFunction(
 		unsigned retVars = std::make_shared<TupleType>(_functionType.returnParameterTypes())->sizeOnStack();
 
 		ABIFunctions abiFunctions(m_evmVersion, m_context.revertStrings(), m_context.functionCollector());
-		t("abiDecode", abiFunctions.tupleDecoder(_functionType.parameterTypes()));
+		solAssert((paramVars > 0) == !_functionType.parameterTypes().empty());
+		// Skip ABI decoding when there are no parameters: the dispatcher already ensures
+		// calldatasize() >= 4, so the size check in abi_decode_tuple_ cannot fail.
+		if (paramVars > 0)
+			t("abiDecode", abiFunctions.tupleDecoder(_functionType.parameterTypes()));
 		t("params",  suffixedVariableNameList("param_", 0, paramVars));
 		t("retParams",  suffixedVariableNameList("ret_", 0, retVars));
 

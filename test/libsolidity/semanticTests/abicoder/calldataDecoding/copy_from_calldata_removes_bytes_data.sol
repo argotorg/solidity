@@ -13,5 +13,5 @@ contract c {
 // gas ssaCFGOptimized: 155115
 // checkIfDataIsEmpty() -> false
 // sendMessage() -> true, 0x40, 0
-// gas irOptimized: 41920
+// gas irOptimized: 41897
 // checkIfDataIsEmpty() -> true

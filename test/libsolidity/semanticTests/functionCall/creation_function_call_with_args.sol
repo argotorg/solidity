@@ -15,12 +15,12 @@ contract D {
 }
 // ----
 // constructor(): 2 ->
-// gas irOptimized: 138893
-// gas irOptimized code: 53400
+// gas irOptimized: 138573
+// gas irOptimized code: 49400
 // gas legacy: 145569
 // gas legacy code: 95600
 // gas legacyOptimized: 138297
 // gas legacyOptimized code: 54600
-// gas ssaCFGOptimized: 138087
-// gas ssaCFGOptimized code: 46200
+// gas ssaCFGOptimized: 137767
+// gas ssaCFGOptimized code: 42200
 // f() -> 2

@@ -62,7 +62,6 @@ object "D_16" {
                 {
                     if eq(0x26121ff0, shr(224, calldataload(0)))
                     {
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         /// @src 0:149:156  "new C()"
                         let _2 := datasize("C_3")
                         let _3 := add(_1, _2)

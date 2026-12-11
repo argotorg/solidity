@@ -28,9 +28,9 @@ contract C {
 // getXAsUint() -> 0, 1, 2, 3, 4, 5, 6, 7, 8
 // getYAsUint() -> 0, 0, 0, 0, 0, 0, 0, 0, 2, 2
 // copy()
-// gas irOptimized: 190807
+// gas irOptimized: 190778
 // gas legacy: 195580
 // gas legacyOptimized: 190906
-// gas ssaCFGOptimized: 191186
+// gas ssaCFGOptimized: 191157
 // getXAsUint() -> 0, 1, 2, 3, 4, 5, 6, 7, 8
 // getYAsUint() -> 0, 1, 2, 3, 4, 5, 6, 7, 8, 0

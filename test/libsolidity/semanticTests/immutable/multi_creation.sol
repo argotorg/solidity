@@ -29,13 +29,13 @@ contract C {
 // EVMVersion: >=constantinople
 // ----
 // f() -> 3, 7, 5
-// gas irOptimized: 86883
-// gas irOptimized code: 36800
+// gas irOptimized: 86771
+// gas irOptimized code: 32800
 // gas legacy: 87839
 // gas legacy code: 60800
 // gas legacyOptimized: 86870
 // gas legacyOptimized code: 37200
-// gas ssaCFGOptimized: 86782
-// gas ssaCFGOptimized code: 34000
+// gas ssaCFGOptimized: 86695
+// gas ssaCFGOptimized code: 30000
 // x() -> 7
 // y() -> 5

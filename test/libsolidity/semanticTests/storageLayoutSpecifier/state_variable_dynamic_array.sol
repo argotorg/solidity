@@ -34,18 +34,18 @@ contract C is A layout at 42 {
 }
 // ----
 // initA() -> 1, 2, 3
-// gas irOptimized: 111983
+// gas irOptimized: 111954
 // gas legacy: 111679
 // gas legacyOptimized: 111150
-// gas ssaCFGOptimized: 111963
+// gas ssaCFGOptimized: 111934
 // arrayA(uint256): 0 -> 1
 // arrayALength() -> 3
 // arrayCLength() -> 0
 // initCFromAInReverse() -> 3, 2, 1
-// gas irOptimized: 121278
+// gas irOptimized: 121249
 // gas legacy: 121937
 // gas legacyOptimized: 120853
-// gas ssaCFGOptimized: 121232
+// gas ssaCFGOptimized: 121203
 // clearA() ->
 // arrayC(uint256): 0 -> 3
 // arrayALength() -> 0

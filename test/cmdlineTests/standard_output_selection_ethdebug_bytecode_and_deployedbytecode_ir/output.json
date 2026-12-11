@@ -118,7 +118,7 @@ object \"A1_14\" {
 
             function external_fun_a_13() {
 
-                let param_0 :=  abi_decode_tuple_t_uint256(4, calldatasize())
+                let param_0 := abi_decode_tuple_t_uint256(4, calldatasize())
                 fun_a_13(param_0)
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple__to__fromStack(memPos  )
@@ -295,7 +295,7 @@ object \"A2_27\" {
 
             function external_fun_a_26() {
 
-                let param_0 :=  abi_decode_tuple_t_uint256(4, calldatasize())
+                let param_0 := abi_decode_tuple_t_uint256(4, calldatasize())
                 fun_a_26(param_0)
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple__to__fromStack(memPos  )
@@ -474,7 +474,7 @@ object \"A1_42\" {
 
             function external_fun_b_41() {
 
-                let param_0 :=  abi_decode_tuple_t_uint256(4, calldatasize())
+                let param_0 := abi_decode_tuple_t_uint256(4, calldatasize())
                 fun_b_41(param_0)
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple__to__fromStack(memPos  )
@@ -651,7 +651,7 @@ object \"B2_55\" {
 
             function external_fun_b_54() {
 
-                let param_0 :=  abi_decode_tuple_t_uint256(4, calldatasize())
+                let param_0 := abi_decode_tuple_t_uint256(4, calldatasize())
                 fun_b_54(param_0)
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple__to__fromStack(memPos  )

@@ -45,7 +45,7 @@ contract c {
 // gas legacyOptimized: 57073
 // storageEmpty -> 0
 // test_long() -> 67
-// gas irOptimized: 89479
+// gas irOptimized: 89450
 // gas legacy: 101607
 // gas legacyOptimized: 100479
 // storageEmpty -> 0
