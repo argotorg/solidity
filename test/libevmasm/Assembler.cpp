@@ -153,6 +153,17 @@ BOOST_AUTO_TEST_CASE(dup_swap_factories_dispatch_on_depth)
 	BOOST_CHECK_THROW(AssemblyItem::swap(256), InternalCompilerError);
 }
 
+BOOST_AUTO_TEST_CASE(dupn_swapn_only_via_factories)
+{
+	// SWAPN and DUPN items can only be created via AssemblyItem::swap() and AssemblyItem::dup().
+	BOOST_CHECK_THROW(AssemblyItem{Instruction::SWAPN}, InternalCompilerError);
+	BOOST_CHECK_THROW(AssemblyItem{Instruction::DUPN}, InternalCompilerError);
+	BOOST_CHECK_THROW((AssemblyItem{Operation, static_cast<uint8_t>(Instruction::SWAPN)}), InternalCompilerError);
+	BOOST_CHECK_THROW((AssemblyItem{Operation, static_cast<uint8_t>(Instruction::DUPN)}), InternalCompilerError);
+	BOOST_CHECK_THROW((AssemblyItem{SwapN, 17}), InternalCompilerError);
+	BOOST_CHECK_THROW((AssemblyItem{DupN, 17}), InternalCompilerError);
+}
+
 BOOST_AUTO_TEST_CASE(dup_swap_arguments_and_return_values)
 {
 	// DUPN/SWAPN report their stack access like DUP1-16/SWAP1-16: DUP<n> n -> n+1, SWAP<n> n+1 -> n+1.

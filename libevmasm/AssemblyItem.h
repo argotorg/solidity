@@ -88,18 +88,17 @@ public:
 		m_type(_type),
 		m_debugData(std::move(_debugData))
 	{
+		solAssert(m_type != SwapN, "Construct via AssemblyItem::swap");
+		solAssert(m_type != DupN, "Construct via AssemblyItem::dup");
 		if (m_type == Operation)
+		{
 			m_instruction = Instruction(uint8_t(_data));
+			solAssert(m_instruction != Instruction::SWAPN, "Construct via AssemblyItem::swap");
+			solAssert(m_instruction != Instruction::DUPN, "Construct via AssemblyItem::dup");
+		}
 		else
 			m_data = std::make_shared<u256>(std::move(_data));
 	}
-
-	explicit AssemblyItem(AssemblyItemType _type, Instruction _instruction, u256 _data = 0, langutil::DebugData::ConstPtr _debugData = langutil::DebugData::create()):
-		m_type(_type),
-		m_instruction(_instruction),
-		m_data(std::make_shared<u256>(std::move(_data))),
-		m_debugData(std::move(_debugData))
-	{}
 
 	explicit AssemblyItem(bytes _verbatimData, size_t _arguments, size_t _returnVariables):
 		m_type(VerbatimBytecode),
@@ -283,6 +282,19 @@ public:
 	void setImmutableOccurrences(size_t _n) const { m_immutableOccurrences = _n; }
 
 private:
+	/// Used by swap() and dup() to create SWAPN and DUPN items.
+	AssemblyItem(AssemblyItemType _type, Instruction _instruction, u256 _data, langutil::DebugData::ConstPtr _debugData):
+		m_type(_type),
+		m_instruction(_instruction),
+		m_data(std::make_shared<u256>(std::move(_data))),
+		m_debugData(std::move(_debugData))
+	{
+		solAssert(
+			(m_type == SwapN && _instruction == Instruction::SWAPN) ||
+			(m_type == DupN && _instruction == Instruction::DUPN)
+		);
+	}
+
 	size_t opcodeCount() const noexcept;
 
 	AssemblyItemType m_type;
