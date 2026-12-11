@@ -458,6 +458,8 @@ limited to the top end in the following way:
 It is possible to copy one of
 the topmost 16 elements to the top of the stack or swap the
 topmost element with one of the 16 elements below it.
+Starting from the Amsterdam hard fork, the ``DUPN`` and ``SWAPN`` instructions
+extend this to the topmost 235 elements (see `EIP-8024 <https://eips.ethereum.org/EIPS/eip-8024>`_).
 All other operations take the topmost two (or one, or more, depending on
 the operation) elements from the stack and push the result onto the stack.
 Of course it is possible to move stack elements to storage or memory

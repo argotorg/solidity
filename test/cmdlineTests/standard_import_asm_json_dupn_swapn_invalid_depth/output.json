@@ -1,0 +1,11 @@
+{
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Assembly import error: Invalid depth for instruction 'SWAPN'.",
+            "message": "Assembly import error: Invalid depth for instruction 'SWAPN'.",
+            "severity": "error",
+            "type": "Exception"
+        }
+    ]
+}

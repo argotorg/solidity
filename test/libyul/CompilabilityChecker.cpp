@@ -25,9 +25,24 @@
 #include <test/libyul/Common.h>
 
 #include <libyul/CompilabilityChecker.h>
+#include <libyul/Exceptions.h>
 #include <libyul/YulStack.h>
+#include <libyul/backends/evm/EthAssemblyAdapter.h>
+#include <libyul/backends/evm/EVMObjectCompiler.h>
+#include <libyul/backends/evm/NoOutputAssembly.h>
+
+#include <libevmasm/Assembly.h>
+#include <libevmasm/Instruction.h>
+
+#include <libsolutil/CommonData.h>
+
+#include <fmt/format.h>
 
 #include <boost/test/unit_test.hpp>
+
+using namespace solidity::langutil;
+using namespace solidity::test;
+
 
 namespace solidity::yul::test
 {
@@ -46,6 +61,69 @@ std::string check(std::string const& _input)
 		out += function.first.str() + ": " + std::to_string(function.second) + " ";
 	return out;
 }
+
+/// @returns the source of a function with @a _numVariables local variables of which the
+/// first @a _numUses are used in a computation afterwards.
+std::string manyVariablesSource(size_t _numVariables, size_t _numUses)
+{
+	soltestAssert(_numUses <= _numVariables);
+
+	std::vector<std::string> variables;
+	for (size_t i = 1; i <= _numVariables; ++i)
+		variables.emplace_back("r" + std::to_string(i));
+
+	std::string expression = "x";
+	for (size_t i = _numUses; i >= 1; --i)
+		expression = "add(" + expression + ", r" + std::to_string(i) + ")";
+
+	return
+		"{ function f(a, b) -> x, y {\n"
+		"let " + util::joinHumanReadable(variables, ", ") + "\n"
+		"x := " + expression + "\n"
+		"} }\n";
+}
+
+/// @returns the source of a function with @a _numReturnVariables return variables whose
+/// arguments are used in the body if @a _useArguments is set.
+std::string manyReturnVariablesSource(size_t _numReturnVariables, bool _useArguments)
+{
+	std::vector<std::string> returnVariables;
+	for (size_t i = 1; i <= _numReturnVariables; ++i)
+		returnVariables.emplace_back("r" + std::to_string(i));
+
+	return
+		"{ function f(a, b) -> " + util::joinHumanReadable(returnVariables, ", ") + " {\n" +
+		(_useArguments ? "r1 := 0\nsstore(a, b)\n" : "") +
+		"} }\n";
+}
+
+/// @returns the source of a block with @a _numVariables local variables which are all live at the same time.
+std::string manyLiveVariablesSource(size_t _numVariables)
+{
+	std::string source = "{\n";
+	for (size_t i = 1; i <= _numVariables; ++i)
+		source += fmt::format("    let a{} := calldataload({})\n", i, (i - 1) * 0x20);
+	for (size_t i = 1; i <= _numVariables; ++i)
+		source += fmt::format("    sstore({}, a{})\n", i, i);
+	source += fmt::format("    sstore(0, add(a1, a{}))\n", _numVariables);
+	source += "}\n";
+	return source;
+}
+
+/// Compiles @a _source using the optimized EVM code transform (without the Yul optimizer).
+evmasm::AssemblyItems compileWithOptimizedCodeTransform(std::string const& _source, EVMVersion _evmVersion)
+{
+	frontend::OptimiserSettings settings = frontend::OptimiserSettings::none();
+	settings.optimizeStackAllocation = true;
+	YulStack yulStack(_evmVersion, settings, DebugInfoSelection::None());
+	yulStack.parseAndAnalyze("", _source);
+	soltestAssert(!yulStack.hasErrors());
+
+	evmasm::Assembly assembly{_evmVersion, false, {}};
+	EthAssemblyAdapter adapter(assembly);
+	EVMObjectCompiler::compile(*yulStack.parserResult(), adapter, true /* _optimize */);
+	return assembly.items();
+}
 }
 
 BOOST_AUTO_TEST_SUITE(CompilabilityChecker)
@@ -62,7 +140,7 @@ BOOST_AUTO_TEST_CASE(simple_function)
 	BOOST_CHECK_EQUAL(out, "");
 }
 
-BOOST_AUTO_TEST_CASE(many_variables_few_uses)
+BOOST_AUTO_TEST_CASE(many_variables_few_uses, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 		function f(a, b) -> x, y {
@@ -90,7 +168,7 @@ BOOST_AUTO_TEST_CASE(many_variables_few_uses)
 	BOOST_CHECK_EQUAL(out, "f: 4 ");
 }
 
-BOOST_AUTO_TEST_CASE(many_variables_many_uses)
+BOOST_AUTO_TEST_CASE(many_variables_many_uses, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 		function f(a, b) -> x, y {
@@ -118,7 +196,7 @@ BOOST_AUTO_TEST_CASE(many_variables_many_uses)
 	BOOST_CHECK_EQUAL(out, "f: 10 ");
 }
 
-BOOST_AUTO_TEST_CASE(many_return_variables_unused_arguments)
+BOOST_AUTO_TEST_CASE(many_return_variables_unused_arguments, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 		function f(a, b) -> r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19 {
@@ -127,7 +205,7 @@ BOOST_AUTO_TEST_CASE(many_return_variables_unused_arguments)
 	BOOST_CHECK_EQUAL(out, "f: 3 ");
 }
 
-BOOST_AUTO_TEST_CASE(many_return_variables_used_arguments)
+BOOST_AUTO_TEST_CASE(many_return_variables_used_arguments, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 		function f(a, b) -> r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19 {
@@ -138,7 +216,40 @@ BOOST_AUTO_TEST_CASE(many_return_variables_used_arguments)
 	BOOST_CHECK_EQUAL(out, "f: 5 ");
 }
 
-BOOST_AUTO_TEST_CASE(multiple_functions_used_arguments)
+// Starting from "amsterdam", DUPN and SWAPN (EIP-8024) extend the reachable stack depth to 235,
+// so the deficits only appear with correspondingly more values on the stack.
+
+BOOST_AUTO_TEST_CASE(many_variables_few_uses_dupn_swapn, *boost::unit_test::precondition(minEVMVersionCheck(EVMVersion::amsterdam())))
+{
+	BOOST_CHECK_EQUAL(check(manyVariablesSource(18, 9)), "");
+	BOOST_CHECK_EQUAL(check(manyVariablesSource(237, 116)), "");
+	BOOST_CHECK_EQUAL(check(manyVariablesSource(237, 117)), "f: 1 ");
+	BOOST_CHECK_EQUAL(check(manyVariablesSource(237, 228)), "f: 223 ");
+}
+
+BOOST_AUTO_TEST_CASE(many_variables_many_uses_dupn_swapn, *boost::unit_test::precondition(minEVMVersionCheck(EVMVersion::amsterdam())))
+{
+	BOOST_CHECK_EQUAL(check(manyVariablesSource(18, 12)), "");
+	BOOST_CHECK_EQUAL(check(manyVariablesSource(237, 231)), "f: 229 ");
+}
+
+BOOST_AUTO_TEST_CASE(many_return_variables_unused_arguments_dupn_swapn, *boost::unit_test::precondition(minEVMVersionCheck(EVMVersion::amsterdam())))
+{
+	BOOST_CHECK_EQUAL(check(manyReturnVariablesSource(19, false)), "");
+	BOOST_CHECK_EQUAL(check(manyReturnVariablesSource(235, false)), "");
+	BOOST_CHECK_EQUAL(check(manyReturnVariablesSource(236, false)), "f: 1 ");
+	BOOST_CHECK_EQUAL(check(manyReturnVariablesSource(238, false)), "f: 3 ");
+}
+
+BOOST_AUTO_TEST_CASE(many_return_variables_used_arguments_dupn_swapn, *boost::unit_test::precondition(minEVMVersionCheck(EVMVersion::amsterdam())))
+{
+	BOOST_CHECK_EQUAL(check(manyReturnVariablesSource(19, true)), "");
+	BOOST_CHECK_EQUAL(check(manyReturnVariablesSource(233, true)), "");
+	BOOST_CHECK_EQUAL(check(manyReturnVariablesSource(234, true)), "f: 1 ");
+	BOOST_CHECK_EQUAL(check(manyReturnVariablesSource(238, true)), "f: 5 ");
+}
+
+BOOST_AUTO_TEST_CASE(multiple_functions_used_arguments, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 		function f(a, b) -> r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19 {
@@ -174,7 +285,7 @@ BOOST_AUTO_TEST_CASE(multiple_functions_used_arguments)
 	BOOST_CHECK_EQUAL(out, "h: 9 g: 5 f: 5 ");
 }
 
-BOOST_AUTO_TEST_CASE(multiple_functions_unused_arguments)
+BOOST_AUTO_TEST_CASE(multiple_functions_unused_arguments, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 		function f(a, b) -> r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19 {
@@ -206,7 +317,7 @@ BOOST_AUTO_TEST_CASE(multiple_functions_unused_arguments)
 	BOOST_CHECK_EQUAL(out, "h: 9 f: 3 ");
 }
 
-BOOST_AUTO_TEST_CASE(nested_used_arguments)
+BOOST_AUTO_TEST_CASE(nested_used_arguments, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 		function h(x) {
@@ -243,7 +354,7 @@ BOOST_AUTO_TEST_CASE(nested_used_arguments)
 }
 
 
-BOOST_AUTO_TEST_CASE(nested_unused_arguments)
+BOOST_AUTO_TEST_CASE(nested_unused_arguments, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 		function h(x) {
@@ -276,7 +387,7 @@ BOOST_AUTO_TEST_CASE(nested_unused_arguments)
 }
 
 
-BOOST_AUTO_TEST_CASE(also_in_outer_block_used_arguments)
+BOOST_AUTO_TEST_CASE(also_in_outer_block_used_arguments, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 			let x := 0
@@ -307,7 +418,7 @@ BOOST_AUTO_TEST_CASE(also_in_outer_block_used_arguments)
 	BOOST_CHECK_EQUAL(out, "g: 5 : 9 ");
 }
 
-BOOST_AUTO_TEST_CASE(also_in_outer_block_unused_arguments)
+BOOST_AUTO_TEST_CASE(also_in_outer_block_unused_arguments, *boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka())))
 {
 	std::string out = check(R"({
 			let x := 0
@@ -334,6 +445,71 @@ BOOST_AUTO_TEST_CASE(also_in_outer_block_unused_arguments)
 			}
 	})");
 	BOOST_CHECK_EQUAL(out, ": 9 ");
+}
+
+// The optimized EVM code transform is not used by the compilability checker. The following tests
+// check directly that it reaches stack slots deeper than 16 with DUPN/SWAPN starting from "amsterdam".
+BOOST_AUTO_TEST_CASE(optimized_code_transform_deep_stack_access_uses_dupn_swapn)
+{
+	evmasm::AssemblyItems const items = compileWithOptimizedCodeTransform(manyLiveVariablesSource(24), EVMVersion::amsterdam());
+
+	size_t numDupN = 0;
+	size_t numSwapN = 0;
+	for (evmasm::AssemblyItem const& item: items)
+		if (item.type() == evmasm::DupN || item.type() == evmasm::SwapN)
+		{
+			(item.type() == evmasm::DupN ? numDupN : numSwapN)++;
+			BOOST_CHECK(evmasm::isValidDupSwapNDepth(static_cast<unsigned>(item.data())));
+		}
+	BOOST_CHECK(numDupN > 0);
+	BOOST_CHECK(numSwapN > 0);
+}
+
+BOOST_AUTO_TEST_CASE(optimized_code_transform_deep_stack_access_without_dupn_swapn_is_stack_too_deep)
+{
+	// Without a memoryguard there is no spilling, so the same code cannot be compiled before DUPN/SWAPN.
+	BOOST_CHECK_THROW(
+		compileWithOptimizedCodeTransform(manyLiveVariablesSource(24), EVMVersion::osaka()),
+		StackTooDeepError
+	);
+}
+
+BOOST_AUTO_TEST_CASE(no_output_assembly_dup_swap_stack_height)
+{
+	NoOutputAssembly assembly{EVMVersion::amsterdam()};
+	for (unsigned depth: {1u, 16u, 17u, 235u})
+	{
+		int const height = assembly.stackHeight();
+		assembly.appendDup(depth);
+		BOOST_CHECK_EQUAL(assembly.stackHeight(), height + 1);
+		assembly.appendSwap(depth);
+		BOOST_CHECK_EQUAL(assembly.stackHeight(), height + 1);
+	}
+
+	BOOST_CHECK_THROW(assembly.appendDup(0), YulAssertion);
+	BOOST_CHECK_THROW(assembly.appendSwap(0), YulAssertion);
+	BOOST_CHECK_THROW(assembly.appendDup(236), YulAssertion);
+	BOOST_CHECK_THROW(assembly.appendSwap(236), YulAssertion);
+
+	// Depths above 16 are not reachable before Amsterdam.
+	NoOutputAssembly osakaAssembly{EVMVersion::osaka()};
+	BOOST_CHECK_THROW(osakaAssembly.appendDup(17), YulAssertion);
+	BOOST_CHECK_THROW(osakaAssembly.appendSwap(17), YulAssertion);
+}
+
+BOOST_AUTO_TEST_CASE(dupn_swapn_rejected_by_append_instruction)
+{
+	// The stack effect of DUPN/SWAPN depends on the depth, so they must be appended
+	// via appendDup()/appendSwap(). Both assembly implementations reject them consistently.
+	NoOutputAssembly noOutputAssembly{EVMVersion::amsterdam()};
+	BOOST_CHECK_THROW(noOutputAssembly.appendInstruction(evmasm::Instruction::DUPN), YulAssertion);
+	BOOST_CHECK_THROW(noOutputAssembly.appendInstruction(evmasm::Instruction::SWAPN), YulAssertion);
+	BOOST_CHECK_EQUAL(noOutputAssembly.stackHeight(), 0);
+
+	evmasm::Assembly assembly{EVMVersion::amsterdam(), false, {}};
+	EthAssemblyAdapter adapter(assembly);
+	BOOST_CHECK_THROW(adapter.appendInstruction(evmasm::Instruction::DUPN), InternalCompilerError);
+	BOOST_CHECK_THROW(adapter.appendInstruction(evmasm::Instruction::SWAPN), InternalCompilerError);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

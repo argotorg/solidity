@@ -54,7 +54,23 @@ void modifyBuiltinToNoOutput(BuiltinFunctionForEVM& _builtin)
 
 void NoOutputAssembly::appendInstruction(evmasm::Instruction _instr)
 {
+	// The stack effect of SWAPN and DUPN depends on their depth, which is not known here.
+	yulAssert(
+		_instr != evmasm::Instruction::SWAPN && _instr != evmasm::Instruction::DUPN,
+		"Use appendSwap/appendDup for SWAPN/DUPN."
+	);
 	m_stackHeight += instructionInfo(_instr, m_evmVersion).ret - instructionInfo(_instr, m_evmVersion).args;
+}
+
+void NoOutputAssembly::appendSwap(unsigned _depth)
+{
+	yulAssert(_depth > 0 && _depth <= m_evmVersion.reachableStackDepth());
+}
+
+void NoOutputAssembly::appendDup(unsigned _depth)
+{
+	yulAssert(_depth > 0 && _depth <= m_evmVersion.reachableStackDepth());
+	m_stackHeight++;
 }
 
 void NoOutputAssembly::appendConstant(u256 const&)

@@ -3,6 +3,7 @@
     f(calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0), calldataload(0))
 }
 // ====
+// EVMVersion: <=osaka
 // stackOptimization: true
 // viaSSACFG: true
 // ----
