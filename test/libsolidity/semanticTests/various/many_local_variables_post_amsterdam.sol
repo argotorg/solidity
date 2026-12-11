@@ -25,6 +25,5 @@ contract C {
 }
 // ====
 // EVMVersion: >=amsterdam
-// compileViaYul: false
 // ----
 // f(uint256): 0 -> 0

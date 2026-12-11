@@ -55,7 +55,7 @@
     }
 }
 // ====
-// EVMVersion: >=constantinople,<=osaka
+// EVMVersion: <=osaka
 // ----
 // step: fullSuite
 //
