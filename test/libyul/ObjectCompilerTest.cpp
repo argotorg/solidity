@@ -74,7 +74,7 @@ TestCase::TestResult ObjectCompilerTest::run(std::ostream& _stream, std::string 
 	if (!yulStack.hasErrors())
 	{
 		yulStack.optimize();
-		obj = yulStack.assemble(YulStack::Machine::EVM);
+		obj = yulStack.assemble();
 	}
 	if (yulStack.hasErrors())
 	{

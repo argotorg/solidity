@@ -821,7 +821,7 @@ void CommandLineInterface::processInput()
 		break;
 	}
 	case InputMode::Assembler:
-		assembleYul(m_options.assembly.targetMachine);
+		assembleYul();
 		break;
 	case InputMode::Linker:
 		link();
@@ -1249,7 +1249,7 @@ std::string CommandLineInterface::objectWithLinkRefsHex(evmasm::LinkerObject con
 	return out;
 }
 
-void CommandLineInterface::assembleYul(yul::YulStack::Machine _targetMachine)
+void CommandLineInterface::assembleYul()
 {
 	solAssert(m_options.input.mode == InputMode::Assembler);
 
@@ -1284,7 +1284,7 @@ void CommandLineInterface::assembleYul(yul::YulStack::Machine _targetMachine)
 
 			stack.optimize(m_options.output.viaSSACFG);
 
-			yul::MachineAssemblyObject object = stack.assemble(_targetMachine, m_options.output.viaSSACFG);
+			yul::MachineAssemblyObject object = stack.assemble(m_options.output.viaSSACFG);
 			if (object.bytecode)
 				object.bytecode->link(m_options.linker.libraries);
 			objects.insert({sourceUnitName, std::move(object)});
@@ -1313,8 +1313,6 @@ void CommandLineInterface::assembleYul(yul::YulStack::Machine _targetMachine)
 
 	for (auto const& [sourceUnitName, yulSource]: m_fileReader.sourceUnits())
 	{
-		solAssert(_targetMachine == yul::YulStack::Machine::EVM);
-
 		yul::YulStack const& stack = yulStacks[sourceUnitName];
 		yul::MachineAssemblyObject const& object = objects[sourceUnitName];
 
@@ -1342,7 +1340,6 @@ void CommandLineInterface::assembleYul(yul::YulStack::Machine _targetMachine)
 			sout() << "AST:" << std::endl << std::endl;
 			sout() << util::jsonPrint(stack.astJson(), m_options.formatting.json) << std::endl;
 		}
-		solAssert(_targetMachine == yul::YulStack::Machine::EVM, "");
 		if (m_options.compiler.outputs.asm_)
 		{
 			sout() << std::endl << "Text representation:" << std::endl;

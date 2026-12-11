@@ -1313,14 +1313,10 @@ void CommandLineParser::processArgs()
 		}
 
 		// switch to assembly mode
-		using Machine = yul::YulStack::Machine;
-
 		if (m_args.count(g_strMachine))
 		{
 			std::string machine = m_args[g_strMachine].as<std::string>();
-			if (machine == g_strEVM)
-				m_options.assembly.targetMachine = Machine::EVM;
-			else
+			if (machine != g_strEVM)
 				solThrow(CommandLineValidationError, "Invalid option for --" + g_strMachine + ": " + machine);
 		}
 		if (m_args.contains(g_strYulDialect))

@@ -69,7 +69,6 @@ struct MachineAssemblyObject
 class YulStack: public langutil::CharStreamProvider
 {
 public:
-	enum class Machine { EVM };
 	enum State {
 		Empty,
 		Parsed,
@@ -111,7 +110,7 @@ public:
 	void optimize(bool _viaSSACFG = false);
 
 	/// Run the assembly step (should only be called after parseAndAnalyze).
-	MachineAssemblyObject assemble(Machine _machine, bool _viaSSACFG = false);
+	MachineAssemblyObject assemble(bool _viaSSACFG = false);
 
 	/// Run the assembly step (should only be called after parseAndAnalyze).
 	/// In addition to the value returned by @a assemble, returns
