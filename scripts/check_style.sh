@@ -3,6 +3,7 @@
 set -eu
 
 ERROR_LOG="$(mktemp -t check_style_XXXXXX.log)"
+trap 'rm -f -- "$ERROR_LOG"' EXIT
 
 EXCLUDE_FILES=(
     # The line below is left unquoted to allow the shell globbing path expansion
