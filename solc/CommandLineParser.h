@@ -268,6 +268,7 @@ struct CommandLineOptions
 
 	bool experimental = false;
 	bool machineOptionUsed = false;
+	bool yulDialectOptionUsed = false;
 };
 
 /// Parses the command-line arguments and produces a filled-out CommandLineOptions structure.

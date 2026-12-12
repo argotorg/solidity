@@ -322,6 +322,7 @@ BOOST_AUTO_TEST_CASE(assembly_mode_options)
 		CommandLineOptions expectedOptions;
 		expectedOptions.input.mode = InputMode::Assembler;
 		expectedOptions.machineOptionUsed = ranges::find(assemblyOptions, "--machine=evm") != ranges::end(assemblyOptions);
+		expectedOptions.yulDialectOptionUsed = ranges::find(assemblyOptions, "--yul-dialect=evm") != ranges::end(assemblyOptions);
 
 		expectedOptions.input.paths = {"contract.yul", "/tmp/projects/token.yul", "/home/user/lib/dex.yul", "file", "input.json"};
 		expectedOptions.input.remappings = {
