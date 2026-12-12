@@ -47,6 +47,7 @@ Bugfixes:
 * Type Checker: Disallow internal function types in calldata, including nested in structs and arrays, which previously led to a segmentation fault or an internal compiler error.
 * Type Checker: Fix ICE caused by types too large for their data location being accepted when nested in a mapping value, a dynamically-sized array, or as the base type of an array of structs.
 * Type Checker: Memory and calldata structs whose total size is too large for their data location fail compilation with an error.
+* Yul Optimizer: Preserve declaration debug data when splitting variable declarations without an initializer.
 
 
 ### 0.8.39 (2026-11-19)
