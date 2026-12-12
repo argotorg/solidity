@@ -1636,6 +1636,99 @@ BOOST_AUTO_TEST_CASE(use_stack_optimization)
 	BOOST_CHECK(result["errors"][0]["type"] == "CompilerError");
 }
 
+BOOST_AUTO_TEST_CASE(standard_output_selection_wildcard_depreaction_warning)
+{
+	std::string const deprecationMessage = "Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version.";
+
+	auto const compileWithOutputSelection = [](std::string_view _outputSelection) {
+		std::string input = R"(
+		{
+			"language": "Solidity",
+			"sources":
+			{
+				"fileA":
+				{
+					"content": "contract C { }"
+				}
+			},
+			"settings":
+			{
+				"outputSelection": )";
+		input += _outputSelection;
+		input += R"(
+			}
+		}
+		)";
+		Json parsedInput;
+		BOOST_REQUIRE(util::jsonParseStrict(input, parsedInput));
+
+		solidity::frontend::StandardCompiler compiler;
+		return compiler.compile(parsedInput);
+	};
+
+	auto const countDeprecationWarnings = [&](Json const& _result) {
+		size_t count = 0;
+		if (_result.contains("errors"))
+			for (auto const& error: _result["errors"])
+				if (error["type"] == "Warning" && error["message"] == deprecationMessage)
+					++count;
+		return count;
+	};
+
+	// Output wildcard at contract and source-unit level mixed with explicit selections
+	for (std::string_view const outputSelection: {
+		R"({"*": {"*": ["*"]}})",
+		R"({"*": {"": ["*"]}})",
+		R"({"*": {"*": ["*"], "": ["*"]}})",
+		R"({"fileA": {"C": ["abi", "*"]}})",
+		R"({"fileA": {"C": ["abi"]}, "*": {"*": ["*"]}})",
+	})
+	{
+		Json result = compileWithOutputSelection(outputSelection);
+		BOOST_CHECK_MESSAGE(containsAtMostWarnings(result), outputSelection);
+		BOOST_CHECK_MESSAGE(countDeprecationWarnings(result) == 1, outputSelection);
+	}
+
+	// Not deprecated: source or contract names, prefix selection and no selection
+	for (std::string_view const outputSelection: {
+		R"({})",
+		R"({"*": {"*": ["abi"]}})",
+		R"({"*": {"*": ["evm"], "": ["ast"]}})",
+		R"({"fileA": {"*": ["evm.bytecode"]}})",
+		R"({"*": {"*": []}})",
+		R"({"*": {"*": ["**", "*.abi"]}})",
+	})
+	{
+		Json result = compileWithOutputSelection(outputSelection);
+		BOOST_CHECK_MESSAGE(containsAtMostWarnings(result), outputSelection);
+		BOOST_CHECK_MESSAGE(countDeprecationWarnings(result) == 0, outputSelection);
+	}
+
+	// The deprecation warning is also emitted for Yul
+	char const* yulInput = R"(
+	{
+		"language": "Yul",
+		"sources":
+		{
+			"fileA":
+			{
+				"content": "{ sstore(0, 1) }"
+			}
+		},
+		"settings":
+		{
+			"outputSelection":
+			{
+				"*": { "*": ["*"] }
+			}
+		}
+	}
+	)";
+	Json yulResult = compile(yulInput);
+	BOOST_CHECK(containsAtMostWarnings(yulResult));
+	BOOST_CHECK(countDeprecationWarnings(yulResult) == 1);
+}
+
 BOOST_AUTO_TEST_CASE(standard_output_selection_wildcard)
 {
 	char const* input = R"(

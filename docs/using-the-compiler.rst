@@ -440,6 +440,7 @@ Input Description
         // To select all outputs the compiler can possibly generate, with the exclusion of
         // Yul intermediate representation outputs, use
         // "outputSelection: { "*": { "*": [ "*" ], "": [ "*" ] } }"
+        // Using the wildcard "*" is deprecated and will be removed in a future breaking release.
         // but note that this might slow down the compilation process needlessly.
         //
         // The available output types are as follows:
@@ -478,7 +479,7 @@ Input Description
         //   ethdebug.compilation - Compiler information and source list (ethdebug/format/materials/compilation schema, Solidity input only) (experimental)
         //
         // Note that using `evm`, `evm.bytecode`, etc. will select every
-        // target part of that output. Additionally, `*` can be used as a wildcard to request everything.
+        // target part of that output. Additionally, `*` can be used as a wildcard to request everything (deprecated).
         //
         "outputSelection": {
           "*": {

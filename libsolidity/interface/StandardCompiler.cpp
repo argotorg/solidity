@@ -1077,6 +1077,13 @@ std::variant<StandardCompiler::InputsAndSettings, Json> StandardCompiler::parseI
 	if (auto jsonError = checkOutputSelection(outputSelection))
 		return *jsonError;
 
+	if (outputSelection.is_object() && areArtifactsRequested(outputSelection, std::array{"*"}))
+		ret.errors.emplace_back(formatError(
+			Error::Type::Warning,
+			"general",
+			"Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version."
+		));
+
 	ret.outputSelection = outputSelection;
 
 	if (ret.stopAfter != CompilerStack::State::CompilationSuccessful && isBinaryRequested(ret.outputSelection))
