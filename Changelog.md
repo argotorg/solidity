@@ -65,6 +65,7 @@ Compiler Features:
 Bugfixes:
 * Code Generator: Fix tuple assignments swapping values when a nested tuple component occupying at least one stack slot grows during type conversion.
 * ethdebug: Fix incorrect source file IDs in instruction locations (experimental).
+* Scanner: Fix a number literal with an underscore after the decimal point (e.g. `2._0`) taking in the next character and the digits after it, which produced confusing errors such as `2._0+1` being reported as one literal.
 * SMTChecker: Fix empty tuples being printed as an undeclared constant in SMT-LIB queries, which made the solver reject every query of the affected contract.
 * SMTChecker: Fix false negative in CHC engine when a function from abstract base is called externally using `this`.
 
