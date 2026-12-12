@@ -20,12 +20,17 @@
 
 #include <liblangutil/Common.h>
 #include <liblangutil/Exceptions.h>
+#include <liblangutil/JSONValidation.h>
 
+#include <libsolutil/CommonData.h>
 #include <libsolutil/Numeric.h>
 #include <libsolutil/Visitor.h>
 
 #include <algorithm>
+#include <cctype>
+#include <cmath>
 #include <set>
+#include <span>
 #include <string_view>
 
 using namespace solidity;
@@ -76,10 +81,41 @@ std::map<schema::Program::Environment, std::string> const schema::Program::envir
 	{Environment::CREATE, "create"},
 };
 
-schema::Type::Specifier::Specifier(std::unique_ptr<Type const> _type):
-	value(std::move(_type))
+namespace
 {
-	solAssert(std::get<std::unique_ptr<Type const>>(value), "Type specifier without a type.");
+std::span<uint8_t const> stripLeadingZeroBytes(schema::data::HexValue const& _hex)
+{
+	auto const firstNonzero = std::ranges::find_if(_hex.value, [](uint8_t _byte) { return _byte != 0; });
+	return {firstNonzero, _hex.value.end()};
+}
+
+bool isZero(schema::data::Unsigned const& _value)
+{
+	if (auto const* number = std::get_if<uint64_t>(&_value.value))
+		return *number == 0;
+	return stripLeadingZeroBytes(std::get<schema::data::HexValue>(_value.value)).empty();
+}
+}
+
+uint64_t schema::data::Unsigned::toUint64() const
+{
+	if (auto const* number = std::get_if<uint64_t>(&value))
+		return *number;
+	auto const significantBytes = stripLeadingZeroBytes(std::get<HexValue>(value));
+	solAssert(significantBytes.size() <= sizeof(uint64_t), "ETHDebug value does not fit in 64 bits.");
+	return fromBigEndian<uint64_t>(significantBytes);
+}
+
+schema::Type::Wrapper::Wrapper(std::optional<std::string> _name, Reference _reference):
+	name(std::move(_name)),
+	type(std::move(_reference))
+{}
+
+schema::Type::Wrapper::Wrapper(std::optional<std::string> _name, std::unique_ptr<Type const> _type):
+	name(std::move(_name)),
+	type(std::move(_type))
+{
+	solAssert(std::get<std::unique_ptr<Type const>>(type) != nullptr, "Type wrapper without a type.");
 }
 
 schema::Type::Definition::Definition(std::optional<std::string> _name, std::optional<materials::SourceRange> _location):
@@ -116,6 +152,19 @@ schema::Type::Fixed::Fixed(unsigned _bits, unsigned _places):
 {
 	solAssert(isValidWidth(bits), "Type width must be a multiple of 8 bits up to 256.");
 	solAssert(isValidPlaces(places), "Fixed point type must have between 1 and 80 decimal places.");
+}
+
+schema::Type::Array::Array(Wrapper _contains, std::optional<data::Unsigned> _count):
+	contains(std::move(_contains)),
+	count(std::move(_count))
+{
+	solAssert(!count.has_value() || (!isZero(*count) && countFitsUint256(*count)), "Invalid Solidity array count.");
+}
+
+bool schema::Type::Array::countFitsUint256(data::Unsigned const& _count)
+{
+	auto const* hex = std::get_if<data::HexValue>(&_count.value);
+	return hex == nullptr || stripLeadingZeroBytes(*hex).size() <= 32;
 }
 
 bool schema::Pointer::isIdentifier(std::string_view _text)
@@ -356,20 +405,15 @@ void schema::to_json(Json& _json, Type::Reference const& _reference)
 	_json["id"] = _reference.id;
 }
 
-void schema::to_json(Json& _json, Type::Specifier const& _specifier)
-{
-	std::visit(GenericVisitor{
-		[&](Type::Reference const& _reference) { _json = _reference; },
-		[&](std::unique_ptr<Type const> const& _type) { _json = *_type; },
-	}, _specifier.value);
-}
-
 void schema::to_json(Json& _json, Type::Wrapper const& _wrapper)
 {
 	_json = Json::object();
 	if (_wrapper.name.has_value())
 		_json["name"] = *_wrapper.name;
-	_json["type"] = _wrapper.type;
+	std::visit(GenericVisitor{
+		[&](Type::Reference const& _reference) { _json["type"] = _reference; },
+		[&](std::unique_ptr<Type const> const& _type) { _json["type"] = *_type; },
+	}, _wrapper.type);
 }
 
 void schema::to_json(Json& _json, Type::Definition const& _definition)
@@ -673,4 +717,511 @@ void schema::info::to_json(Json& _json, Resources const& _resources)
 		solAssert(Pointer::isIdentifier(name), "Pointer template name \"" + name + "\" is not an identifier.");
 		_json["pointers"][name] = pointerTemplate;
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Reading
+
+namespace
+{
+
+/// @returns the enum value whose name in @a _names is @a _name, if any.
+template<typename Enum>
+std::optional<Enum> findEnumValue(std::map<Enum, std::string> const& _names, std::string_view _name)
+{
+	for (auto const& [value, name]: _names)
+		if (name == _name)
+			return value;
+	return std::nullopt;
+}
+
+std::string appendMemberToPath(std::string_view _path, std::string_view _name)
+{
+	return std::string(_path) + "." + std::string(_name);
+}
+
+std::string appendIndexToPath(std::string_view _path, size_t _index)
+{
+	return std::string(_path) + "[" + std::to_string(_index) + "]";
+}
+
+/// Limits recursive inline documents, not the depth of the types referenced by ID.
+constexpr size_t maximumNestingDepth = 256;
+
+void requireDepthBelow(size_t _depth, std::string_view _path)
+{
+	solRequire(
+		_depth < maximumNestingDepth,
+		schema::UnsupportedEthdebugFeature,
+		std::string(_path) + " exceeds solc's ETHDebug inline nesting limit of " + std::to_string(maximumNestingDepth) + "."
+	);
+}
+
+std::optional<uint64_t> tryReadUnsigned64(Json const& _json)
+{
+	static_assert(std::same_as<Json::number_unsigned_t, uint64_t>);
+	if (isOfType<uint64_t>(_json))
+		return get<uint64_t>(_json);
+	return std::nullopt;
+}
+
+/// JSON Schema allows whole numbers written as floating-point literals, including oversized integers.
+bool isNonNegativeWholeFloat(Json const& _json)
+{
+	if (!_json.is_number_float())
+		return false;
+	auto const number = _json.get<Json::number_float_t>();
+	return number >= 0 && std::isfinite(number) && std::trunc(number) == number;
+}
+
+uint64_t unsignedIntegerFromJSON(Json const& _json, std::string_view _path)
+{
+	auto const number = tryReadUnsigned64(_json);
+	if (number.has_value())
+		return *number;
+	if (isNonNegativeWholeFloat(_json))
+		solThrow(schema::UnsupportedEthdebugFeature, std::string(_path) + " must be encoded as an unsigned 64-bit integer in solc.");
+	solThrow(JSONValidationError, std::string(_path) + " must be an unsigned 64-bit integer.");
+}
+
+/// A `0x`-prefixed string of at least one hex digit.
+bool isHexString(std::string_view _text)
+{
+	if (_text.size() < 3 || _text.substr(0, 2) != "0x")
+		return false;
+	for (char const c: _text.substr(2))
+		if (!std::isxdigit(static_cast<unsigned char>(c)))
+			return false;
+	return true;
+}
+
+/// Reject schema extensions that cannot be represented by solc's internal structures.
+void requireSupportedMembers(Json const& _json, std::set<std::string_view> const& _allowedMembers, std::string_view _path)
+{
+	requireObject(_json, _path);
+	for (auto const& [name, value]: _json.items())
+		solRequire(
+			_allowedMembers.contains(name),
+			schema::UnsupportedEthdebugFeature,
+			appendMemberToPath(_path, name) + " is not supported by solc."
+		);
+}
+
+schema::Type::Definition definitionFromJSON(Json const& _json, std::string_view _path)
+{
+	requireSupportedMembers(_json, {"name", "location"}, _path);
+	requireTypeForOptionalMember<std::string>(_json, "name", _path);
+	std::optional<std::string> name;
+	if (_json.contains("name"))
+		name = get<std::string>(_json.at("name"));
+	std::optional<schema::materials::SourceRange> location;
+	if (_json.contains("location"))
+		location = schema::materials::sourceRangeFromJSON(_json.at("location"), appendMemberToPath(_path, "location"));
+	if (!name.has_value() && !location.has_value())
+		solThrow(JSONValidationError, std::string(_path) + " must have a name or a location.");
+	if (name.has_value() && name->empty())
+		solThrow(schema::UnsupportedEthdebugFeature, appendMemberToPath(_path, "name") + " must not be empty for a Solidity type definition.");
+	return schema::Type::Definition{std::move(name), std::move(location)};
+}
+
+std::optional<schema::Type::Definition> optionalDefinitionFromJSON(Json const& _json, std::string_view _path)
+{
+	if (_json.contains("definition"))
+		return definitionFromJSON(_json.at("definition"), appendMemberToPath(_path, "definition"));
+	return std::nullopt;
+}
+
+std::optional<schema::data::Unsigned> optionalUnsignedMemberFromJSON(Json const& _json, std::string_view _name, std::string_view _path)
+{
+	if (_json.contains(_name))
+		return schema::data::unsignedFromJSON(_json.at(_name), appendMemberToPath(_path, _name));
+	return std::nullopt;
+}
+
+unsigned bitsFromJSON(Json const& _json, std::string_view _path)
+{
+	requireMemberOfType<unsigned>(_json, "bits", _path);
+	unsigned const bits = get<unsigned>(_json.at("bits"));
+	if (!schema::Type::isValidWidth(bits))
+		solThrow(JSONValidationError, appendMemberToPath(_path, "bits") + " must be a multiple of 8 between 8 and 256.");
+	return bits;
+}
+
+unsigned placesFromJSON(Json const& _json, std::string_view _path)
+{
+	requireMemberOfType<unsigned>(_json, "places", _path);
+	unsigned const places = get<unsigned>(_json.at("places"));
+	if (!schema::Type::isValidPlaces(places))
+		solThrow(JSONValidationError, appendMemberToPath(_path, "places") + " must be between 1 and 80.");
+	return places;
+}
+
+schema::Type typeFromJSON(Json const& _json, std::string_view _path, size_t _depth);
+schema::Type::Wrapper typeWrapperFromJSON(Json const& _json, std::string_view _path, size_t _depth);
+
+std::vector<schema::Type::Wrapper> typeWrappersFromJSON(Json const& _json, std::string_view _path, size_t _depth)
+{
+	requireArray(_json, _path);
+	std::vector<schema::Type::Wrapper> wrappers;
+	for (size_t index = 0; index < _json.size(); ++index)
+		wrappers.emplace_back(typeWrapperFromJSON(_json.at(index), appendIndexToPath(_path, index), _depth));
+	return wrappers;
+}
+
+schema::Type::Wrapper typeWrapperFromJSON(Json const& _json, std::string_view _path, size_t _depth)
+{
+	requireSupportedMembers(_json, {"name", "type"}, _path);
+	requireTypeForOptionalMember<std::string>(_json, "name", _path);
+	requireMember(_json, "type", _path);
+	std::optional<std::string> name;
+	if (_json.contains("name"))
+		name = get<std::string>(_json.at("name"));
+	Json const& wrappedType = _json.at("type");
+	std::string const typePath = appendMemberToPath(_path, "type");
+	requireObject(wrappedType, typePath);
+	if (wrappedType.contains("id"))
+	{
+		requireOnlyMembers(wrappedType, {"id"}, typePath);
+		return schema::Type::Wrapper{
+			std::move(name),
+			schema::Type::Reference{schema::materials::idFromJSON(wrappedType.at("id"), appendMemberToPath(typePath, "id"))},
+		};
+	}
+	return schema::Type::Wrapper{
+		std::move(name),
+		std::make_unique<schema::Type const>(typeFromJSON(wrappedType, typePath, _depth)),
+	};
+}
+
+schema::Type typeFromJSON(Json const& _json, std::string_view _path, size_t _depth)
+{
+	requireDepthBelow(_depth, _path);
+	requireMemberOfType<std::string>(_json, "kind", _path);
+	std::string const kind = get<std::string>(_json.at("kind"));
+	auto const requireClass = [&](std::string_view _class) {
+		requireTypeForOptionalMember<std::string>(_json, "class", _path);
+		if (_json.contains("class") && get<std::string>(_json.at("class")) != _class)
+			solThrow(
+				JSONValidationError,
+				appendMemberToPath(_path, "class") + " must be \"" + std::string(_class) + "\" for kind \"" + kind + "\"."
+			);
+	};
+	auto const validateElementaryType = [&](std::set<std::string_view> _members) {
+		_members.insert("class");
+		_members.insert("kind");
+		requireClass("elementary");
+		solRequire(
+			!_json.contains("contains"),
+			JSONValidationError,
+			appendMemberToPath(_path, "contains") + " is not allowed on an elementary type."
+		);
+		requireSupportedMembers(_json, _members, _path);
+	};
+	auto const validateComplexType = [&](std::set<std::string_view> _members) {
+		_members.insert("class");
+		_members.insert("kind");
+		_members.insert("contains");
+		requireClass("complex");
+		requireMember(_json, "contains", _path);
+		requireSupportedMembers(_json, _members, _path);
+	};
+	std::string const componentsPath = appendMemberToPath(_path, "contains");
+
+	if (kind == "uint")
+	{
+		validateElementaryType({"bits"});
+		return schema::Type{schema::Type::UInt{bitsFromJSON(_json, _path)}};
+	}
+	if (kind == "int")
+	{
+		validateElementaryType({"bits"});
+		return schema::Type{schema::Type::Int{bitsFromJSON(_json, _path)}};
+	}
+	if (kind == "bool")
+	{
+		validateElementaryType({});
+		return schema::Type{schema::Type::Bool{}};
+	}
+	if (kind == "bytes")
+	{
+		validateElementaryType({"size"});
+		if (!_json.contains("size"))
+			return schema::Type{schema::Type::Bytes{}};
+		std::string const sizePath = appendMemberToPath(_path, "size");
+		uint64_t const size = unsignedIntegerFromJSON(_json.at("size"), sizePath);
+		solRequire(
+			size >= 1 && size <= 32,
+			schema::UnsupportedEthdebugFeature,
+			sizePath + " must be between 1 and 32 for a Solidity fixed bytes type."
+		);
+		return schema::Type{schema::Type::Bytes{.size = size}};
+	}
+	if (kind == "string")
+	{
+		validateElementaryType({"encoding"});
+		requireTypeForOptionalMember<std::string>(_json, "encoding", _path);
+		if (!_json.contains("encoding"))
+			return schema::Type{schema::Type::String{}};
+		std::string encoding = get<std::string>(_json.at("encoding"));
+		solRequire(
+			encoding == "utf-8",
+			schema::UnsupportedEthdebugFeature,
+			appendMemberToPath(_path, "encoding") + " must be \"utf-8\". Solidity strings use UTF-8."
+		);
+		return schema::Type{schema::Type::String{.encoding = std::move(encoding)}};
+	}
+	if (kind == "ufixed")
+	{
+		validateElementaryType({"bits", "places"});
+		return schema::Type{schema::Type::UFixed{bitsFromJSON(_json, _path), placesFromJSON(_json, _path)}};
+	}
+	if (kind == "fixed")
+	{
+		validateElementaryType({"bits", "places"});
+		return schema::Type{schema::Type::Fixed{bitsFromJSON(_json, _path), placesFromJSON(_json, _path)}};
+	}
+	if (kind == "address")
+	{
+		validateElementaryType({"payable"});
+		requireTypeForOptionalMember<bool>(_json, "payable", _path);
+		return schema::Type{schema::Type::Address{
+			_json.contains("payable") ? std::optional{get<bool>(_json.at("payable"))} : std::nullopt,
+		}};
+	}
+	if (kind == "contract")
+	{
+		validateElementaryType({"payable", "library", "interface", "definition"});
+		requireTypeForOptionalMember<bool>(_json, "payable", _path);
+		requireTypeForOptionalMember<bool>(_json, "library", _path);
+		requireTypeForOptionalMember<bool>(_json, "interface", _path);
+		bool const library = getOrDefault<bool>(_json, "library");
+		bool const interface = getOrDefault<bool>(_json, "interface");
+		solRequire(
+			!library || !interface,
+			JSONValidationError,
+			std::string(_path) + " cannot be both a library and an interface."
+		);
+		solRequire(
+			!library,
+			schema::UnsupportedEthdebugFeature,
+			appendMemberToPath(_path, "library") + " must be false. Solidity does not allow variables of library types."
+		);
+		schema::Type::Contract contract;
+		if (_json.contains("payable"))
+			contract.payable = get<bool>(_json.at("payable"));
+		contract.kind = interface ? schema::Type::Contract::Kind::Interface : schema::Type::Contract::Kind::Contract;
+		contract.definition = optionalDefinitionFromJSON(_json, _path);
+		return schema::Type{std::move(contract)};
+	}
+	if (kind == "enum")
+	{
+		validateElementaryType({"values", "definition"});
+		schema::Type::Enum document;
+		requireMember(_json, "values", _path);
+		Json const& values = _json.at("values");
+		std::string const valuesPath = appendMemberToPath(_path, "values");
+		requireArray(values, valuesPath);
+		solRequire(
+			!values.empty() && values.size() <= 256,
+			schema::UnsupportedEthdebugFeature,
+			valuesPath + " must contain between 1 and 256 members for a Solidity enum."
+		);
+		std::set<std::string> memberNames;
+		for (size_t index = 0; index < values.size(); ++index)
+		{
+			Json const& member = values.at(index);
+			std::string const memberPath = appendIndexToPath(valuesPath, index);
+			solRequire(
+				member.is_string(),
+				schema::UnsupportedEthdebugFeature,
+				memberPath + " must be a string. Solidity enum members are named."
+			);
+			auto const& name = member.get_ref<Json::string_t const&>();
+			solRequire(
+				memberNames.insert(name).second,
+				schema::UnsupportedEthdebugFeature,
+				memberPath + " duplicates \"" + name + "\". Solidity enum member names must be unique."
+			);
+			document.values.push_back(name);
+		}
+		document.definition = optionalDefinitionFromJSON(_json, _path);
+		return schema::Type{std::move(document)};
+	}
+	if (kind == "alias")
+	{
+		validateComplexType({"definition"});
+		return schema::Type{schema::Type::Alias{
+			typeWrapperFromJSON(_json.at("contains"), componentsPath, _depth + 1),
+			optionalDefinitionFromJSON(_json, _path),
+		}};
+	}
+	if (kind == "array")
+	{
+		validateComplexType({"count"});
+		std::optional<schema::data::Unsigned> count = optionalUnsignedMemberFromJSON(_json, "count", _path);
+		if (count.has_value())
+		{
+			std::string const countPath = appendMemberToPath(_path, "count");
+			solRequire(
+				!isZero(*count),
+				schema::UnsupportedEthdebugFeature,
+				countPath + " must be greater than zero. Solidity does not allow zero-length fixed arrays."
+			);
+			solRequire(
+				schema::Type::Array::countFitsUint256(*count),
+				schema::UnsupportedEthdebugFeature,
+				countPath + " exceeds the uint256 limit for a Solidity fixed array length."
+			);
+		}
+		return schema::Type{schema::Type::Array{
+			typeWrapperFromJSON(_json.at("contains"), componentsPath, _depth + 1),
+			std::move(count),
+		}};
+	}
+	if (kind == "mapping")
+	{
+		validateComplexType({});
+		Json const& components = _json.at("contains");
+		requireSupportedMembers(components, {"key", "value"}, componentsPath);
+		requireMember(components, "key", componentsPath);
+		requireMember(components, "value", componentsPath);
+		return schema::Type{schema::Type::Mapping{
+			typeWrapperFromJSON(components.at("key"), appendMemberToPath(componentsPath, "key"), _depth + 1),
+			typeWrapperFromJSON(components.at("value"), appendMemberToPath(componentsPath, "value"), _depth + 1),
+		}};
+	}
+	if (kind == "struct")
+	{
+		validateComplexType({"definition"});
+		return schema::Type{schema::Type::Struct{
+			typeWrappersFromJSON(_json.at("contains"), componentsPath, _depth + 1),
+			optionalDefinitionFromJSON(_json, _path),
+		}};
+	}
+	if (kind == "tuple")
+	{
+		validateComplexType({});
+		return schema::Type{schema::Type::Tuple{typeWrappersFromJSON(_json.at("contains"), componentsPath, _depth + 1)}};
+	}
+	if (kind == "function")
+	{
+		validateComplexType({"internal", "external", "definition"});
+		requireTypeForOptionalMember<bool>(_json, "internal", _path);
+		requireTypeForOptionalMember<bool>(_json, "external", _path);
+		bool const internal = getOrDefault<bool>(_json, "internal");
+		bool const external = getOrDefault<bool>(_json, "external");
+		if (internal == external)
+			solThrow(JSONValidationError, std::string(_path) + " must be either internal or external.");
+		Json const& components = _json.at("contains");
+		requireSupportedMembers(components, {"parameters", "returns", "contract"}, componentsPath);
+		requireMember(components, "parameters", componentsPath);
+		solRequire(
+			!components.contains("contract"),
+			schema::UnsupportedEthdebugFeature,
+			appendMemberToPath(componentsPath, "contract") + " is not supported. A Solidity function type is not tied to a particular contract."
+		);
+		schema::Type::Function function{
+			internal ? schema::Type::Function::Visibility::Internal : schema::Type::Function::Visibility::External,
+			typeWrapperFromJSON(components.at("parameters"), appendMemberToPath(componentsPath, "parameters"), _depth + 1),
+			std::nullopt,
+			optionalDefinitionFromJSON(_json, _path),
+		};
+		if (components.contains("returns"))
+			function.returns = typeWrapperFromJSON(components.at("returns"), appendMemberToPath(componentsPath, "returns"), _depth + 1);
+		return schema::Type{std::move(function)};
+	}
+	solThrow(JSONValidationError, appendMemberToPath(_path, "kind") + " has the unknown value \"" + kind + "\".");
+}
+
+}
+
+schema::data::Unsigned schema::data::unsignedFromJSON(Json const& _json, std::string_view _path)
+{
+	auto const number = tryReadUnsigned64(_json);
+	if (number.has_value())
+		return Unsigned{*number};
+	if (_json.is_string())
+	{
+		auto const& hex = _json.get_ref<Json::string_t const&>();
+		if (isHexString(hex))
+			return Unsigned{HexValue{fromHex(hex)}};
+	}
+	if (isNonNegativeWholeFloat(_json))
+		solThrow(
+			UnsupportedEthdebugFeature,
+			std::string(_path) + " must be encoded as an unsigned 64-bit integer or a 0x-prefixed hex string in solc."
+		);
+	solThrow(JSONValidationError, std::string(_path) + " must be an unsigned 64-bit integer or a 0x-prefixed hex string.");
+}
+
+schema::materials::ID schema::materials::idFromJSON(Json const& _json, std::string_view _path)
+{
+	if (_json.is_string())
+		return ID{_json.get<std::string>()};
+	auto const number = tryReadUnsigned64(_json);
+	if (number.has_value())
+		return ID{*number};
+	if (_json.is_number())
+		solThrow(UnsupportedEthdebugFeature, std::string(_path) + " must be a string or an unsigned 64-bit integer in solc.");
+	solThrow(JSONValidationError, std::string(_path) + " must be a string or an unsigned 64-bit integer.");
+}
+
+schema::materials::SourceRange schema::materials::sourceRangeFromJSON(Json const& _json, std::string_view _path)
+{
+	requireOnlyMembers(_json, {"source", "range", "compilation"}, _path);
+	SourceRange sourceRange;
+	requireMember(_json, "source", _path);
+	solRequire(
+		!_json.contains("compilation"),
+		UnsupportedEthdebugFeature,
+		appendMemberToPath(_path, "compilation") + " is not supported by solc."
+	);
+	Json const& source = _json.at("source");
+	std::string const sourcePath = appendMemberToPath(_path, "source");
+	requireOnlyMembers(source, {"id", "type"}, sourcePath);
+	requireMember(source, "id", sourcePath);
+	sourceRange.source.id = idFromJSON(source.at("id"), appendMemberToPath(sourcePath, "id"));
+	requireTypeForOptionalMember<std::string>(source, "type", sourcePath);
+	if (source.contains("type"))
+	{
+		std::string const typeOfReference = get<std::string>(source.at("type"));
+		sourceRange.source.type = findEnumValue(Reference::typeNames, typeOfReference);
+		if (!sourceRange.source.type.has_value())
+			solThrow(
+				JSONValidationError,
+				appendMemberToPath(sourcePath, "type") + " has an unknown value: \"" + typeOfReference + "\"."
+			);
+	}
+	if (_json.contains("range"))
+	{
+		Json const& range = _json.at("range");
+		std::string const rangePath = appendMemberToPath(_path, "range");
+		requireOnlyMembers(range, {"offset", "length"}, rangePath);
+		requireMember(range, "length", rangePath);
+		requireMember(range, "offset", rangePath);
+		sourceRange.range = SourceRange::Range{
+			.length = data::unsignedFromJSON(range.at("length"), appendMemberToPath(rangePath, "length")),
+			.offset = data::unsignedFromJSON(range.at("offset"), appendMemberToPath(rangePath, "offset")),
+		};
+	}
+	return sourceRange;
+}
+
+schema::Type schema::typeFromJSON(Json const& _json, std::string_view _path)
+{
+	return ::typeFromJSON(_json, _path, 0);
+}
+
+schema::Type::Wrapper schema::typeWrapperFromJSON(Json const& _json, std::string_view _path)
+{
+	return ::typeWrapperFromJSON(_json, _path, 0);
+}
+
+std::map<std::string, schema::Type> schema::info::typesFromJSON(Json const& _json, std::string_view _path)
+{
+	requireObject(_json, _path);
+	std::map<std::string, schema::Type> types;
+	for (auto const& [id, document]: _json.items())
+		types.emplace(id, ::typeFromJSON(document, appendMemberToPath(_path, id), 0));
+	return types;
 }

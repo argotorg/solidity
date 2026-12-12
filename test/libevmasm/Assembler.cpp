@@ -531,33 +531,36 @@ BOOST_AUTO_TEST_CASE(ethdebug_source_references)
 	}
 }
 
-BOOST_AUTO_TEST_CASE(ethdebug_type_specifier_unique_ownership)
+BOOST_AUTO_TEST_CASE(ethdebug_type_wrapper_unique_ownership)
 {
-	using Type = langutil::ethdebug::schema::Type;
-	static_assert(!std::is_copy_constructible_v<Type>);
-	static_assert(!std::is_copy_constructible_v<Type::Specifier>);
-	static_assert(std::is_move_constructible_v<Type>);
-	static_assert(std::is_move_constructible_v<Type::Specifier>);
+	namespace schema = langutil::ethdebug::schema;
+	static_assert(!std::is_copy_constructible_v<schema::Type>);
+	static_assert(!std::is_copy_constructible_v<schema::Type::Wrapper>);
+	static_assert(std::is_move_constructible_v<schema::Type>);
+	static_assert(std::is_move_constructible_v<schema::Type::Wrapper>);
 
-	auto inlineType = std::make_unique<Type const>(Type{Type::Array{
-		.contains = {
-			.name = std::nullopt,
-			.type = Type::Specifier{std::make_unique<Type const>(Type{Type::UInt{128}})},
+	auto inlineType = std::make_unique<schema::Type const>(schema::Type{schema::Type::Array{
+		{
+			std::nullopt,
+			std::make_unique<schema::Type const>(schema::Type{schema::Type::UInt{128}}),
 		},
-		.count = std::nullopt,
+		std::nullopt,
 	}});
-	Type const* inlineTypeAddress = inlineType.get();
-	Type::Specifier originalSpecifier{std::move(inlineType)};
+	schema::Type const* inlineTypeAddress = inlineType.get();
+	schema::Type::Wrapper originalWrapper{std::nullopt, std::move(inlineType)};
 	BOOST_CHECK(inlineType == nullptr);
-	Type::Specifier const movedSpecifier = std::move(originalSpecifier);
-	BOOST_CHECK(std::get<std::unique_ptr<Type const>>(originalSpecifier.value) == nullptr);
-	BOOST_CHECK(std::get<std::unique_ptr<Type const>>(movedSpecifier.value).get() == inlineTypeAddress);
+	schema::Type::Wrapper const movedWrapper = std::move(originalWrapper);
+	BOOST_CHECK(std::get<std::unique_ptr<schema::Type const>>(originalWrapper.type) == nullptr);
+	BOOST_CHECK(std::get<std::unique_ptr<schema::Type const>>(movedWrapper.type).get() == inlineTypeAddress);
 	BOOST_CHECK_EQUAL(
-		Json(movedSpecifier).dump(),
-		R"({"contains":{"type":{"bits":128,"kind":"uint"}},"kind":"array"})"
+		Json(movedWrapper).dump(),
+		R"({"type":{"contains":{"type":{"bits":128,"kind":"uint"}},"kind":"array"}})"
 	);
-	Type::Specifier const referenceSpecifier{Type::Reference{langutil::ethdebug::schema::materials::ID{"t_uint128"}}};
-	BOOST_CHECK_EQUAL(Json(referenceSpecifier).dump(), R"({"id":"t_uint128"})");
+	schema::Type::Wrapper const referenceWrapper{
+		"value",
+		schema::Type::Reference{schema::materials::ID{"t_uint128"}},
+	};
+	BOOST_CHECK_EQUAL(Json(referenceWrapper).dump(), R"({"name":"value","type":{"id":"t_uint128"}})");
 }
 
 BOOST_AUTO_TEST_CASE(ethdebug_pointer_unique_ownership)
