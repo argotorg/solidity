@@ -25,6 +25,8 @@ contract F {
         new C2().g();
     }
 }
+// ====
+// targetContract: F
 // ----
 // withSpecifier() -> FAILURE, hex"08c379a0", 0x20, 1, "C"
 // gas legacy: 54232

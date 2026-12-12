@@ -34,6 +34,8 @@ contract C {
         return abi.decode(result, (uint256));
     }
 }
+// ====
+// targetContract: C
 // ----
 // library: L
 // addr() -> false
