@@ -140,7 +140,9 @@ u256 layoutBaseForInheritanceHierarchy(ContractDefinition const& _topLevelContra
 
 std::optional<u256> erc7201CompileTimeValue(FunctionCall const& _erc7201Call)
 {
-	auto const* erc7201Function = dynamic_cast<MagicVariableDeclaration const*>(ASTNode::referencedDeclaration(_erc7201Call.expression()));
+	auto const* erc7201Function = dynamic_cast<MagicVariableDeclaration const*>(
+		ASTNode::referencedDeclaration(*resolveOuterUnaryTuples(&_erc7201Call.expression()))
+	);
 	solAssert(erc7201Function);
 	solAssert(erc7201Function->functionType(true /* internal */)->kind() == FunctionType::Kind::ERC7201);
 
