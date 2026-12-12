@@ -7,6 +7,7 @@ Language Features:
 
 Compiler Features:
 * Commandline Interface: Emit a deprecation warning for the `--machine` option.
+* Code Generator: Skip the storage overlap guard on legacy `array.push` (push always targets a fresh element) and drop the redundant struct own-span check in the overlap guard.
 * Yul IR Code Generation: Check for `callvalue()` only once in the dispatcher if the contract has no payable functions in order to reduce the code size.
 * Yul Optimizer: Shorten the default step sequence of the experimental SSA CFG pipeline, which reduces gas usage and compilation time.
 
