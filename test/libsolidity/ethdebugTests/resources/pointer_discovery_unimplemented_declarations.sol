@@ -12,5 +12,26 @@ interface I {
     function arrays(uint56[] calldata input) external returns (uint64[] memory);
 }
 // ----
-// .resources.types | keys: ["t_array$_t_uint40_$dyn_storage","t_array$_t_uint48_$dyn_storage","t_array$_t_uint56_$dyn_storage","t_array$_t_uint64_$dyn_storage","t_bytes32","t_bytes_storage","t_tuple$_t_array$_t_uint40_$dyn_calldata_ptr_$","t_tuple$_t_array$_t_uint48_$dyn_memory_ptr_$","t_tuple$_t_array$_t_uint56_$dyn_calldata_ptr_$","t_tuple$_t_array$_t_uint64_$dyn_memory_ptr_$","t_tuple$_t_bytes32_$","t_tuple$_t_uint32_$","t_uint16","t_uint24","t_uint32","t_uint40","t_uint48","t_uint56","t_uint64","t_uint8"]
+// .resources.types | keys: [
+//     "t_array$_t_uint40_$dyn_storage",
+//     "t_array$_t_uint48_$dyn_storage",
+//     "t_array$_t_uint56_$dyn_storage",
+//     "t_array$_t_uint64_$dyn_storage",
+//     "t_bytes32",
+//     "t_bytes_storage",
+//     "t_tuple$_t_array$_t_uint40_$dyn_calldata_ptr_$",
+//     "t_tuple$_t_array$_t_uint48_$dyn_memory_ptr_$",
+//     "t_tuple$_t_array$_t_uint56_$dyn_calldata_ptr_$",
+//     "t_tuple$_t_array$_t_uint64_$dyn_memory_ptr_$",
+//     "t_tuple$_t_bytes32_$",
+//     "t_tuple$_t_uint32_$",
+//     "t_uint16",
+//     "t_uint24",
+//     "t_uint32",
+//     "t_uint40",
+//     "t_uint48",
+//     "t_uint56",
+//     "t_uint64",
+//     "t_uint8"
+// ]
 // .resources.pointers: {}
