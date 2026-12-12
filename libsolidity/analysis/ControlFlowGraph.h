@@ -48,11 +48,18 @@ public:
 		Access,
 		Return,
 		Assignment,
-		InlineAssembly
+		InlineAssembly,
+		AssignmentCompleted
 	};
-	VariableOccurrence(VariableDeclaration const& _declaration, Kind _kind, std::optional<langutil::SourceLocation>  _occurrence = {}):
-		m_declaration(_declaration), m_occurrenceKind(_kind), m_occurrence(std::move(_occurrence))
+	VariableOccurrence(
+		VariableDeclaration const& _declaration,
+		Kind _kind,
+		std::optional<langutil::SourceLocation> _occurrence = {},
+		bool _deferred = false
+	):
+		m_declaration(_declaration), m_occurrenceKind(_kind), m_occurrence(std::move(_occurrence)), m_deferred(_deferred)
 	{
+		solAssert(!m_deferred || m_occurrenceKind == Kind::Assignment);
 	}
 
 	/// Defines a deterministic order on variable occurrences.
@@ -77,6 +84,7 @@ public:
 	VariableDeclaration const& declaration() const { return m_declaration; }
 	Kind kind() const { return m_occurrenceKind; }
 	std::optional<langutil::SourceLocation> const& occurrence() const { return m_occurrence; }
+	bool deferred() const { return m_deferred; }
 private:
 	/// Declaration of the occurring variable.
 	VariableDeclaration const& m_declaration;
@@ -84,6 +92,8 @@ private:
 	Kind m_occurrenceKind = Kind::Access;
 	/// Source location at which the variable occurred, if available (may be nullptr).
 	std::optional<langutil::SourceLocation> m_occurrence;
+	/// Whether the assignment is deferred (only if Kind::Assignment)
+	bool m_deferred = false;
 };
 
 /**

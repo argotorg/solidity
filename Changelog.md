@@ -35,6 +35,7 @@ Language Features:
 
 Compiler Features:
 * Commandline Interface: Remove the experimental `--ethdebug-resources` and `--ethdebug-compilation` outputs from assembler mode.
+* Control Flow Analyzer: Emit deprecation warning for self assignment of uninitialized storage pointers.
 * Evmasm Optimizer: Compute constants that are masks of contiguous ones by shifting `not(0)` for the experimental SSA CFG pipeline.
 * Standard JSON Interface: Remove the experimental `ethdebug.resources` and `ethdebug.compilation` outputs for Yul input.
 * Standard JSON Interface: Report an error when the experimental `viaSSACFG` setting is used with `optimizer.details.yulDetails.stackAllocation` disabled.
