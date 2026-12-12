@@ -1116,6 +1116,19 @@ BOOST_AUTO_TEST_CASE(cli_machine_option_deprecated)
 	BOOST_TEST(resultWithoutMachine.stderrContent.find(deprecationWarning) == std::string::npos);
 }
 
+BOOST_AUTO_TEST_CASE(cli_yul_dialect_option_deprecated)
+{
+	std::string const deprecationWarning = "Warning: The --yul-dialect option is deprecated and will be removed in the future.\n";
+
+	OptionsReaderAndMessages resultWithYulDialect = runCLI({"solc", "--no-color", "--strict-assembly", "--yul-dialect", "evm", "-"}, "{}");
+	BOOST_TEST(resultWithYulDialect.success);
+	BOOST_TEST(resultWithYulDialect.stderrContent.find(deprecationWarning) != std::string::npos);
+
+	OptionsReaderAndMessages resultWithoutYulDialect = runCLI({"solc", "--no-color", "--strict-assembly", "-"}, "{}");
+	BOOST_TEST(resultWithoutYulDialect.success);
+	BOOST_TEST(resultWithoutYulDialect.stderrContent.find(deprecationWarning) == std::string::npos);
+}
+
 BOOST_AUTO_TEST_CASE(standard_json_include_paths)
 {
 	TemporaryDirectory tempDir({"base/", "include/", "lib/nested/"}, TEST_CASE_NAME);

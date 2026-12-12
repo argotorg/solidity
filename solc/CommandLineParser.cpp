@@ -684,7 +684,7 @@ General Information)").c_str(),
 		(
 			g_strYulDialect.c_str(),
 			po::value<std::string>()->value_name(util::joinHumanReadable(g_yulDialectArgs, ",")),
-			"Input dialect to use in assembly or yul mode."
+			"Deprecated. Input dialect to use in assembly or yul mode."
 		)
 	;
 	desc.add(assemblyModeOptions);
@@ -1325,6 +1325,7 @@ void CommandLineParser::processArgs()
 			auto const& dialect = m_args[g_strYulDialect].as<std::string>();
 			if (dialect != g_strEVM)
 				solThrow(CommandLineValidationError, "Invalid option for --" + g_strYulDialect + ": " + dialect);
+			m_options.yulDialectOptionUsed = true;
 		}
 
 		m_options.output.viaSSACFG = m_args.contains(g_strViaSSACFG);
