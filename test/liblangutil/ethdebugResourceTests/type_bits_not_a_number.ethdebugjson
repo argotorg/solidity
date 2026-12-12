@@ -1,0 +1,5 @@
+{
+    "t": {"kind": "uint", "bits": "256"}
+}
+// ----
+// Invalid ETHDebug JSON: types.t.bits: expected unsigned integer.
