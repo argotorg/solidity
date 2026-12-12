@@ -1,0 +1,7 @@
+{
+    "types": {
+        "T": {"kind": "struct", "contains": [], "definition": {"name": ""}}
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.types.T.definition.name must not be empty for a Solidity type definition.

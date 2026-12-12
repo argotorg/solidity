@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "bytes", "size": -1}
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.types.t.size must be an unsigned 64-bit integer.

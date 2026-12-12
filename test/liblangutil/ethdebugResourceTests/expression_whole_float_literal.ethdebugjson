@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": [],
+            "for": {"location": "storage", "slot": 1.0}
+        }
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.pointers.p.for.slot must be encoded as an unsigned 64-bit integer or a 0x-prefixed hex string in solc.

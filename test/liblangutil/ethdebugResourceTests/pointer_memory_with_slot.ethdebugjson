@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": [],
+            "for": {"location": "memory", "slot": 0, "offset": 0, "length": 32}
+        }
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.for must address its offset and length, and has no slot.

@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": [],
+            "for": {"location": "storage", "slot": 18446744073709551615}
+        }
+    }
+}
+// ----
+// Input and output are identical.

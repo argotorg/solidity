@@ -1,0 +1,7 @@
+{
+    "types": {},
+    "pointers": {},
+    "extra": 1
+}
+// ----
+// Unsupported ETHDebug input: resources.extra is not supported by the resources reader.
