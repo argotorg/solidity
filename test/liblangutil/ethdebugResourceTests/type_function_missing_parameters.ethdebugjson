@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "function", "internal": true, "contains": {}}
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.types.t.contains.parameters is required.

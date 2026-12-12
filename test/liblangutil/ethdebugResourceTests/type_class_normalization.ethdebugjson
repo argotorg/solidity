@@ -1,0 +1,11 @@
+{
+    "types": {
+        "t_bool": {"class": "elementary", "kind": "bool"},
+        "t_tuple": {"class": "complex", "kind": "tuple", "contains": []}
+    }
+}
+// ----
+// Input and output differ: [
+//     {"op":"remove","path":"/types/t_bool/class"},
+//     {"op":"remove","path":"/types/t_tuple/class"}
+// ]

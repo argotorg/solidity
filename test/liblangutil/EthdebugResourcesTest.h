@@ -27,7 +27,12 @@
 namespace solidity::langutil::test
 {
 
-/// Runs a JSON round trip for a fixture and reports changes to the document.
+/// Tests JSON round trips for the ETHDebug type and pointer resources.
+///
+/// Fixtures provide a resources object with type or pointer tables followed by `// ----` and an expectation.
+/// A round trip should preserve the input apart from formatting and key order.
+/// If serialization normalizes the input, the expectation is the resulting JSON Patch.
+/// Rejected input names the error category and the offending JSON path.
 class EthdebugResourcesTest: public frontend::test::TestCase
 {
 public:

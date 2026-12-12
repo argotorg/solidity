@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": [],
+            "for": {"location": "storage", "slot": {"~sum": [1], "~product": [1]}}
+        }
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.for.slot must have exactly one member.

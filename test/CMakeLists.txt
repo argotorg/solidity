@@ -65,8 +65,10 @@ set(liblangutil_sources
     liblangutil/EVMVersion.cpp
     liblangutil/EthdebugResourcesTest.cpp
     liblangutil/EthdebugResourcesTest.h
+    liblangutil/EthdebugSchema.cpp
     liblangutil/JSONValidation.cpp
     liblangutil/Scanner.cpp
+    liblangutil/SemanticDebugDataTable.cpp
     liblangutil/SourceLocation.cpp
 )
 detect_stray_source_files("${liblangutil_sources}" "liblangutil/")

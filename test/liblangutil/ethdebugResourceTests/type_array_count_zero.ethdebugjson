@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "array", "contains": {"type": {"kind": "bool"}}, "count": 0}
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.types.t.count must be greater than zero. Solidity does not allow zero-length fixed arrays.
