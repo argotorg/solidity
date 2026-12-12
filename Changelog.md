@@ -48,6 +48,9 @@ Bugfixes:
 * Type Checker: Fix ICE caused by types too large for their data location being accepted when nested in a mapping value, a dynamically-sized array, or as the base type of an array of structs.
 * Type Checker: Memory and calldata structs whose total size is too large for their data location fail compilation with an error.
 
+Bugfixes:
+* SSA CFG Codegen: Report a stack-too-deep error instead of an internal compiler error when a function that is part of a recursive call chain requires spilling to memory (experimental).
+
 
 ### 0.8.39 (2026-11-19)
 
