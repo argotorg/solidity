@@ -38,37 +38,37 @@ stop
 
 sub_0: assembly {
       mstore(0x40, 0x80)
-      jumpi(tag_10, iszero(callvalue))
-      tag_11
+      jumpi(tag_8, iszero(callvalue))
+      tag_9
       tag_2
       jump	// in
-    tag_11:
-    tag_10:
-      jumpi(tag_12, iszero(gt(calldatasize, 0x03)))
-      tag_13
+    tag_9:
+    tag_8:
+      jumpi(tag_10, iszero(gt(calldatasize, 0x03)))
+      tag_11
       calldataload(0x00)
       tag_3
       jump	// in
-    tag_13:
+    tag_11:
       dup1
       0x26121ff0
       dup2
       sub
-      tag_14
+      tag_12
       jumpi
-      tag_16
-      tag_7
+      tag_14
+      tag_5
       jump	// in
-    tag_16:
     tag_14:
-      pop
-      pop
     tag_12:
-      tag_17
-      tag_8
+      pop
+      pop
+    tag_10:
+      tag_15
+      tag_6
       jump	// in
-    tag_17:
-      jump(tag_18)
+    tag_15:
+      jump(tag_16)
     tag_1:
       0x00
       mload(0x40)
@@ -90,25 +90,6 @@ sub_0: assembly {
       pop
       jump	// out
     tag_4:
-      revert(0x00, 0x00)
-    tag_5:
-      0x00
-      dup2
-      dup4
-      sub
-      slt
-      iszero
-      tag_24
-      jumpi
-      tag_25
-      tag_4
-      jump	// in
-    tag_25:
-    tag_24:
-      pop
-      pop
-      jump	// out
-    tag_6:
       0x00
       0x00
       dup3
@@ -119,55 +100,49 @@ sub_0: assembly {
       swap1
       pop
       jump	// out
-    tag_7:
-      tag_28
-      calldatasize
-      0x04
-      tag_5
+    tag_5:
+      tag_22
+      tag_7
       jump	// in
-    tag_28:
-      tag_29
-      tag_9
-      jump	// in
-    tag_29:
-      tag_30
+    tag_22:
+      tag_23
       tag_1
       jump	// in
-    tag_30:
-      tag_31
+    tag_23:
+      tag_24
       dup2
-      tag_6
+      tag_4
       jump	// in
-    tag_31:
+    tag_24:
       dup2
       dup2
       sub
       dup3
       return
-    tag_8:
+    tag_6:
       revert(0x00, 0x00)
-    tag_9:
-      jump(tag_35)
-    tag_34:
+    tag_7:
+      jump(tag_28)
+    tag_27:
       0x00
       mload(0x00)
       swap1
       pop
       swap1
       jump	// out
-    tag_35:
+    tag_28:
       0x00
       dup1
-      tag_37
-      tag_34
+      tag_30
+      tag_27
       jump	// in
-    tag_37:
+    tag_30:
       0x00
       mstore
       pop
       pop
       jump	// out
-    tag_18:
+    tag_16:
 
     auxdata: <AUXDATA REMOVED>
 }
@@ -214,20 +189,10 @@ object "C_7" {
             { revert(0, 0) }
             function shift_right_224_unsigned(value) -> newValue
             { newValue := shr(224, value) }
-            function revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b()
-            { revert(0, 0) }
-            function abi_decode_tuple_(headStart, dataEnd)
-            {
-                if slt(sub(dataEnd, headStart), 0)
-                {
-                    revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b()
-                }
-            }
             function abi_encode_tuple__to__fromStack(headStart) -> tail
             { tail := add(headStart, 0) }
             function external_fun_f_6()
             {
-                abi_decode_tuple_(4, calldatasize())
                 fun_f_6()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple__to__fromStack(memPos)

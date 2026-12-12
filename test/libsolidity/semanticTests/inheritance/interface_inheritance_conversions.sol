@@ -29,10 +29,10 @@ contract C is SubA, SubB {
 }
 // ----
 // convertParent() -> 1
-// gas irOptimized: 21787
+// gas irOptimized: 21729
 // convertSubA() -> 1, 2
-// gas irOptimized: 22450
+// gas irOptimized: 22363
 // gas legacy: 23286
 // convertSubB() -> 1, 3
-// gas irOptimized: 22321
+// gas irOptimized: 22234
 // gas legacy: 23154

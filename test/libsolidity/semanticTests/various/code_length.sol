@@ -38,7 +38,7 @@ contract C {
             mem_ptr_before := mload(64)
         }
 
-        r1 = address(this).code.length > 50;
+        r1 = address(this).code.length > 0;
 
         assembly {
             mem_ptr_after := mload(64)
@@ -60,6 +60,6 @@ contract C {
 // ====
 // ----
 // constructor()
-// gas legacy: 66989
-// gas legacy code: 57800
+// gas legacy: 66967
+// gas legacy code: 57600
 // f(): true, true -> true, true

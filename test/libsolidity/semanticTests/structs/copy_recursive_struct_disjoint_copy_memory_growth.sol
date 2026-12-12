@@ -86,32 +86,32 @@ contract C {
 }
 // ----
 // setUp() ->
-// gas irOptimized: 474555
+// gas irOptimized: 474526
 // gas legacy: 474446
 // gas legacyOptimized: 471535
-// gas ssaCFGOptimized: 475011
+// gas ssaCFGOptimized: 474982
 // copyRecursive() -> 0, 8
-// gas irOptimized: 302153
+// gas irOptimized: 302124
 // gas legacy: 311024
 // gas legacyOptimized: 302509
-// gas ssaCFGOptimized: 301897
+// gas ssaCFGOptimized: 301868
 // copyFlat() -> 0, 8
-// gas irOptimized: 299370
+// gas irOptimized: 299341
 // gas legacy: 309978
 // gas legacyOptimized: 299710
-// gas ssaCFGOptimized: 299530
+// gas ssaCFGOptimized: 299501
 // copyRecursiveTwice() -> 0, 0
-// gas irOptimized: 118292
+// gas irOptimized: 118263
 // gas legacy: 138603
 // gas legacyOptimized: 119205
-// gas ssaCFGOptimized: 117542
+// gas ssaCFGOptimized: 117513
 // copyViaPointer() -> 0, 8
-// gas irOptimized: 106543
+// gas irOptimized: 106514
 // gas legacy: 116430
 // gas legacyOptimized: 107071
-// gas ssaCFGOptimized: 106167
+// gas ssaCFGOptimized: 106138
 // copyTargetContainsSource() -> 0, 42
-// gas irOptimized: 149123
+// gas irOptimized: 149072
 // gas legacy: 166950
 // gas legacyOptimized: 149732
-// gas ssaCFGOptimized: 148908
+// gas ssaCFGOptimized: 148844

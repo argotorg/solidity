@@ -118,15 +118,6 @@ object \"C_6\" {
                 newValue := shr(224, value)
             }
 
-            function revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b() {
-                revert(0, 0)
-            }
-
-            function abi_decode_tuple_(headStart, dataEnd)   {
-                if slt(sub(dataEnd, headStart), 0) { revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b() }
-
-            }
-
             function abi_encode_tuple__to__fromStack(headStart ) -> tail {
                 tail := add(headStart, 0)
 
@@ -134,7 +125,6 @@ object \"C_6\" {
 
             function external_fun_f_5() {
 
-                abi_decode_tuple_(4, calldatasize())
                 fun_f_5()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple__to__fromStack(memPos  )
@@ -181,11 +171,7 @@ object \"C_6\" {
                 if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
-                    if eq(0x26121ff0, shr(224, calldataload(0)))
-                    {
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
-                        return(0, 0)
-                    }
+                    if eq(0x26121ff0, shr(224, calldataload(0))) { return(0, 0) }
                 }
                 revert(0, 0)
             }

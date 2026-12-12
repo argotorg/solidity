@@ -19,7 +19,7 @@ contract Test {
 // ----
 // library: Lib
 // f() -> 1, 0, 0x2a, 0x17, 0, 0x63
-// gas irOptimized: 119822
+// gas irOptimized: 119793
 // gas legacy: 124661
 // gas legacyOptimized: 119665
-// gas ssaCFGOptimized: 119275
+// gas ssaCFGOptimized: 119246

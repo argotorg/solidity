@@ -2,18 +2,13 @@
     "contracts": {
         "input.sol:C": {
             "function-debug-runtime": {
-                "abi_decode": {
-                    "entryPoint": 89,
-                    "parameterSlots": 2,
-                    "returnSlots": 0
-                },
                 "abi_encode_uint256": {
-                    "entryPoint": 120,
+                    "entryPoint": 101,
                     "parameterSlots": 2,
                     "returnSlots": 1
                 },
                 "abi_encode_uint256_to_uint256": {
-                    "entryPoint": 107,
+                    "entryPoint": 88,
                     "parameterSlots": 2,
                     "returnSlots": 0
                 },
@@ -23,83 +18,83 @@
                     "returnSlots": 1
                 },
                 "cleanup_uint256": {
-                    "entryPoint": 104,
+                    "entryPoint": 85,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "convert_uint256_to_uint256": {
-                    "entryPoint": 265,
+                    "entryPoint": 224,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "external_fun_f": {
-                    "entryPoint": 141,
+                    "entryPoint": 122,
                     "parameterSlots": 0,
                     "returnSlots": 0
                 },
                 "external_fun_g": {
-                    "entryPoint": 184,
+                    "entryPoint": 154,
                     "parameterSlots": 0,
                     "returnSlots": 0
                 },
                 "fun_f": {
-                    "entryPoint": 431,
+                    "entryPoint": 390,
                     "id": 25,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "fun_f_inner": {
-                    "entryPoint": 419,
+                    "entryPoint": 378,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "fun_g": {
-                    "entryPoint": 553,
+                    "entryPoint": 512,
                     "id": 36,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "fun_g_inner": {
-                    "entryPoint": 541,
+                    "entryPoint": 500,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "identity": {
-                    "entryPoint": 262,
+                    "entryPoint": 221,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m": {
-                    "entryPoint": 498,
+                    "entryPoint": 457,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m_17": {
-                    "entryPoint": 333,
+                    "entryPoint": 292,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m_19": {
-                    "entryPoint": 376,
+                    "entryPoint": 335,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m_28": {
-                    "entryPoint": 455,
+                    "entryPoint": 414,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "prepare_store_uint256": {
-                    "entryPoint": 293,
+                    "entryPoint": 252,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "revert_error_42b3090547df1d2001c96683413b8cf91c1b902ef5e3cb8d9f6f304cf7446f74": {
-                    "entryPoint": 227,
+                    "entryPoint": 186,
                     "parameterSlots": 0,
                     "returnSlots": 0
                 },
@@ -108,13 +103,8 @@
                     "parameterSlots": 0,
                     "returnSlots": 0
                 },
-                "revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b": {
-                    "entryPoint": 85,
-                    "parameterSlots": 0,
-                    "returnSlots": 0
-                },
                 "shift_left": {
-                    "entryPoint": 235,
+                    "entryPoint": 194,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
@@ -124,47 +114,47 @@
                     "returnSlots": 1
                 },
                 "update_byte_slice_shift": {
-                    "entryPoint": 240,
+                    "entryPoint": 199,
                     "parameterSlots": 2,
                     "returnSlots": 1
                 },
                 "update_storage_value_offset_uint256_to_uint256": {
-                    "entryPoint": 296,
+                    "entryPoint": 255,
                     "parameterSlots": 2,
                     "returnSlots": 0
                 },
                 "usr$f": {
-                    "entryPoint": 328,
+                    "entryPoint": 287,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
-                "usr$f_17": {
-                    "entryPoint": 371,
+                "usr$f_16": {
+                    "entryPoint": 330,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
-                "usr$f_22": {
-                    "entryPoint": 414,
+                "usr$f_21": {
+                    "entryPoint": 373,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
-                "usr$f_26": {
-                    "entryPoint": 450,
+                "usr$f_25": {
+                    "entryPoint": 409,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
-                "usr$f_32": {
-                    "entryPoint": 493,
+                "usr$f_31": {
+                    "entryPoint": 452,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
-                "usr$f_37": {
-                    "entryPoint": 536,
+                "usr$f_36": {
+                    "entryPoint": 495,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "zero_value_for_split_uint256": {
-                    "entryPoint": 231,
+                    "entryPoint": 190,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 }

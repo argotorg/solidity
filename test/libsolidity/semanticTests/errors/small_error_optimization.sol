@@ -14,11 +14,11 @@ contract B {
 }
 // ----
 // f() -> FAILURE, hex"92bbf6e8"
-// gas irOptimized: 221912
-// gas irOptimized code: 42600
+// gas irOptimized: 221854
+// gas irOptimized code: 40600
 // gas legacy: 233752
 // gas legacy code: 38000
 // gas legacyOptimized: 224863
 // gas legacyOptimized code: 34200
-// gas ssaCFGOptimized: 222207
-// gas ssaCFGOptimized code: 41600
+// gas ssaCFGOptimized: 222141
+// gas ssaCFGOptimized code: 39600

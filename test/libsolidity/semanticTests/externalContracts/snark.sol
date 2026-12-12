@@ -292,13 +292,13 @@ contract Test {
 // f() -> true
 // g() -> true
 // pair() -> true
-// gas irOptimized: 275226
+// gas irOptimized: 275197
 // gas legacy: 293579
 // gas legacyOptimized: 276313
-// gas ssaCFGOptimized: 275774
+// gas ssaCFGOptimized: 275745
 // verifyTx() -> true
 // ~ emit Verified(string): 0x20, 0x16, "Successfully verified."
-// gas irOptimized: 818073
+// gas irOptimized: 818044
 // gas legacy: 904397
 // gas legacyOptimized: 816770
-// gas ssaCFGOptimized: 821471
+// gas ssaCFGOptimized: 821442

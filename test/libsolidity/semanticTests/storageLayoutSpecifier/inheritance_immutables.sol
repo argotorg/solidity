@@ -14,12 +14,12 @@ contract F {
 }
 // ----
 // withSpecifier() -> 1, 2, 3
-// gas irOptimized: 55286
-// gas irOptimized code: 43600
+// gas irOptimized: 55156
+// gas irOptimized code: 37600
 // gas legacy: 56473
 // gas legacy code: 62800
 // withoutSpecifier() -> 1, 2, 3
-// gas irOptimized: 55260
-// gas irOptimized code: 43600
+// gas irOptimized: 55130
+// gas irOptimized code: 37600
 // gas legacy: 56451
 // gas legacy code: 62800

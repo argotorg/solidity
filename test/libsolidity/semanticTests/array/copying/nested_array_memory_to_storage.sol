@@ -38,16 +38,16 @@ contract Test {
 }
 // ----
 // test() -> 24
-// gas irOptimized: 226644
+// gas irOptimized: 226615
 // gas legacy: 229060
 // gas legacyOptimized: 226495
-// gas ssaCFGOptimized: 226735
+// gas ssaCFGOptimized: 226706
 // test1() -> 3
 // test2() -> 6
-// gas irOptimized: 95902
+// gas irOptimized: 95873
 // gas legacy: 100519
 // test3() -> 24
-// gas irOptimized: 141294
+// gas irOptimized: 141265
 // gas legacy: 146668
 // gas legacyOptimized: 141331
-// gas ssaCFGOptimized: 141353
+// gas ssaCFGOptimized: 141324

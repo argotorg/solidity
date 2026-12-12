@@ -45,7 +45,6 @@ object "C_15" {
                 {
                     if eq(0x26121ff0, shr(224, calldataload(0)))
                     {
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let ret := 0
                         let slotValue := sload(0)
                         let length := 0

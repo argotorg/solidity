@@ -36,14 +36,14 @@ contract test {
 }
 // ----
 // constructor(), 20 wei ->
-// gas irOptimized: 120186
-// gas irOptimized code: 131600
+// gas irOptimized: 119349
+// gas irOptimized code: 121200
 // gas legacy: 130583
 // gas legacy code: 261200
 // gas legacyOptimized: 121069
 // gas legacyOptimized code: 147000
-// gas ssaCFGOptimized: 118515
-// gas ssaCFGOptimized code: 113400
+// gas ssaCFGOptimized: 117690
+// gas ssaCFGOptimized code: 103000
 // sendAmount(uint256): 5 -> 5
 // outOfGas() -> FAILURE # call to helper should not succeed but amount should be transferred anyway #
 // checkState() -> false, 15

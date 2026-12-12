@@ -45,9 +45,9 @@ contract C {
 }
 // ----
 // copyExternalStorageArraysOfFunctionType() -> true
-// gas irOptimized: 104235
+// gas irOptimized: 104206
 // gas legacy: 110911
 // gas legacyOptimized: 104365
-// gas ssaCFGOptimized: 104619
+// gas ssaCFGOptimized: 104590
 // copyInternalArrayOfFunctionType() -> true
 // gas legacy: 36121

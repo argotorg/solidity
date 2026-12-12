@@ -40,11 +40,11 @@ contract C {
 }
 // ----
 // f() -> 0
-// gas irOptimized: 74041
+// gas irOptimized: 74018
 // gas legacy: 75528
 // gas legacyOptimized: 73861
 // g() -> 0
 // h() -> 0
-// gas irOptimized: 74112
+// gas irOptimized: 74088
 // gas legacy: 75553
 // gas legacyOptimized: 73904
