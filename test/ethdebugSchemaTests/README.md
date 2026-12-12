@@ -35,6 +35,10 @@ Resource fixtures use `type_discovery_` and `pointer_discovery_` prefixes for te
 These mostly check identifier lists or counts, with comments explaining intentional omissions.
 The `type_structure_` and `pointer_structure_` fixtures check the contents of type documents and pointer templates.
 
+The type reader fixtures under `test/liblangutil/ethdebugResourceTests/` are also checked against the resources schema's type table.
+Inputs that round-trip or are unsupported by solc must pass schema validation.
+Inputs marked as invalid ETHDebug JSON must fail it.
+
 `known_schema_fields.json` records the property names declared by the type and pointer schemas, including optional fields.
 The inventory is checked during class setup, before compiling any input.
 Schema validation alone cannot detect that the producer or a test helper has overlooked a newly added optional field.

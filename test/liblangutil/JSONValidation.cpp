@@ -44,8 +44,8 @@ BOOST_AUTO_TEST_CASE(valid_values)
 	BOOST_CHECK_NO_THROW(requireMember(object, "name", "root"));
 	BOOST_CHECK_NO_THROW(requireMember(object, "nullValue", "root"));
 	BOOST_CHECK_NO_THROW(requireMemberOfType<std::string>(object, "name", "root"));
-	BOOST_CHECK_NO_THROW(requireOptionalMemberOfType<unsigned>(object, "zero", "root"));
-	BOOST_CHECK_NO_THROW(requireOptionalMemberOfType<unsigned>(object, "missing", "root"));
+	BOOST_CHECK_NO_THROW(requireTypeForOptionalMember<unsigned>(object, "zero", "root"));
+	BOOST_CHECK_NO_THROW(requireTypeForOptionalMember<unsigned>(object, "missing", "root"));
 }
 
 BOOST_AUTO_TEST_CASE(validation_errors)
@@ -69,9 +69,9 @@ BOOST_AUTO_TEST_CASE(validation_errors)
 		{[&] { requireMemberOfType<unsigned>(object, "negative", "root"); }, "root.negative: expected unsigned integer."},
 		{[&] { requireMemberOfType<std::string>(object, "zero", "root"); }, "root.zero: expected string."},
 		{[&] { requireMemberOfType<std::string>(object, "missing", "root"); }, "root.missing is required."},
-		{[&] { requireOptionalMemberOfType<std::string>(array, "missing", "root"); }, "root: expected object."},
-		{[&] { requireOptionalMemberOfType<std::string>(object, "zero", "root"); }, "root.zero: expected string."},
-		{[&] { requireOptionalMemberOfType<std::string>(object, "name", "root"); }, "root.name: expected string."},
+		{[&] { requireTypeForOptionalMember<std::string>(array, "missing", "root"); }, "root: expected object."},
+		{[&] { requireTypeForOptionalMember<std::string>(object, "zero", "root"); }, "root.zero: expected string."},
+		{[&] { requireTypeForOptionalMember<std::string>(object, "name", "root"); }, "root.name: expected string."},
 	};
 
 	for (auto const& [validate, message]: cases)
