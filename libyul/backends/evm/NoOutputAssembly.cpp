@@ -21,6 +21,8 @@
 
 #include <libyul/backends/evm/NoOutputAssembly.h>
 
+#include <libyul/backends/evm/EVMBuiltins.h>
+
 #include <libyul/Exceptions.h>
 
 #include <libevmasm/Instruction.h>

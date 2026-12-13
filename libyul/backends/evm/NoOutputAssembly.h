@@ -23,8 +23,6 @@
 
 #include <libyul/backends/evm/AbstractAssembly.h>
 
-#include <libyul/backends/evm/EVMDialect.h>
-
 #include <libevmasm/LinkerObject.h>
 
 #include <map>
