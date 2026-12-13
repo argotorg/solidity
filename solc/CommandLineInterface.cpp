@@ -806,6 +806,12 @@ void CommandLineInterface::processInput()
 			"The --machine option is deprecated and will be removed in the future."
 		);
 
+	if (m_options.yulDialectOptionUsed)
+		report(
+			Error::Severity::Warning,
+			"The --yul-dialect option is deprecated and will be removed in the future."
+		);
+
 	switch (m_options.input.mode)
 	{
 	case InputMode::Help:
