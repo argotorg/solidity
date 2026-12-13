@@ -25,23 +25,12 @@
 
 #include <test/Common.h>
 
-#include <libyul/optimiser/Disambiguator.h>
-#include <libyul/AsmAnalysis.h>
-#include <libyul/AsmPrinter.h>
 #include <libyul/YulStack.h>
-#include <libyul/AST.h>
-#include <libyul/backends/evm/EVMDialect.h>
 
 #include <libsolutil/AnsiColorized.h>
 
 #include <liblangutil/DebugInfoSelection.h>
-#include <liblangutil/ErrorReporter.h>
-#include <liblangutil/Scanner.h>
 #include <liblangutil/SourceReferenceFormatter.h>
-
-#include <boost/test/unit_test.hpp>
-
-#include <variant>
 
 using namespace solidity;
 using namespace solidity::frontend;
@@ -74,17 +63,6 @@ YulStack yul::test::parseYul(
 		soltestAssert(yulStack.parserResult()->analysisInfo);
 	}
 	return yulStack;
-}
-
-yul::Block yul::test::disambiguate(std::string const& _source)
-{
-	YulStack yulStack = parseYul(_source);
-	soltestAssert(!yulStack.hasErrorsWarningsOrInfos());
-	return std::get<Block>(Disambiguator(
-		yulStack.dialect(),
-		*yulStack.parserResult()->analysisInfo,
-		{}
-	)(yulStack.parserResult()->code()->root()));
 }
 
 void yul::test::printYulErrors(

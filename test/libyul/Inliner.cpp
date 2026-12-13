@@ -22,10 +22,13 @@
 
 #include <test/libyul/Common.h>
 
+#include <libsolidity/util/SoltestErrors.h>
+
+#include <libyul/optimiser/Disambiguator.h>
 #include <libyul/optimiser/ExpressionInliner.h>
 #include <libyul/optimiser/InlinableExpressionFunctionFinder.h>
-#include <libyul/optimiser/FunctionGrouper.h>
 #include <libyul/AST.h>
+#include <libyul/YulStack.h>
 
 #include <boost/test/unit_test.hpp>
 
@@ -38,6 +41,17 @@ using namespace solidity::yul::test;
 
 namespace
 {
+Block disambiguate(std::string const& _source)
+{
+	YulStack yulStack = parseYul(_source);
+	soltestAssert(!yulStack.hasErrorsWarningsOrInfos());
+	return std::get<Block>(Disambiguator(
+		yulStack.dialect(),
+		*yulStack.parserResult()->analysisInfo,
+		{}
+	)(yulStack.parserResult()->code()->root()));
+}
+
 std::string inlinableFunctions(std::string const& _source)
 {
 	auto ast = disambiguate(_source);

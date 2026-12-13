@@ -42,8 +42,6 @@ yul::YulStack parseYul(
 	std::optional<frontend::OptimiserSettings> _optimiserSettings = std::nullopt
 );
 
-Block disambiguate(std::string const& _source);
-
 void printYulErrors(
 	yul::YulStack const& _yulStack,
 	std::ostream& _stream,
