@@ -22,6 +22,7 @@
 #include <libyul/backends/evm/EthAssemblyAdapter.h>
 
 #include <libyul/backends/evm/AbstractAssembly.h>
+#include <libyul/backends/evm/EVMBuiltins.h>
 #include <libyul/Exceptions.h>
 
 #include <libevmasm/Assembly.h>
@@ -96,6 +97,15 @@ void EthAssemblyAdapter::appendLinkerSymbol(std::string const& _linkerSymbol)
 void EthAssemblyAdapter::appendVerbatim(bytes _data, size_t _arguments, size_t _returnVariables)
 {
 	m_assembly.appendVerbatim(std::move(_data), _arguments, _returnVariables);
+}
+
+void EthAssemblyAdapter::appendBuiltinCall(
+	BuiltinFunctionForEVM const& _builtin,
+	FunctionCall const& _call,
+	BuiltinContext& _context
+)
+{
+	_builtin.generateCode(_call, *this, _context);
 }
 
 void EthAssemblyAdapter::appendJump(int _stackDiffAfter, JumpType _jumpType)

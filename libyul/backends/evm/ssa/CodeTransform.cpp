@@ -316,7 +316,7 @@ void CodeTransform::operator()(InstId _instId, ShuffleTrace const& _operationShu
 			else
 				transientArgs.emplace_back(Identifier{});
 		FunctionCall const transient{{}, BuiltinName{{}, builtinCall.builtin}, std::move(transientArgs)};
-		builtin.generateCode(transient, m_assembly, m_builtinContext);
+		m_assembly.appendBuiltinCall(builtin, transient, m_builtinContext);
 		break;
 	}
 	case InstOpcode::MemoryGuard:

@@ -49,6 +49,8 @@ enum class Instruction: uint8_t;
 namespace solidity::yul
 {
 struct Identifier;
+struct BuiltinContext;
+struct BuiltinFunctionForEVM;
 
 ///
 /// Interface for emitting EVM assembly: instructions, labels, jumps, sub-assemblies and data
@@ -90,6 +92,15 @@ public:
 
 	/// Append raw bytes that stay untouched by the optimizer.
 	virtual void appendVerbatim(bytes _data, size_t _arguments, size_t _returnVariables) = 0;
+
+	/// Append a call to the builtin @a _builtin. Expects all non-literal arguments of @a _call
+	/// to be on stack in reverse order (i.e. right-most argument pushed first).
+	/// Expects the caller to set the source location.
+	virtual void appendBuiltinCall(
+		BuiltinFunctionForEVM const& _builtin,
+		FunctionCall const& _call,
+		BuiltinContext& _context
+	) = 0;
 
 	/// Append a jump instruction.
 	/// @param _stackDiffAfter the stack adjustment after this instruction.
