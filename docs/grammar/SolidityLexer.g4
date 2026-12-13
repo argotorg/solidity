@@ -308,7 +308,9 @@ YulEVMBuiltin:
 	| 'delegatecall' | 'staticcall' | 'return' | 'revert' | 'selfdestruct' | 'invalid'
 	| 'log0' | 'log1' | 'log2' | 'log3' | 'log4' | 'chainid' | 'origin' | 'gasprice'
 	| 'blockhash' | 'blobhash' | 'coinbase' | 'timestamp' | 'number' | 'difficulty'
-	| 'prevrandao' | 'gaslimit' | 'basefee' | 'blobbasefee' | 'slotnum';
+	| 'prevrandao' | 'gaslimit' | 'basefee' | 'blobbasefee' | 'slotnum' | 'approve' | 'txparam'
+	| 'framedataload' | 'framedatacopy' | 'frameparam' | 'hasclaim' | 'txtrace' | 'eventdatacopy'
+	| 'setselfdelegate';
 
 YulLBrace: '{' -> pushMode(YulMode);
 YulRBrace: '}' -> popMode;

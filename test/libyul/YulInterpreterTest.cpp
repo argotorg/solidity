@@ -19,6 +19,7 @@
 #include <test/libyul/YulInterpreterTest.h>
 
 #include <test/libyul/Common.h>
+#include <test/libyul/YulOptimizerTestCommon.h>
 
 #include <test/tools/yulInterpreter/Interpreter.h>
 
@@ -51,6 +52,7 @@ YulInterpreterTest::YulInterpreterTest(std::string const& _filename):
 	m_source = m_reader.source();
 	m_expectation = m_reader.simpleExpectations();
 	m_simulateExternalCallsToSelf = m_reader.boolSetting("simulateExternalCall", false);
+	m_simplifyExpressions = m_reader.boolSetting("simplifyExpressions", false);
 }
 
 TestCase::TestResult YulInterpreterTest::run(std::ostream& _stream, std::string const& _linePrefix, bool const _formatted)
@@ -64,6 +66,20 @@ TestCase::TestResult YulInterpreterTest::run(std::ostream& _stream, std::string 
 	}
 
 	m_obtainedResult = interpret(yulStack.parserResult());
+	if (m_simplifyExpressions)
+	{
+		YulOptimizerTestCommon optimizer(yulStack.parserResult(), TargetCodeTransform::Classic);
+		optimizer.setStep("expressionSimplifier");
+		solAssert(optimizer.runStep());
+		std::string const optimizedResult = interpret(optimizer.optimizedObject());
+		if (optimizedResult != m_obtainedResult)
+		{
+			_stream << _linePrefix << "Expression simplification changed the trace and state.\n"
+				<< _linePrefix << "Before optimization:\n" << m_obtainedResult
+				<< _linePrefix << "After optimization:\n" << optimizedResult;
+			return TestResult::FatalError;
+		}
+	}
 
 	return checkResult(_stream, _linePrefix, _formatted);
 }

@@ -224,7 +224,7 @@ smtutil::Expression SymbolicState::evmParisConstraints() const
 
 smtutil::Expression SymbolicState::txTypeConstraints() const
 {
-	return
+	auto constraints =
 		evmParisConstraints() &&
 		smt::symbolicUnknownConstraints(m_tx.member("block.basefee"), TypeProvider::uint256()) &&
 		smt::symbolicUnknownConstraints(m_tx.member("block.blobbasefee"), TypeProvider::uint256()) &&
@@ -239,6 +239,10 @@ smtutil::Expression SymbolicState::txTypeConstraints() const
 		smt::symbolicUnknownConstraints(m_tx.member("msg.value"), TypeProvider::uint256()) &&
 		smt::symbolicUnknownConstraints(m_tx.member("tx.origin"), TypeProvider::address()) &&
 		smt::symbolicUnknownConstraints(m_tx.member("tx.gasprice"), TypeProvider::uint256());
+	for (auto const& [name, type]: m_txMemberTypes)
+		if (name.starts_with("tx.") && name != "tx.origin" && name != "tx.gasprice")
+			constraints = constraints && smt::symbolicUnknownConstraints(m_tx.member(name), type);
+	return constraints;
 }
 
 smtutil::Expression SymbolicState::txNonPayableConstraint() const

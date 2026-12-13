@@ -61,6 +61,7 @@ public:
 	static EVMVersion constexpr prague() { return {Version::Prague}; }
 	static EVMVersion constexpr osaka() { return {Version::Osaka}; }
 	static EVMVersion constexpr amsterdam() { return {Version::Amsterdam}; }
+	static EVMVersion constexpr bogota() { return {Version::Bogota}; }
 	static EVMVersion constexpr future() { return {Version::Future}; }
 
 	static auto constexpr allVersions() {
@@ -76,6 +77,7 @@ public:
 			prague(),
 			osaka(),
 			amsterdam(),
+			bogota(),
 			future(),
 		};
 	}
@@ -110,6 +112,7 @@ public:
 		case Version::Prague: return "prague";
 		case Version::Osaka: return "osaka";
 		case Version::Amsterdam: return "amsterdam";
+		case Version::Bogota: return "bogota";
 		case Version::Future: return "@future";
 		}
 		util::unreachable();
@@ -126,6 +129,12 @@ public:
 	bool hasMcopy() const { return *this >= cancun(); }
 	bool supportsTransientStorage() const { return *this >= cancun(); }
 	bool hasSlotNum() const { return *this >= amsterdam(); }
+	/// EIP-8141: APPROVE, TXPARAM, FRAMEDATALOAD, FRAMEDATACOPY, FRAMEPARAM and HASCLAIM.
+	bool hasFrameTransactions() const { return *this >= bogota(); }
+	/// EIP-7906: TXTRACE and EVENTDATACOPY.
+	bool hasTransactionTrace() const { return *this >= future(); }
+	/// EIP-7851: SETSELFDELEGATE.
+	bool hasSelfDelegate() const { return *this >= bogota(); }
 	constexpr size_t reachableStackDepth() const { return 16; }
 
 	bool hasOpcode(evmasm::Instruction _opcode) const;
@@ -147,6 +156,7 @@ private:
 		Prague,
 		Osaka,
 		Amsterdam,
+		Bogota,
 		Future,
 	};
 	static auto constexpr currentVersion = Version::Osaka;

@@ -406,6 +406,13 @@ void ViewPureChecker::endVisit(MemberAccess const& _memberAccess)
 		};
 
 		auto const& type = dynamic_cast<MagicType const&>(*_memberAccess.expression().annotation().type);
+		// The call checks the mutability of these members through its function type.
+		if (
+			type.kind() == MagicType::Kind::Transaction &&
+			_memberAccess.annotation().type->category() == Type::Category::Function
+		)
+			break;
+
 		MagicMember magicMember(type.kind(), member);
 
 		if (!pureMembers.count(magicMember))

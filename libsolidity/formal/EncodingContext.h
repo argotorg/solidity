@@ -23,6 +23,8 @@
 
 #include <libsmtutil/SolverInterface.h>
 
+#include <liblangutil/EVMVersion.h>
+
 #include <map>
 
 namespace solidity::frontend::smt
@@ -34,7 +36,7 @@ namespace solidity::frontend::smt
 class EncodingContext
 {
 public:
-	EncodingContext();
+	explicit EncodingContext(langutil::EVMVersion _evmVersion);
 
 	/// Resets the entire context except for symbolic variables which stay
 	/// alive because of state variables and inlined function calls.

@@ -151,6 +151,9 @@ BOOST_AUTO_TEST_CASE(builtins_analysis)
 	};
 
 	SimpleDialect dialect;
+	CHECK_ERROR_DIALECT(
+		"{ approve(0, 0, 1) }", DeclarationError, "Function \"approve\" not found.", dialect
+	);
 	BOOST_CHECK(successParse("{ let a, b, c := builtin(1, 2) }", dialect));
 	CHECK_ERROR_DIALECT("{ let a, b, c := builtin(1) }", TypeError, "Function \"builtin\" expects 2 arguments but got 1", dialect);
 	CHECK_ERROR_DIALECT("{ let a, b := builtin(1, 2) }", DeclarationError, "Variable count mismatch for declaration of \"a, b\": 2 variables and 3 values.", dialect);

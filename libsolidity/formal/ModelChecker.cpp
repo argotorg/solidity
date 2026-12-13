@@ -41,13 +41,14 @@ ModelChecker::ModelChecker(
 	ErrorReporter& _errorReporter,
 	langutil::CharStreamProvider const& _charStreamProvider,
 	std::map<h256, std::string> const& _smtlib2Responses,
+	langutil::EVMVersion _evmVersion,
 	ModelCheckerSettings _settings,
 	ReadCallback::Callback const& _smtCallback
 ):
 	m_errorReporter(_errorReporter),
 	m_provedSafeReporter(m_provedSafeLogs),
 	m_settings(std::move(_settings)),
-	m_context(),
+	m_context(_evmVersion),
 	m_chc(m_context, m_uniqueErrorReporter, m_unsupportedErrorReporter, m_provedSafeReporter, _smtlib2Responses, _smtCallback, m_settings, _charStreamProvider)
 {
 }

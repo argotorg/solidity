@@ -79,6 +79,7 @@ std::vector<SemanticInformation::Operation> SemanticInformation::readWriteOperat
 	}
 	case Instruction::REVERT:
 	case Instruction::RETURN:
+	case Instruction::APPROVE:
 	case Instruction::KECCAK256:
 	case Instruction::LOG0:
 	case Instruction::LOG1:
@@ -97,6 +98,7 @@ std::vector<SemanticInformation::Operation> SemanticInformation::readWriteOperat
 		return {op};
 	}
 	case Instruction::EXTCODECOPY:
+	case Instruction::EVENTDATACOPY:
 	{
 		assertThrow(memory(_instruction) == Effect::Write, OptimizerException, "");
 		assertThrow(storage(_instruction) == Effect::None, OptimizerException, "");
@@ -110,6 +112,7 @@ std::vector<SemanticInformation::Operation> SemanticInformation::readWriteOperat
 	}
 	case Instruction::CODECOPY:
 	case Instruction::CALLDATACOPY:
+	case Instruction::FRAMEDATACOPY:
 	case Instruction::RETURNDATACOPY:
 	{
 		assertThrow(memory(_instruction) == Effect::Write, OptimizerException, "");
@@ -169,6 +172,11 @@ std::vector<SemanticInformation::Operation> SemanticInformation::readWriteOperat
 		});
 		return operations;
 	}
+	case Instruction::TXPARAM:
+	case Instruction::FRAMEPARAM:
+	case Instruction::TXTRACE:
+		// The state-gas parameters and the transaction trace observe storage transitions.
+		return std::vector<Operation>{Operation{Location::Storage, Effect::Read, {}, {}, {}}};
 	case Instruction::CREATE:
 	case Instruction::CREATE2:
 		return std::vector<Operation>{
@@ -287,6 +295,8 @@ bool SemanticInformation::altersControlFlow(AssemblyItem const& _item)
 	case Instruction::JUMP:
 	case Instruction::JUMPI:
 	case Instruction::RETURN:
+	case Instruction::APPROVE:
+	case Instruction::SETSELFDELEGATE:
 	case Instruction::SELFDESTRUCT:
 	case Instruction::STOP:
 	case Instruction::INVALID:
@@ -309,6 +319,8 @@ bool SemanticInformation::terminatesControlFlow(Instruction _instruction)
 	switch (_instruction)
 	{
 	case Instruction::RETURN:
+	case Instruction::APPROVE:
+	case Instruction::SETSELFDELEGATE:
 	case Instruction::SELFDESTRUCT:
 	case Instruction::STOP:
 	case Instruction::INVALID:
@@ -369,6 +381,16 @@ bool SemanticInformation::isDeterministic(AssemblyItem const& _item)
 	case Instruction::EXTCODEHASH:
 	case Instruction::RETURNDATACOPY: // depends on previous calls
 	case Instruction::RETURNDATASIZE:
+	// These depend on the transaction, the current frame or the outcome of earlier calls.
+	case Instruction::SETSELFDELEGATE:
+	case Instruction::APPROVE:
+	case Instruction::TXPARAM:
+	case Instruction::FRAMEDATALOAD:
+	case Instruction::FRAMEDATACOPY:
+	case Instruction::FRAMEPARAM:
+	case Instruction::HASCLAIM:
+	case Instruction::TXTRACE:
+	case Instruction::EVENTDATACOPY:
 		return false;
 	default:
 		return true;
@@ -426,6 +448,8 @@ SemanticInformation::Effect SemanticInformation::memory(Instruction _instruction
 	case Instruction::CALLDATACOPY:
 	case Instruction::CODECOPY:
 	case Instruction::EXTCODECOPY:
+	case Instruction::FRAMEDATACOPY:
+	case Instruction::EVENTDATACOPY:
 	case Instruction::RETURNDATACOPY:
 	case Instruction::MCOPY:
 	case Instruction::MSTORE:
@@ -442,6 +466,7 @@ SemanticInformation::Effect SemanticInformation::memory(Instruction _instruction
 	case Instruction::MLOAD:
 	case Instruction::MSIZE:
 	case Instruction::RETURN:
+	case Instruction::APPROVE:
 	case Instruction::REVERT:
 	case Instruction::LOG0:
 	case Instruction::LOG1:
@@ -489,6 +514,9 @@ SemanticInformation::Effect SemanticInformation::storage(Instruction _instructio
 
 	case Instruction::SLOAD:
 	case Instruction::STATICCALL:
+	case Instruction::TXPARAM:
+	case Instruction::FRAMEPARAM:
+	case Instruction::TXTRACE:
 		return SemanticInformation::Read;
 
 	default:
@@ -527,6 +555,8 @@ SemanticInformation::Effect SemanticInformation::otherState(Instruction _instruc
 	case Instruction::CREATE:
 	case Instruction::CREATE2:
 	case Instruction::SELFDESTRUCT:
+	case Instruction::SETSELFDELEGATE:
+	case Instruction::APPROVE: // changes the approval context of the transaction
 	case Instruction::STATICCALL: // because it can affect returndatasize
 		// Strictly speaking, log0, .., log4 writes to the state, but the EVM cannot read it, so they
 		// are just marked as having 'other side effects.'
@@ -539,6 +569,13 @@ SemanticInformation::Effect SemanticInformation::otherState(Instruction _instruc
 	case Instruction::SELFBALANCE:
 	case Instruction::RETURNDATACOPY:
 	case Instruction::EXTCODECOPY:
+	case Instruction::TXPARAM:
+	case Instruction::FRAMEDATALOAD:
+	case Instruction::FRAMEDATACOPY:
+	case Instruction::FRAMEPARAM:
+	case Instruction::HASCLAIM:
+	case Instruction::TXTRACE: // also reads the logs emitted so far
+	case Instruction::EVENTDATACOPY:
 		// PC and GAS are specifically excluded here. Instructions such as CALLER, CALLVALUE,
 		// ADDRESS are excluded because they cannot change during execution.
 		return SemanticInformation::Read;
@@ -577,6 +614,13 @@ bool SemanticInformation::invalidInPureFunctions(Instruction _instruction)
 	case Instruction::STATICCALL:
 	case Instruction::SLOAD:
 	case Instruction::TLOAD:
+	case Instruction::TXPARAM:
+	case Instruction::FRAMEDATALOAD:
+	case Instruction::FRAMEDATACOPY:
+	case Instruction::FRAMEPARAM:
+	case Instruction::HASCLAIM:
+	case Instruction::TXTRACE:
+	case Instruction::EVENTDATACOPY:
 		return true;
 	default:
 		break;
@@ -603,6 +647,8 @@ bool SemanticInformation::invalidInViewFunctions(Instruction _instruction)
 	case Instruction::DELEGATECALL:
 	case Instruction::CREATE2:
 	case Instruction::SELFDESTRUCT:
+	case Instruction::SETSELFDELEGATE:
+	case Instruction::APPROVE:
 		return true;
 	default:
 		break;

@@ -95,6 +95,7 @@ Block and Transaction Properties
 - ``msg.value`` (``uint``): number of wei sent with the message
 - ``tx.gasprice`` (``uint``): gas price of the transaction
 - ``tx.origin`` (``address``): sender of the transaction (full call chain)
+- The other members of ``tx`` read the frames of a frame transaction (``EVM >= Bogota``, experimental), see :ref:`frame-transactions`.
 
 .. note::
     The values of all members of ``msg``, including ``msg.sender`` and
@@ -134,6 +135,170 @@ Block and Transaction Properties
 
 .. note::
     In version 0.7.0, the alias ``now`` (for ``block.timestamp``) was removed.
+
+.. index::
+    single: tx; txtype
+    single: tx; nonce
+    single: tx; sender
+    single: tx; maxpriorityfee
+    single: tx; maxfee
+    single: tx; blobcount
+    single: tx; sighash
+    single: tx; framecount
+    single: tx; frameindex
+    single: tx; stategasleft
+    single: tx; frametarget
+    single: tx; framegaslimit
+    single: tx; framemode
+    single: tx; frameflags
+    single: tx; framedatalength
+    single: tx; framestatus
+    single: tx; framescope
+    single: tx; frameatomic
+    single: tx; framevalue
+    single: tx; framestategaslimit
+    single: tx; framegasused
+    single: tx; framestategasused
+    single: tx; framedataword
+    single: tx; framedata
+    single: tx; hasclaim
+    single: tx; approve
+
+.. _frame-transactions:
+
+Frame Transactions
+------------------
+
+The members of ``tx`` below give access to frame transactions (`EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_),
+so that an account can validate and approve a frame transaction without inline assembly.
+They are available starting with the experimental EVM version ``bogota``.
+Each one compiles to the instruction named in this section.
+
+Every one of these members halts the EVM exceptionally unless the code runs in a frame transaction, which uses up all
+gas of the call. Code that is also called in ordinary transactions has to check first that it was called by the
+entry point of a frame, for example with ``msg.sender == address(0xaa)``.
+The members that read a frame (``tx.frame...``) halt as well if the frame index is not smaller than ``tx.framecount``.
+Apart from ``tx.approve``, all of these members are ``view``. None of them is ``pure``.
+
+The values of the transaction (``TXPARAM``) are members without arguments:
+
+- ``tx.txtype`` (``uint256``): the transaction type
+- ``tx.nonce`` (``uint256``): the nonce of the transaction
+- ``tx.sender`` (``address``): the sender of the transaction. In a frame transaction ``tx.origin`` is
+  the frame caller (the entry point in a default, verify or assert frame, and the sender in a sender frame).
+- ``tx.maxpriorityfee`` (``uint256``): the maximum priority fee per gas
+- ``tx.maxfee`` (``uint256``): the maximum fee
+- ``tx.blobcount`` (``uint256``): the number of blob versioned hashes
+- ``tx.sighash`` (``bytes32``): the canonical signature hash of the transaction, which is the message of a claim over the transaction
+- ``tx.framecount`` (``uint256``): the number of frames
+- ``tx.frameindex`` (``uint256``): the index of the executing frame
+- ``tx.stategasleft`` (``uint256``): the state gas left in the executing frame
+
+The members that read a field of a frame (``FRAMEPARAM``) take the index of the frame:
+
+- ``tx.frametarget(uint256 index) returns (address)``: the target of the frame, which is the sender if the frame has no target
+- ``tx.framegaslimit(uint256 index) returns (uint256)``: the execution gas limit of the frame
+- ``tx.framemode(uint256 index) returns (uint256)``: the mode: ``0`` default, ``1`` verify, ``2`` sender, ``3`` proof, and ``4`` assert (EIP-7906, only in ``@future``)
+- ``tx.frameflags(uint256 index) returns (uint256)``: the flags of the frame
+- ``tx.framedatalength(uint256 index) returns (uint256)``: the length of the data of the frame, also for a proof frame
+- ``tx.framestatus(uint256 index) returns (uint256)``: ``0`` failure, ``1`` success, ``2`` skipped. Halts for the executing frame and for later frames.
+- ``tx.framescope(uint256 index) returns (uint256)``: the permitted approval scope, with
+  ``0`` for none, ``1`` for payment, ``2`` for execution and ``3`` for both
+- ``tx.frameatomic(uint256 index) returns (bool)``: whether the frame's atomic batch flag is set.
+  The flag links the frame to the next frame in its batch and is clear on the last frame of a batch.
+- ``tx.framevalue(uint256 index) returns (uint256)``: the value of the frame
+- ``tx.framestategaslimit(uint256 index) returns (uint256)``: the state gas limit of the frame
+- ``tx.framegasused(uint256 index) returns (uint256)``: the execution gas used by the frame. Halts for the executing frame and for later frames.
+- ``tx.framestategasused(uint256 index) returns (uint256)``: the state gas used by the frame. Halts for the executing frame and for later frames.
+
+The data of a frame (``FRAMEDATALOAD``, ``FRAMEDATACOPY``) cannot be read while a proof frame executes or from a proof frame:
+
+- ``tx.framedataword(uint256 index, uint256 offset) returns (bytes32)``: a word of the data of the frame, read like ``CALLDATALOAD`` (zero padded at the end)
+- ``tx.framedata(uint256 index) returns (bytes memory)``: a copy of the data of the frame in memory
+
+The claim check and the approval:
+
+- ``tx.hasclaim(address verifier, bytes32 key, bytes32 message) returns (bool)`` (``HASCLAIM``): whether a proof frame of the transaction proves a claim
+  that ``verifier`` accepted a proof for ``key`` and ``message``.
+  The message has to be given. Use ``tx.sighash`` for a claim over the transaction.
+- ``tx.approve(uint256 scope)`` and ``tx.approve(uint256 scope, bytes memory data)`` (``APPROVE``): approves ``scope`` (``1`` payment, ``2`` execution, ``3`` both)
+  and ends the call frame successfully like ``return``, with no return data or with ``data`` as return data.
+  The call reverts if the frame may not approve ``scope``.
+  Like ``revert``, the call ends the control flow: code after it is unreachable, and a function that ends in it needs no return statement.
+  A function that calls it cannot be ``view`` or ``pure``.
+
+The verify frame for the following account must include the four-byte selector of ``validate()`` in its data.
+An account that expects empty verify-frame data can handle the call in ``receive()``.
+Compile this example with ``--experimental --evm-version bogota``.
+
+.. The sourcecode directive keeps this example out of the default-target documentation tests.
+
+.. sourcecode:: solidity
+
+    // SPDX-License-Identifier: GPL-3.0
+    pragma solidity >=0.9.1 <0.10.0;
+
+    contract Account {
+        bytes32 owner;
+
+        function validate() external {
+            require(msg.sender == address(0xaa));
+            uint256 index = tx.frameindex;
+            require(tx.framemode(index) == 1); // a verify frame
+            require(tx.hasclaim(address(0x81a3), owner, tx.sighash));
+            tx.approve(tx.framescope(index));
+        }
+    }
+
+.. index::
+    single: tx; balancechanges
+    single: tx; slotchanges
+    single: tx; codechanges
+    single: tx; noncechanges
+    single: tx; balanceaddress
+    single: tx; balancebefore
+    single: tx; balanceafter
+    single: tx; slotaddress
+    single: tx; slotbefore
+    single: tx; slotafter
+    single: tx; slotkey
+    single: tx; codeaddress
+    single: tx; codebefore
+    single: tx; codeafter
+    single: tx; nonceaddress
+    single: tx; noncebefore
+    single: tx; nonceafter
+    single: tx; eventcount
+    single: tx; eventaddress
+    single: tx; eventtopiccount
+    single: tx; eventtopic0
+    single: tx; eventtopic1
+    single: tx; eventtopic2
+    single: tx; eventtopic3
+    single: tx; eventdatalength
+    single: tx; gasprecharge
+    single: tx; gaspayer
+    single: tx; eventdata
+
+The transaction trace (`EIP-7906 <https://eips.ethereum.org/EIPS/eip-7906>`_, ``TXTRACE`` and ``EVENTDATACOPY``) requires
+the EVM version ``@future``. Its members read the
+net difference between the state at the start of the transaction and the current state, and the events of the transaction.
+These members halt the EVM exceptionally outside of an assertion frame. Values and counts:
+
+- ``tx.balancechanges``, ``tx.slotchanges``, ``tx.codechanges``, ``tx.noncechanges`` (``uint256``): the number of addresses with a net change of the balance, of (address, slot) pairs with a net change of the storage, of addresses with a net change of the code hash, and of addresses with a net change of the nonce
+- ``tx.eventcount`` (``uint256``): the number of events emitted by the transaction
+- ``tx.gasprecharge`` (``uint256``): the amount deducted from the gas payer
+- ``tx.gaspayer`` (``address``): the address that is charged the gas pre-charge, which is zero before a frame approved payment
+
+The entries of the lists take an index smaller than the matching count; an index out of range halts:
+
+- ``tx.balanceaddress(uint256 index) returns (address)``, ``tx.balancebefore(uint256 index) returns (uint256)``, ``tx.balanceafter(uint256 index) returns (uint256)``
+- ``tx.slotaddress(uint256 index) returns (address)``, ``tx.slotbefore(uint256 index) returns (bytes32)``, ``tx.slotafter(uint256 index) returns (bytes32)``, ``tx.slotkey(uint256 index) returns (bytes32)``
+- ``tx.codeaddress(uint256 index) returns (address)``, ``tx.codebefore(uint256 index) returns (bytes32)``, ``tx.codeafter(uint256 index) returns (bytes32)``
+- ``tx.nonceaddress(uint256 index) returns (address)``, ``tx.noncebefore(uint256 index) returns (uint256)``, ``tx.nonceafter(uint256 index) returns (uint256)``
+- ``tx.eventaddress(uint256 index) returns (address)``, ``tx.eventtopiccount(uint256 index) returns (uint256)``, ``tx.eventdatalength(uint256 index) returns (uint256)``
+- ``tx.eventtopic0(uint256 index)``, ``tx.eventtopic1(uint256 index)``, ``tx.eventtopic2(uint256 index)``, ``tx.eventtopic3(uint256 index)`` (``bytes32``): a topic of the event. These halt if the event has no such topic.
+- ``tx.eventdata(uint256 index) returns (bytes memory)``: a copy of the non-indexed data of the event in memory
 
 .. index:: abi, encoding, packed
 
@@ -373,6 +538,40 @@ Furthermore, all functions of the current contract are callable directly includi
     Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account.
     Future changes to the EVM might further reduce the functionality of the opcode.
 
+.. index:: setselfdelegate, delegation indicator, EIP-7702, EIP-7851
+.. _setselfdelegate:
+
+``setselfdelegate(address delegate)``
+    Sets the delegate of the current account to ``delegate``, makes the delegation ECDSA-disabled,
+    and ends the current call frame cleanly with empty return data, like ``return``
+    (`EIP-7851 <https://eips.ethereum.org/EIPS/eip-7851>`_, Bogota and later, experimental,
+    opcode ``0xa7``, 100 gas for every attempt plus 9,000 gas when the pending indicator changes).
+    Earlier EVM versions leave the name available to user code.
+
+    The instruction acts on the account that executes it and reads the raw code that is stored for that account,
+    not the code it runs. It halts the EVM exceptionally, using up the gas of the call, in a static call,
+    when ``delegate`` is the zero address, or unless that raw code is
+    a delegation indicator of 23 bytes that starts with ``0xef0100`` (EIP-7702) or ``0xef0101`` (EIP-7851).
+    Contracts, empty accounts and accounts under construction therefore always halt.
+    A contract can call the function meaningfully only when it runs as the delegate of an account: an externally owned
+    account that delegated to it with EIP-7702, or an account that was delegated this way earlier.
+    ``address(this)`` is then the account and not the contract, and the contract's code is reached by the account
+    through its delegation indicator.
+
+    Otherwise the call records ``0xef0101 || delegate`` as the pending delegation indicator of the account
+    and exits the current call frame cleanly with empty return data, so control does not return to the caller
+    within the same EVM call.
+    The code is written when the top-level frame ends without reverting: at the end of the transaction, or of each frame of a frame
+    transaction. Within that top-level frame, calls to the account and code introspection with ``extcodesize``,
+    ``extcodehash`` and ``extcodecopy`` still see the previous delegation indicator. Later top-level frames
+    observe the new delegation. A revert or an exceptional halt discards the pending change.
+    A later call replaces a pending change that was recorded earlier in the same frame.
+
+    Once the indicator starts with ``0xef0101``, the original ECDSA key of the account can no longer sign transactions or EIP-7702
+    authorizations for it. This cannot be undone, but the delegate can be changed again by calling the function from the code
+    of the delegate. The ``ecrecover`` precompile is not part of EIP-7851: whether it still returns the address of an ECDSA-disabled
+    account is decided by `EIP-8151 <https://eips.ethereum.org/EIPS/eip-8151>`_.
+
 .. note::
     Prior to version 0.5.0, there was a function called ``suicide`` with the same
     semantics as ``selfdestruct``.
@@ -443,5 +642,8 @@ These keywords are reserved in Solidity. They might become part of the syntax in
     ``at``, ``error``, ``layout``, ``leave``, ``super``, ``transient``, ``this``.
 
     There are also names which will be considered Yul reserved identifiers in the future:
-    ``basefee``, ``blobbasefee``, ``blobhash``, ``clz``, ``dupn``, ``exchange``, ``memoryguard``, ``mcopy``, ``prevrandao``, ``slotnum``, ``swapn``, ``tload``, ``tstore``.
+    ``approve``, ``basefee``, ``blobbasefee``, ``blobhash``, ``clz``, ``dupn``, ``eventdatacopy``,
+    ``exchange``, ``framedatacopy``, ``framedataload``, ``frameparam``, ``hasclaim``, ``mcopy``,
+    ``memoryguard``, ``prevrandao``, ``setselfdelegate``, ``slotnum``, ``swapn``, ``tload``, ``tstore``,
+    ``txparam``, ``txtrace``.
 

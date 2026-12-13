@@ -64,6 +64,7 @@ set(sources
 	ast/CallGraph.h
 	ast/ExperimentalFeatures.h
 	ast/UserDefinableOperators.h
+	ast/FrameTransactionMembers.cpp
 	ast/Types.cpp
 	ast/Types.h
 	ast/TypeProvider.cpp

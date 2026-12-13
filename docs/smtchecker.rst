@@ -890,6 +890,30 @@ the arguments.
 |``blockhash``, ``keccak256``,      |                                      |
 |``ecrecover``, ``ripemd160``       |                                      |
 +-----------------------------------+--------------------------------------+
+|``tx.frame<field>(index)``,        |Arbitrary value of the result type.   |
+|``tx.framedataword``,              |                                      |
+|``tx.hasclaim``, indexed trace     |                                      |
+|readers                            |                                      |
++-----------------------------------+--------------------------------------+
+|``tx.stategasleft``                |An independent, arbitrary value for   |
+|                                   |each read.                            |
++-----------------------------------+--------------------------------------+
+|Other frame transaction and trace  |Arbitrary values of their types,      |
+|value members of ``tx``            |held fixed within the symbolic        |
+|                                   |transaction when available on the     |
+|                                   |selected EVM version.                 |
++-----------------------------------+--------------------------------------+
+|``tx.approve``                     |Ends the call on both success and     |
+|                                   |failure. Approval conditions, fees    |
+|                                   |and return data are abstracted.       |
++-----------------------------------+--------------------------------------+
+|``setselfdelegate``                |Ends the call on both success and     |
+|                                   |failure (always reverts on            |
+|                                   |``address(0)`` or in a constructor).  |
+|                                   |Delegation changes are unsupported.   |
++-----------------------------------+--------------------------------------+
+|``tx.framedata``, ``tx.eventdata`` |Unsupported.                          |
++-----------------------------------+--------------------------------------+
 |pure functions without             |Abstracted with UF                    |
 |implementation (external or        |                                      |
 |complex)                           |                                      |

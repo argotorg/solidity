@@ -466,7 +466,7 @@ struct TruthyAnd: SimplePeepholeOptimizerMethod<TruthyAnd>
 	}
 };
 
-/// Removes everything after an non-continuing instruction until the next Tag.
+/// Removes everything after a non-continuing instruction until the next tag.
 struct UnreachableCode
 {
 	static bool apply(OptimiserState& _state)
@@ -476,14 +476,7 @@ struct UnreachableCode
 		if (it == end)
 			return false;
 
-		if (
-			it[0] != Instruction::JUMP &&
-			it[0] != Instruction::RETURN &&
-			it[0] != Instruction::STOP &&
-			it[0] != Instruction::INVALID &&
-			it[0] != Instruction::SELFDESTRUCT &&
-			it[0] != Instruction::REVERT
-		)
+		if (*it != Instruction::JUMP && !SemanticInformation::terminatesControlFlow(*it))
 			return false;
 
 		ptrdiff_t i = 1;

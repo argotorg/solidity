@@ -172,19 +172,28 @@ bool isFutureYulKeyword(std::string_view const _literal)
 bool isFutureYulReservedIdentifier(std::string_view const _literal)
 {
 	return
+		_literal == "approve" ||
 		_literal == "basefee" ||
 		_literal == "blobbasefee" ||
 		_literal == "blobhash" ||
 		_literal == "clz" ||
 		_literal == "dupn" ||
+		_literal == "eventdatacopy" ||
 		_literal == "exchange" ||
+		_literal == "framedatacopy" ||
+		_literal == "framedataload" ||
+		_literal == "frameparam" ||
+		_literal == "hasclaim" ||
 		_literal == "mcopy" ||
 		_literal == "memoryguard" ||
 		_literal == "prevrandao" ||
+		_literal == "setselfdelegate" ||
 		_literal == "slotnum" ||
 		_literal == "swapn" ||
 		_literal == "tload" ||
-		_literal == "tstore";
+		_literal == "tstore" ||
+		_literal == "txparam" ||
+		_literal == "txtrace";
 }
 
 std::tuple<Token, unsigned int, unsigned int> fromIdentifierOrKeyword(std::string const& _literal)

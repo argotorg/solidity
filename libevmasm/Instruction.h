@@ -185,6 +185,18 @@ enum class Instruction: uint8_t
 	LOG3,                     ///< Makes a log entry; 3 topics.
 	LOG4,                     ///< Makes a log entry; 4 topics.
 
+	/// Schedule an ECDSA-disabled delegation for the current account and end the call (EIP-7851).
+	SETSELFDELEGATE = 0xa7,
+	/// Approve execution and/or payment of a frame transaction and end the call (EIP-8141).
+	APPROVE = 0xaa,
+	TXPARAM = 0xb0,           ///< get a parameter of a frame transaction (EIP-8141)
+	FRAMEDATALOAD,            ///< load a word of the data of a frame (EIP-8141)
+	FRAMEDATACOPY,            ///< copy the data of a frame to memory (EIP-8141)
+	FRAMEPARAM,               ///< get a parameter of a frame (EIP-8141)
+	HASCLAIM,                 ///< check whether the transaction proves a claim (EIP-8141)
+	TXTRACE = 0xb6,           ///< read the state difference of the current transaction (EIP-7906)
+	EVENTDATACOPY,            ///< copy an event's data to memory (EIP-7906)
+
 	CREATE = 0xf0,            ///< create a new account with associated code
 	CALL,                     ///< message-call into an account
 	CALLCODE,                 ///< message-call with another account's code only
@@ -294,6 +306,29 @@ struct InstructionInfo
 	bool sideEffects;   ///< false if the only effect on the execution environment (apart from gas usage) is a change to a topmost segment of the stack
 	Tier gasPriceTier;  ///< Tier for gas pricing.
 };
+
+/// @returns true if the instruction is introduced by EIP-8141.
+constexpr bool isFrameTransactionInstruction(Instruction _instruction) noexcept
+{
+	switch (_instruction)
+	{
+	case Instruction::APPROVE:
+	case Instruction::TXPARAM:
+	case Instruction::FRAMEDATALOAD:
+	case Instruction::FRAMEDATACOPY:
+	case Instruction::FRAMEPARAM:
+	case Instruction::HASCLAIM:
+		return true;
+	default:
+		return false;
+	}
+}
+
+/// @returns true if the instruction is introduced by EIP-7906.
+constexpr bool isTransactionTraceInstruction(Instruction _instruction) noexcept
+{
+	return _instruction == Instruction::TXTRACE || _instruction == Instruction::EVENTDATACOPY;
+}
 
 /// Information on all the instructions.
 InstructionInfo instructionInfo(Instruction _inst, langutil::EVMVersion _evmVersion);
