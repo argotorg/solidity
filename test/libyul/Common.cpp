@@ -87,47 +87,6 @@ yul::Block yul::test::disambiguate(std::string const& _source)
 	)(yulStack.parserResult()->code()->root()));
 }
 
-std::string yul::test::format(std::string const& _source)
-{
-	YulStack yulStack = parseYul(_source);
-	solUnimplementedAssert(yulStack.parserResult()->subObjects.empty(), "Subobjects not supported.");
-	soltestAssert(!yulStack.hasErrorsWarningsOrInfos());
-	return AsmPrinter::format(*yulStack.parserResult()->code());
-}
-
-namespace
-{
-std::map<std::string const, yul::Dialect const& (*)(langutil::EVMVersion)> const validDialects = {
-	{
-		"evm",
-		[](langutil::EVMVersion _evmVersion) -> yul::Dialect const&
-		{ return yul::EVMDialect::strictAssemblyForEVMObjects(_evmVersion); }
-	}
-};
-
-std::vector<std::string> validDialectNames()
-{
-	std::vector<std::string> names{size(validDialects), ""};
-	std::transform(begin(validDialects), end(validDialects), names.begin(), [](auto const& dialect) { return dialect.first; });
-
-	return names;
-}
-}
-
-yul::Dialect const& yul::test::dialect(std::string const& _name, langutil::EVMVersion _evmVersion)
-{
-	if (!validDialects.count(_name))
-		BOOST_THROW_EXCEPTION(std::runtime_error{
-			"Invalid Dialect \"" +
-			_name +
-			"\". Valid dialects are " +
-			util::joinHumanReadable(validDialectNames(), ", ", " and ") +
-			"."
-		});
-
-	return validDialects.at(_name)(_evmVersion);
-}
-
 void yul::test::printYulErrors(
 	YulStack const& _yulStack,
 	std::ostream& _stream,

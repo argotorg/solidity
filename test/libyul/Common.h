@@ -23,26 +23,13 @@
 
 #include <libsolidity/interface/OptimiserSettings.h>
 
-#include <liblangutil/EVMVersion.h>
-
 #include <string>
-#include <vector>
-#include <memory>
 #include <optional>
 
-namespace solidity::langutil
-{
-class Error;
-using ErrorList = std::vector<std::shared_ptr<Error const>>;
-}
 
 namespace solidity::yul
 {
-struct AsmAnalysisInfo;
 struct Block;
-class Object;
-class Dialect;
-class AST;
 class YulStack;
 }
 
@@ -56,9 +43,6 @@ yul::YulStack parseYul(
 );
 
 Block disambiguate(std::string const& _source);
-std::string format(std::string const& _source);
-
-solidity::yul::Dialect const& dialect(std::string const& _name, langutil::EVMVersion _evmVersion);
 
 void printYulErrors(
 	yul::YulStack const& _yulStack,
