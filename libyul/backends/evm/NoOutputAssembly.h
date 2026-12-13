@@ -86,20 +86,4 @@ private:
 	langutil::EVMVersion m_evmVersion;
 };
 
-
-/**
- * EVM dialect that does not generate any code.
- */
-class NoOutputEVMDialect: public EVMDialect
-{
-public:
-	explicit NoOutputEVMDialect(EVMDialect const& _copyFrom);
-
-	BuiltinFunctionForEVM const& builtin(BuiltinHandle const& _handle) const override;
-
-private:
-	static std::vector<BuiltinFunctionForEVM> defineNoOutputBuiltins();
-};
-
-
 }

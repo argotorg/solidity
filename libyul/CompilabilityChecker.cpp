@@ -38,10 +38,8 @@ CompilabilityChecker::CompilabilityChecker(
 	yulAssert(_object.hasCode());
 	if (auto const* evmDialect = dynamic_cast<EVMDialect const*>(_object.dialect()))
 	{
-		NoOutputEVMDialect noOutputDialect(*evmDialect);
-
 		yul::AsmAnalysisInfo analysisInfo = yul::AsmAnalyzer::analyzeStrictAssertCorrect(
-			noOutputDialect,
+			*evmDialect,
 			_object.code()->root(),
 			_object.summarizeStructure()
 		);
@@ -57,7 +55,7 @@ CompilabilityChecker::CompilabilityChecker(
 			assembly,
 			analysisInfo,
 			_object.code()->root(),
-			noOutputDialect,
+			*evmDialect,
 			builtinContext,
 			_optimizeStackAllocation
 		);
