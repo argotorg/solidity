@@ -20,6 +20,7 @@
  * deeper than 16 when compiling for Amsterdam, and does not use them for older EVM versions.
  */
 
+#include <test/Metadata.h>
 #include <test/libsolidity/util/Common.h>
 
 #include <libsolidity/interface/CompilerStack.h>
@@ -42,6 +43,7 @@
 
 using namespace solidity::evmasm;
 using namespace solidity::langutil;
+using namespace solidity::test;
 
 namespace solidity::frontend::test
 {
@@ -175,8 +177,9 @@ BOOST_AUTO_TEST_CASE(deep_stack_access_uses_dupn_swapn_post_amsterdam)
 			DupSwapCounts const inItems = countInItems(*items);
 			BOOST_CHECK(inItems.dupN + inItems.swapN > 0);
 
-			// Every DUPN/SWAPN item ends up as an opcode in the bytecode.
-			DupSwapCounts const inBytecode = countInBytecode(compiler->runtimeObject("C").bytecode, EVMVersion::amsterdam());
+			bytes const code = bytecodeSansMetadata(compiler->runtimeObject("C").bytecode);
+			BOOST_REQUIRE(!code.empty());
+			DupSwapCounts const inBytecode = countInBytecode(code, EVMVersion::amsterdam());
 			BOOST_CHECK_EQUAL(inBytecode.dupN, inItems.dupN);
 			BOOST_CHECK_EQUAL(inBytecode.swapN, inItems.swapN);
 		}
