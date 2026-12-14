@@ -75,10 +75,6 @@ At least a day before the release:
 - [ ] Run `npm run update -- --reuse-hashes` in `solc-bin` and verify that the script has updated `list.js`, `list.txt` and `list.json` files correctly and that symlinks to the new release have been added in `solc-bin/wasm/` and `solc-bin/emscripten-wasm32/`.
 - [ ] Create a pull request in solc-bin and merge.
 
-### Homebrew and MacOS
-- [ ] Verify that the Homebrew bot picked up on the new release and a PR has been [automatically submitted](https://github.com/Homebrew/homebrew-core/pulls?q=is:pr+solidity) and merged (usually takes a while, 1h+).
-    If not, create a PR updating the version and the hash (`sha256sum solidity_$VERSION.tar.gz`) in the [`solidity` formula in Homebrew core repository](https://github.com/Homebrew/homebrew-core/blob/master/Formula/s/solidity.rb).
-
 ### Docker
 - [ ] Make sure `docker-buildx` is installed.
 - [ ] Run `echo $GHCR_TOKEN | docker login ghcr.io --username $GH_USERNAME --password-stdin` where `$GH_USERNAME` is your GitHub username and `$GHCR_TOKEN` is a PAT with `write:packages` scope.
