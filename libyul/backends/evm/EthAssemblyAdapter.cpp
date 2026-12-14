@@ -105,6 +105,7 @@ void EthAssemblyAdapter::appendBuiltinCall(
 	BuiltinContext& _context
 )
 {
+	yulAssert(_builtin.generateCode);
 	_builtin.generateCode(_call, *this, _context);
 }
 
