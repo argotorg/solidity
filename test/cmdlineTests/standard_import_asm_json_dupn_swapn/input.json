@@ -1,0 +1,69 @@
+{
+    "language": "EVMAssembly",
+    "sources": {
+        "A": {
+            "assemblyJson": {
+                ".code": [
+                    {
+                        "begin": 0,
+                        "end": 10,
+                        "source": 0,
+                        "name": "DUPN",
+                        "value": "17"
+                    },
+                    {
+                        "begin": 0,
+                        "end": 10,
+                        "source": 0,
+                        "name": "DUPN",
+                        "value": "235"
+                    },
+                    {
+                        "begin": 0,
+                        "end": 10,
+                        "source": 0,
+                        "name": "SWAPN",
+                        "value": "144"
+                    },
+                    {
+                        "begin": 0,
+                        "end": 10,
+                        "source": 0,
+                        "name": "SWAPN",
+                        "value": "145"
+                    },
+                    {
+                        "begin": 0,
+                        "end": 10,
+                        "source": 0,
+                        "name": "POP"
+                    },
+                    {
+                        "begin": 0,
+                        "end": 10,
+                        "source": 0,
+                        "name": "POP"
+                    }
+                ],
+                "sourceList": [
+                    "<stdin>"
+                ]
+            }
+        }
+    },
+    "settings": {
+        "experimental": true,
+        "evmVersion": "amsterdam",
+        "outputSelection": {
+            "*": {
+                "": [
+                    "evm.bytecode.object",
+                    "evm.bytecode.opcodes",
+                    "evm.bytecode.sourceMap",
+                    "evm.assembly",
+                    "evm.legacyAssembly"
+                ]
+            }
+        }
+    }
+}

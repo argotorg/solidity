@@ -25,9 +25,17 @@
 #include <test/libyul/Common.h>
 
 #include <libyul/CompilabilityChecker.h>
+#include <libyul/Exceptions.h>
 #include <libyul/YulStack.h>
+#include <libyul/backends/evm/EthAssemblyAdapter.h>
+#include <libyul/backends/evm/NoOutputAssembly.h>
+
+#include <libevmasm/Assembly.h>
+#include <libevmasm/Instruction.h>
 
 #include <boost/test/unit_test.hpp>
+
+using namespace solidity::langutil;
 
 namespace solidity::yul::test
 {
@@ -376,6 +384,21 @@ BOOST_AUTO_TEST_CASE(builtins_with_special_code_generation)
 		}
 	})");
 	BOOST_CHECK_EQUAL(out, "f: 3 ");
+}
+
+BOOST_AUTO_TEST_CASE(dupn_swapn_rejected_by_append_instruction)
+{
+	// The stack effect of DUPN/SWAPN depends on the depth, so they must be appended
+	// via appendDup()/appendSwap(). Both assembly implementations reject them consistently.
+	NoOutputAssembly noOutputAssembly{EVMVersion::amsterdam()};
+	BOOST_CHECK_THROW(noOutputAssembly.appendInstruction(evmasm::Instruction::DUPN), YulAssertion);
+	BOOST_CHECK_THROW(noOutputAssembly.appendInstruction(evmasm::Instruction::SWAPN), YulAssertion);
+	BOOST_CHECK_EQUAL(noOutputAssembly.stackHeight(), 0);
+
+	evmasm::Assembly assembly{EVMVersion::amsterdam(), false, {}};
+	EthAssemblyAdapter adapter(assembly);
+	BOOST_CHECK_THROW(adapter.appendInstruction(evmasm::Instruction::DUPN), InternalCompilerError);
+	BOOST_CHECK_THROW(adapter.appendInstruction(evmasm::Instruction::SWAPN), InternalCompilerError);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

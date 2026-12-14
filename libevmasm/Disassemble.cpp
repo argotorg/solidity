@@ -35,6 +35,25 @@ std::string solidity::evmasm::disassemble(bytes const& _mem, langutil::EVMVersio
 		if (isValidInstruction(instr) && _evmVersion.hasOpcode(instr))
 		{
 			InstructionInfo info = instructionInfo(instr, _evmVersion);
+
+			if (instr == Instruction::DUPN || instr == Instruction::SWAPN)
+			{
+				// Code beyond its end is read as zeros.
+				uint8_t const immediate = std::next(it) < _mem.end() ? *std::next(it) : 0;
+				if (isValidDupSwapNImmediate(immediate))
+				{
+					if (std::next(it) < _mem.end())
+						++it;
+					ret << info.name << " " << std::dec << decodeDupSwapNImmediate(immediate) << _delimiter;
+				}
+				else
+					// EIP-8024 disallows immediates in [0x5b, 0x7f] (JUMPDEST, PUSH*) so that JUMPDEST
+					// analysis stays unchanged. The immediate is not consumed and gets decoded as the next
+					// instruction, e.g. `e65b` -> `INVALID_DUPN JUMPDEST`, `e6605b` -> `INVALID_DUPN PUSH1 0x5B`.
+					ret << "INVALID_" << info.name << _delimiter;
+				continue;
+			}
+
 			u256 data{};
 
 			// fill the data with the additional data bytes from the instruction stream

@@ -1,0 +1,11 @@
+{
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Assembly import error: Member 'value' is missing for instruction 'SWAPN', but the instruction needs a value.",
+            "message": "Assembly import error: Member 'value' is missing for instruction 'SWAPN', but the instruction needs a value.",
+            "severity": "error",
+            "type": "Exception"
+        }
+    ]
+}

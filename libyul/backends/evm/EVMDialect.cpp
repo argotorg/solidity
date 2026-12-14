@@ -131,9 +131,17 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 	{
 		return _instr == evmasm::Instruction::CLZ && !_evmVersion.hasCLZ();
 	};
+	// TODO: Remove in the next breaking release. Reserving swapn and dupn for all EVM versions is a breaking
+	// change, so until then they remain valid function and variable names in Yul for VMs before amsterdam.
+	auto swapnDupnException = [&](evmasm::Instruction _instr) -> bool
+	{
+		return
+			!_evmVersion.hasDupSwapN() &&
+			(_instr == evmasm::Instruction::SWAPN || _instr == evmasm::Instruction::DUPN);
+	};
 
-	// TODO remove this in 0.9.0. We allow creating functions or identifiers in Yul with the name
-	// slotnum for VMs before amsterdam.
+	// TODO: Remove in the next breaking release. Reserving slotnum for all EVM versions is a breaking
+	// change, so until then it remains a valid function and variable name in Yul for VMs before amsterdam.
 	auto slotNumException = [&](evmasm::Instruction _instr) -> bool
 	{
 		return _instr == evmasm::Instruction::SLOTNUM && !_evmVersion.hasSlotNum();
@@ -151,7 +159,8 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 			!mcopyException(instr.second) &&
 			!transientStorageException(instr.second) &&
 			!clzException(instr.second) &&
-			!slotNumException(instr.second)
+			!slotNumException(instr.second) &&
+			!swapnDupnException(instr.second)
 		)
 			reserved.emplace(name);
 	}
