@@ -1278,10 +1278,12 @@ void CommandLineInterface::assembleYul()
 				DebugInfoSelection::Default()
 		);
 
-		successful = successful && stack.parseAndAnalyze(sourceUnitName, yulSource);
-		if (!successful)
+		if (!stack.parseAndAnalyze(sourceUnitName, yulSource))
+		{
 			solAssert(stack.hasErrors(), "No error reported, but parsing/analysis failed.");
-		else
+			successful = false;
+		}
+		else if (successful)
 		{
 			if (
 				m_options.compiler.outputs.asmJson &&
