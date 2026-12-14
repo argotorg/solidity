@@ -13,6 +13,7 @@ Compiler Features:
 
 Bugfixes:
 * Yul IR Code Generation: Fix missing dirty bits cleanup for unchecked signed integer division.
+* Yul IR Code Generation: Clear dirty upper bits in storage array indices to prevent accessing the wrong element or reverting on a valid index.
 
 
 ### 0.9.0 (2026-12-08)
