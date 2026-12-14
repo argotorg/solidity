@@ -236,7 +236,7 @@ void CodeTransform::operator()(FunctionCall const& _call)
 			if (!builtin->literalArgument(i))
 				visitExpression(arg);
 		m_assembly.setSourceLocation(originLocationOf(_call));
-		builtin->generateCode(_call, m_assembly, m_builtinContext);
+		m_assembly.appendBuiltinCall(*builtin, _call, m_builtinContext);
 	}
 	else
 	{

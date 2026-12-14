@@ -69,7 +69,7 @@
 #include <libyul/AST.h>
 #include <libyul/Object.h>
 
-#include <libyul/backends/evm/NoOutputAssembly.h>
+#include <libyul/backends/evm/EVMDialect.h>
 
 #include <libsolutil/CommonData.h>
 #include <libsolutil/Profiler.h>

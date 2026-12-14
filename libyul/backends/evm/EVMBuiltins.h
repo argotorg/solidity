@@ -52,6 +52,7 @@ struct BuiltinFunctionForEVM: public BuiltinFunction
 	/// assembly. Expects all non-literal arguments of the call to be on stack in reverse order
 	/// (i.e. right-most argument pushed first).
 	/// Expects the caller to set the source location.
+	/// Not to be called directly, use AbstractAssembly::appendBuiltinCall instead.
 	std::function<void(FunctionCall const&, AbstractAssembly&, BuiltinContext&)> generateCode;
 };
 
