@@ -83,6 +83,7 @@ set(libsolidity_sources
     libsolidity/Assembly.cpp
     libsolidity/ASTJSONTest.cpp
     libsolidity/ASTJSONTest.h
+    libsolidity/DupNSwapNCodegen.cpp
     libsolidity/ErrorCheck.cpp
     libsolidity/ErrorCheck.h
     libsolidity/EthdebugResources.cpp
