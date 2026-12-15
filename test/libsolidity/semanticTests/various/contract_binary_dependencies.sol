@@ -17,5 +17,5 @@ contract C {
 }
 // ----
 // constructor() ->
-// gas irOptimized: 56579
-// gas irOptimized code: 39000
+// gas irOptimized: 56253
+// gas irOptimized code: 35000

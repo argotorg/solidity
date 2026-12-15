@@ -17,12 +17,12 @@ contract D {
 // EVMVersion: >=constantinople
 // ----
 // constructor(): 2 ->
-// gas irOptimized: 139069
-// gas irOptimized code: 53400
+// gas irOptimized: 138749
+// gas irOptimized code: 49400
 // gas legacy: 145935
 // gas legacy code: 95600
 // gas legacyOptimized: 138529
 // gas legacyOptimized code: 54600
-// gas ssaCFGOptimized: 138263
-// gas ssaCFGOptimized code: 46200
+// gas ssaCFGOptimized: 137943
+// gas ssaCFGOptimized code: 42200
 // f() -> 2

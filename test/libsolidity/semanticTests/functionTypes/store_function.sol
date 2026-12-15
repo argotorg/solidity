@@ -25,7 +25,7 @@ contract C {
 }
 // ----
 // t() -> 9
-// gas irOptimized: 77291
+// gas irOptimized: 77262
 // gas irOptimized code: 18800
 // gas legacy: 79492
 // gas legacy code: 69600

@@ -14,20 +14,20 @@ contract F {
 }
 // ----
 // withSpecifier() -> 1, 10, 15
-// gas irOptimized: 121810
-// gas irOptimized code: 29000
+// gas irOptimized: 121680
+// gas irOptimized code: 23000
 // gas legacy: 123715
 // gas legacy code: 63400
 // gas legacyOptimized: 121966
 // gas legacyOptimized code: 23800
-// gas ssaCFGOptimized: 121680
-// gas ssaCFGOptimized code: 27800
+// gas ssaCFGOptimized: 121558
+// gas ssaCFGOptimized code: 21800
 // withoutSpecifier() -> 1, 10, 15
-// gas irOptimized: 121756
-// gas irOptimized code: 25800
+// gas irOptimized: 121629
+// gas irOptimized code: 19800
 // gas legacy: 123599
 // gas legacy code: 40400
 // gas legacyOptimized: 121916
 // gas legacyOptimized code: 20600
-// gas ssaCFGOptimized: 121619
-// gas ssaCFGOptimized code: 24600
+// gas ssaCFGOptimized: 121492
+// gas ssaCFGOptimized code: 18600

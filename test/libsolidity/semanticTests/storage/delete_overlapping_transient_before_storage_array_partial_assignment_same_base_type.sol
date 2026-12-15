@@ -21,8 +21,8 @@ contract C {
 // EVMVersion: >=cancun
 // ----
 // setAndClear() ->
-// gas irOptimized: 124680
+// gas irOptimized: 124657
 // gas legacy: 127807
 // gas legacyOptimized: 124828
-// gas ssaCFGOptimized: 124758
+// gas ssaCFGOptimized: 124735
 // getLarge() -> 10, 20, 0, 0

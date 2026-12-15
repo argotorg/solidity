@@ -52,15 +52,15 @@ contract C {
 }
 // ----
 // from_memory() -> 0x20, 0x60, 0xa0, 0x15, 3, 0x666F6F0000000000000000000000000000000000000000000000000000000000, 2, 13, 14
-// gas irOptimized: 122717
+// gas irOptimized: 122688
 // gas legacy: 125558
 // gas legacyOptimized: 123322
-// gas ssaCFGOptimized: 122713
+// gas ssaCFGOptimized: 122684
 // from_state() -> 0x20, 0x60, 0xa0, 21, 3, 0x666F6F0000000000000000000000000000000000000000000000000000000000, 2, 13, 14
-// gas irOptimized: 121421
+// gas irOptimized: 121392
 // gas legacy: 125693
 // gas legacyOptimized: 121804
-// gas ssaCFGOptimized: 121481
+// gas ssaCFGOptimized: 121452
 // from_calldata((bytes,uint16[],uint16)): 0x20, 0x60, 0xa0, 21, 3, 0x666F6F0000000000000000000000000000000000000000000000000000000000, 2, 13, 14 -> 0x20, 0x60, 0xa0, 0x15, 3, 0x666F6F0000000000000000000000000000000000000000000000000000000000, 2, 13, 14
 // gas irOptimized: 114849
 // gas legacy: 117950

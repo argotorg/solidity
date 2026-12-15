@@ -74,15 +74,6 @@ object "C_25" {
             { revert(0, 0) }
             function shift_right_unsigned(value) -> newValue
             { newValue := shr(224, value) }
-            function revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b()
-            { revert(0, 0) }
-            function abi_decode(headStart, dataEnd)
-            {
-                if slt(sub(dataEnd, headStart), 0)
-                {
-                    revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b()
-                }
-            }
             function cleanup_uint256(value) -> cleaned
             { cleaned := value }
             function abi_encode_uint256_to_uint256(value, pos)
@@ -96,7 +87,6 @@ object "C_25" {
             }
             function external_fun_foo()
             {
-                abi_decode(4, calldatasize())
                 let ret := fun_foo()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_uint256(memPos, ret)
@@ -122,7 +112,6 @@ object "C_25" {
             }
             function external_fun_varStorage()
             {
-                abi_decode(4, calldatasize())
                 let ret := getter_fun_varStorage()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_uint256(memPos, ret)

@@ -30,8 +30,8 @@ contract test {
 // ----
 // check() -> false
 // set() ->
-// gas irOptimized: 134070
+// gas irOptimized: 134041
 // gas legacy: 135243
 // gas legacyOptimized: 134062
-// gas ssaCFGOptimized: 134064
+// gas ssaCFGOptimized: 134035
 // check() -> true

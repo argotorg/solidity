@@ -23,7 +23,6 @@ object "Arraysum_34" {
                 {
                     if eq(0x81d73423, shr(224, calldataload(0)))
                     {
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let var_sum := 0
                         /// @src 0:175:182  "sum = 0"
                         var_sum := /** @src 0:80:429  "contract Arraysum {..." */ 0

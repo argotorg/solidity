@@ -105,7 +105,7 @@ stop
 sub_0: assembly {
         /* "input.sol":669:772  contract D {... */
       0x80
-      jumpi(tag_7, callvalue)
+      jumpi(tag_1, callvalue)
       jumpi(tag_3, gt(calldatasize, 0x03))
       0x00
       dup1
@@ -116,7 +116,6 @@ sub_0: assembly {
       dup1
       revert
     tag_5:
-      jumpi(tag_7, slt(add(not(0x03), calldatasize), 0x00))
         /* "input.sol":745:765  type(C).creationCode */
       dataSize(sub_0)
       swap1
@@ -136,7 +135,7 @@ sub_0: assembly {
       dup4
       lt
       or
-      tag_9
+      tag_7
       jumpi
       0x40
       swap2
@@ -195,11 +194,11 @@ sub_0: assembly {
       add
       swap1
       return
-    tag_9:
+    tag_7:
       mstore(0x00, shl(0xe0, 0x4e487b71))
       mstore(0x04, 0x41)
       revert(0x00, 0x24)
-    tag_7:
+    tag_1:
       0x00
       dup1
       revert

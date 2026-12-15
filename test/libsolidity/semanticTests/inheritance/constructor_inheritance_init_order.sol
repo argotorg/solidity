@@ -14,8 +14,8 @@ contract B is A {
 // compileViaYul: true
 // ----
 // constructor() ->
-// gas irOptimized: 99350
-// gas irOptimized code: 19200
-// gas ssaCFGOptimized: 99257
-// gas ssaCFGOptimized code: 17800
+// gas irOptimized: 99030
+// gas irOptimized code: 15200
+// gas ssaCFGOptimized: 98937
+// gas ssaCFGOptimized code: 13800
 // y() -> 42
