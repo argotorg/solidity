@@ -57,9 +57,11 @@ void UnusedStoreEliminator::run(OptimiserStepContext& _context, Block& _ast)
 	std::map<YulName, AssignedValue> values;
 	for (auto const& [name, expression]: ssaValues.values())
 	{
-		// The knowledge base evaluates values lazily. A value that references a variable which is
-		// reassigned somewhere would be evaluated with the value that variable has at the point of use
-		// instead of the one it had at the declaration. So we treat such values as unknown.
+		// The knowledge base is constructed in SSA mode, so it is never notified of reassignments and
+		// assumes that every variable it relates values through has a single value. A variable that is
+		// reassigned somewhere breaks this assumption. Values computed from it before and after the
+		// reassignment would be compared as if derived from the same base. So we treat values that
+		// reference such variables as unknown.
 		bool const referencesOnlySSAVariables = !expression || ranges::all_of(
 			VariableReferencesCounter::countReferences(*expression),
 			[&](auto const& _reference) { return ssaValues.values().contains(_reference.first); }
