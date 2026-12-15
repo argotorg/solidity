@@ -74,14 +74,15 @@ std::string describeCFG(
 
 	// the stores as recorded for emission: per site, the slots stored there
 	out += "  mstore schedule:\n";
-	for (auto const& [site, stores]: _storeTraces)
-		for (StackSlot const& slot: stores | std::views::keys)
-			out += fmt::format(
-				"    mstore addr({0}) <- {0} (behind {1} in B#{2})\n",
-				slot,
-				_cfg.isUpsilon(site) ? "its upsilon" : slotToString(StackSlot::makeValue(_cfg, site)),
-				_cfg.inst(site).block.value
-			);
+	for (auto const& [site, trace]: _storeTraces)
+		for (ShuffleOp const& op: trace)
+			if (op.kind == ShuffleOp::Kind::Store)
+				out += fmt::format(
+					"    mstore addr({0}) <- {0} (behind {1} in B#{2})\n",
+					op.slot,
+					_cfg.isUpsilon(site) ? "its upsilon" : slotToString(StackSlot::makeValue(_cfg, site)),
+					_cfg.inst(site).block.value
+				);
 	return out;
 }
 
@@ -164,13 +165,6 @@ frontend::test::TestCase::TestResult SpillTest::run(std::ostream& _stream, std::
 			spillSetsPerCFG.push_back(std::move(result.spillSet));
 			storeTracesPerCFG.push_back(std::move(result.spillStoreTraces));
 		}
-
-		for (std::size_t functionIndex = 0; functionIndex < numCFGs; ++functionIndex)
-			spillSetsPerCFG[functionIndex].closeUnderReachabilityConstraints(
-				*controlFlowGraphs->functionGraphs[functionIndex],
-				layouts[functionIndex],
-				m_reachableStackDepth
-			);
 
 		// build up global addressing based on the spill sets
 		spill::MemoryAddressing const addressing(*controlFlowGraphs, spillSetsPerCFG);

@@ -29,6 +29,7 @@
 #include <libsolutil/Visitor.h>
 
 #include <range/v3/algorithm/any_of.hpp>
+#include <range/v3/algorithm/contains.hpp>
 #include <range/v3/view/zip.hpp>
 
 using namespace solidity::yul;
@@ -345,25 +346,14 @@ void CodeTransform::spillStore(spill::SpillStoreSite const _site, SSACFG::BlockI
 		StackSlot const shadowSlot = StackSlot::makeShadow(m_cfg, m_cfg.upsilonPhi(_site));
 		yulAssert(
 			!m_spillSet.isSpilled(shadowSlot) ||
-			(it != m_spillStoreTraces.end() && it->second.contains(shadowSlot)),
+			(it != m_spillStoreTraces.end() && ranges::contains(it->second, ShuffleOp::store(shadowSlot))),
 			fmt::format("no store recorded for the spilled {} behind an upsilon that writes it", shadowSlot)
 		);
 	}
-	if (it == m_spillStoreTraces.end())
-		return;
-
-	// Play back the recorded def-site traces: each brings its slot to the stack top and concludes with the
-	// `mstore` consuming it, leaving the rest of the stack in place.
-	for (auto const& [slot, storeTrace]: it->second)
-	{
-		yulAssert(
-			!storeTrace.empty() &&
-			storeTrace.back().kind == ShuffleOp::Kind::Store &&
-			storeTrace.back().slot == slot,
-			fmt::format("def-site trace for {} must conclude with its store", slot)
-		);
-		playback(storeTrace, _block);
-	}
+	// Play back the recorded trace: it brings one spilled variable after the other to the stack top for the `mstore`
+	// consuming it, leaving the rest of the stack in place.
+	if (it != m_spillStoreTraces.end())
+		playback(it->second, _block);
 }
 
 void CodeTransform::operator()(SSACFG::BlockId const&, SSACFG::BasicBlock::MainExit const&)
