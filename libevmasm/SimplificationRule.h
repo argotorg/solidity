@@ -148,6 +148,12 @@ struct EVMBuiltins
 	static auto constexpr LOG2 = PatternGenerator<Instruction::LOG2>{};
 	static auto constexpr LOG3 = PatternGenerator<Instruction::LOG3>{};
 	static auto constexpr LOG4 = PatternGenerator<Instruction::LOG4>{};
+	static auto constexpr APPROVE = PatternGenerator<Instruction::APPROVE>{};
+	static auto constexpr TXPARAM = PatternGenerator<Instruction::TXPARAM>{};
+	static auto constexpr FRAMEDATALOAD = PatternGenerator<Instruction::FRAMEDATALOAD>{};
+	static auto constexpr FRAMEDATACOPY = PatternGenerator<Instruction::FRAMEDATACOPY>{};
+	static auto constexpr FRAMEPARAM = PatternGenerator<Instruction::FRAMEPARAM>{};
+	static auto constexpr HASCLAIM = PatternGenerator<Instruction::HASCLAIM>{};
 	static auto constexpr CREATE = PatternGenerator<Instruction::CREATE>{};
 	static auto constexpr CALL = PatternGenerator<Instruction::CALL>{};
 	static auto constexpr CALLCODE = PatternGenerator<Instruction::CALLCODE>{};

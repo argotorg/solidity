@@ -129,6 +129,7 @@ public:
 	bool hasMcopy() const { return *this >= cancun(); }
 	bool supportsTransientStorage() const { return *this >= cancun(); }
 	bool hasSlotNum() const { return *this >= amsterdam(); }
+	bool supportsFrameTransactions() const { return *this >= hegota(); }
 	constexpr size_t reachableStackDepth() const { return 16; }
 
 	bool hasOpcode(evmasm::Instruction _opcode) const;

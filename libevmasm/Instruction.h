@@ -185,6 +185,13 @@ enum class Instruction: uint8_t
 	LOG3,                     ///< Makes a log entry; 3 topics.
 	LOG4,                     ///< Makes a log entry; 4 topics.
 
+	APPROVE = 0xaa,           ///< exit the call frame successfully and approve execution and/or payment of the frame transaction
+	TXPARAM = 0xb0,           ///< get a parameter of the frame transaction
+	FRAMEDATALOAD = 0xb1,     ///< load a word from the data of a frame of the transaction
+	FRAMEDATACOPY = 0xb2,     ///< copy the data of a frame of the transaction to memory
+	FRAMEPARAM = 0xb3,        ///< get a parameter of a frame of the transaction
+	HASCLAIM = 0xb4,          ///< check whether the frame transaction proves a claim
+
 	CREATE = 0xf0,            ///< create a new account with associated code
 	CALL,                     ///< message-call into an account
 	CALLCODE,                 ///< message-call with another account's code only

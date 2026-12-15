@@ -50,6 +50,12 @@ BOOST_AUTO_TEST_CASE(has_opcode)
 		{Instruction::BLOBBASEFEE, EVMVersion::cancun()},
 		{Instruction::CLZ, EVMVersion::osaka()},
 		{Instruction::SLOTNUM, EVMVersion::amsterdam()},
+		{Instruction::APPROVE, EVMVersion::hegota()},
+		{Instruction::TXPARAM, EVMVersion::hegota()},
+		{Instruction::FRAMEDATALOAD, EVMVersion::hegota()},
+		{Instruction::FRAMEDATACOPY, EVMVersion::hegota()},
+		{Instruction::FRAMEPARAM, EVMVersion::hegota()},
+		{Instruction::HASCLAIM, EVMVersion::hegota()},
 	};
 
 	for (EVMVersion const& version: EVMVersion::allVersions())

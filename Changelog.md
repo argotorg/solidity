@@ -4,6 +4,7 @@ Important Bugfixes:
 * Yul Optimizer: Fix `UnusedStoreEliminator` incorrectly removing `mstore` or `sstore` instructions when handling reassigned variables or variables declared inside a loop.
 
 Language Features:
+* Yul: Introduce builtins `approve()`, `txparam()`, `framedataload()`, `framedatacopy()`, `frameparam()` and `hasclaim()` for the frame transaction opcodes, available since the Hegota EVM version ([EIP-8141](https://eips.ethereum.org/EIPS/eip-8141)).
 
 Compiler Features:
 * Commandline Interface: Emit a deprecation warning for the `--gas` option.

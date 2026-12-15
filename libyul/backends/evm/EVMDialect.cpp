@@ -139,6 +139,22 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 		return _instr == evmasm::Instruction::SLOTNUM && !_evmVersion.hasSlotNum();
 	};
 
+	// We allow creating functions or identifiers in Yul with the names of the frame transaction
+	// builtins (EIP-8141) for VMs before hegota.
+	auto frameTransactionException = [&](evmasm::Instruction _instr) -> bool
+	{
+		return
+			!_evmVersion.supportsFrameTransactions() &&
+			(
+				_instr == evmasm::Instruction::APPROVE ||
+				_instr == evmasm::Instruction::TXPARAM ||
+				_instr == evmasm::Instruction::FRAMEDATALOAD ||
+				_instr == evmasm::Instruction::FRAMEDATACOPY ||
+				_instr == evmasm::Instruction::FRAMEPARAM ||
+				_instr == evmasm::Instruction::HASCLAIM
+			);
+	};
+
 	std::set<std::string, std::less<>> reserved;
 	for (auto const& instr: evmasm::c_instructions)
 	{
@@ -151,7 +167,8 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 			!mcopyException(instr.second) &&
 			!transientStorageException(instr.second) &&
 			!clzException(instr.second) &&
-			!slotNumException(instr.second)
+			!slotNumException(instr.second) &&
+			!frameTransactionException(instr.second)
 		)
 			reserved.emplace(name);
 	}

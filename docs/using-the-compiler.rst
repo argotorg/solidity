@@ -189,6 +189,7 @@ Note that the compiler introduces a new option only for forks that actually chan
 - ``amsterdam`` (**experimental**)
    - The beacon chain slot number (`EIP-7843 <https://eips.ethereum.org/EIPS/eip-7843>`_) can be accessed via the global ``block.slotnum`` or ``slotnum()`` in inline assembly.
 - ``hegota`` (**experimental**)
+   - The frame transaction builtins ``approve``, ``txparam``, ``framedataload``, ``framedatacopy``, ``frameparam`` and ``hasclaim`` are available in inline assembly. (`EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_)
 
 .. index:: ! standard JSON, ! --standard-json
 .. _compiler-api:
