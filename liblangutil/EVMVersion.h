@@ -61,6 +61,7 @@ public:
 	static EVMVersion constexpr prague() { return {Version::Prague}; }
 	static EVMVersion constexpr osaka() { return {Version::Osaka}; }
 	static EVMVersion constexpr amsterdam() { return {Version::Amsterdam}; }
+	static EVMVersion constexpr hegota() { return {Version::Hegota}; }
 	static EVMVersion constexpr future() { return {Version::Future}; }
 
 	static auto constexpr allVersions() {
@@ -76,6 +77,7 @@ public:
 			prague(),
 			osaka(),
 			amsterdam(),
+			hegota(),
 			future(),
 		};
 	}
@@ -110,6 +112,7 @@ public:
 		case Version::Prague: return "prague";
 		case Version::Osaka: return "osaka";
 		case Version::Amsterdam: return "amsterdam";
+		case Version::Hegota: return "hegota";
 		case Version::Future: return "@future";
 		}
 		util::unreachable();
@@ -147,6 +150,7 @@ private:
 		Prague,
 		Osaka,
 		Amsterdam,
+		Hegota,
 		Future,
 	};
 	static auto constexpr currentVersion = Version::Osaka;

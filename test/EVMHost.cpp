@@ -130,6 +130,9 @@ EVMHost::EVMHost(langutil::EVMVersion _evmVersion, evmc::VM& _vm):
 		m_evmRevision = EVMC_OSAKA;
 	else if (_evmVersion == langutil::EVMVersion::amsterdam())
 		m_evmRevision = EVMC_AMSTERDAM;
+	else if (_evmVersion == langutil::EVMVersion::hegota())
+		// TODO: Switch to the Hegota revision once EVMC defines one. Until then the code is executed as Amsterdam.
+		m_evmRevision = EVMC_AMSTERDAM;
 	else if (_evmVersion == langutil::EVMVersion::future())
 		m_evmRevision = EVMC_MAX_REVISION;
 	else
