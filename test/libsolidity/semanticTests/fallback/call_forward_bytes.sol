@@ -20,7 +20,7 @@ contract sender {
 // forward() -> true
 // val() -> 8
 // clear() -> true
-// gas irOptimized: 29240
+// gas irOptimized: 29217
 // val() -> 8
 // forward() -> true
 // val() -> 0x80

@@ -110,7 +110,7 @@ object "C_28" {
 
             function external_fun_f_16() {
 
-                let param_0 :=  abi_decode_tuple_t_bool(4, calldatasize())
+                let param_0 := abi_decode_tuple_t_bool(4, calldatasize())
                 fun_f_16(param_0)
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple__to__fromStack(memPos  )
@@ -120,7 +120,7 @@ object "C_28" {
 
             function external_fun_g_27() {
 
-                let param_0 :=  abi_decode_tuple_t_bool(4, calldatasize())
+                let param_0 := abi_decode_tuple_t_bool(4, calldatasize())
                 fun_g_27(param_0)
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple__to__fromStack(memPos  )

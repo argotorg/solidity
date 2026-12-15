@@ -68,11 +68,11 @@ contract C {
 // testCall() -> true
 // tloadAllowedStaticCall() -> true
 // tstoreNotAllowedStaticCall() -> true
-// gas irOptimized: 98420705
-// gas irOptimized code: 18000
+// gas irOptimized: 98424642
+// gas irOptimized code: 14000
 // gas legacy: 98409087
 // gas legacy code: 30000
 // gas legacyOptimized: 98420962
 // gas legacyOptimized code: 17800
-// gas ssaCFGOptimized: 98422086
-// gas ssaCFGOptimized code: 16600
+// gas ssaCFGOptimized: 98426023
+// gas ssaCFGOptimized code: 12600

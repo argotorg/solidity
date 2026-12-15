@@ -20,7 +20,7 @@ tag_1:
 stop
 
 sub_0: assembly {
-      jumpi(tag_7, callvalue)
+      jumpi(tag_1, callvalue)
       jumpi(tag_3, gt(calldatasize, 0x03))
       0x00
       dup1
@@ -31,7 +31,6 @@ sub_0: assembly {
       dup1
       revert
     tag_5:
-      jumpi(tag_7, slt(add(not(0x03), calldatasize), 0x00))
       tload(0x00)
       0x01
       dup2
@@ -39,16 +38,16 @@ sub_0: assembly {
       dup1
       swap2
       gt
-      tag_9
+      tag_7
       jumpi
       0x00
       tstore
       stop
-    tag_9:
+    tag_7:
       mstore(0x00, shl(0xe0, 0x4e487b71))
       mstore(0x04, 0x11)
       revert(0x00, 0x24)
-    tag_7:
+    tag_1:
       0x00
       dup1
       revert

@@ -20,5 +20,5 @@ contract Test {
 // ----
 // library: Lib
 // f() -> 7, 8
-// gas irOptimized: 97571
+// gas irOptimized: 97542
 // gas legacy: 101428

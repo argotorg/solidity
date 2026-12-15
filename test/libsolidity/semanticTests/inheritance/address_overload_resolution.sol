@@ -22,12 +22,12 @@ contract D {
 // EVMVersion: >=constantinople
 // ----
 // f() -> 1
-// gas irOptimized: 54002
-// gas irOptimized code: 19200
+// gas irOptimized: 53944
+// gas irOptimized code: 17200
 // gas legacy: 54553
 // gas legacy code: 57800
 // g() -> 5
-// gas irOptimized: 54030
-// gas irOptimized code: 19200
+// gas irOptimized: 54001
+// gas irOptimized code: 17200
 // gas legacy: 55090
 // gas legacy code: 57800

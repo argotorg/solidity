@@ -21,14 +21,14 @@ contract D is B, C {
 }
 // ----
 // constructor(): 2, 0 ->
-// gas irOptimized: 124206
-// gas irOptimized code: 25800
+// gas irOptimized: 123700
+// gas irOptimized code: 19800
 // gas legacy: 128222
 // gas legacy code: 40400
 // gas legacyOptimized: 123920
 // gas legacyOptimized code: 20600
-// gas ssaCFGOptimized: 124122
-// gas ssaCFGOptimized code: 24600
+// gas ssaCFGOptimized: 123616
+// gas ssaCFGOptimized code: 18600
 // i() -> 2
 // j() -> 2
 // k() -> 1

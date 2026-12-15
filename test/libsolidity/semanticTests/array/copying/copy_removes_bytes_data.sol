@@ -7,11 +7,11 @@ contract c {
 }
 // ----
 // set(): 1, 2, 3, 4, 5 -> true
-// gas irOptimized: 177341
+// gas irOptimized: 177312
 // gas legacy: 177953
 // gas legacyOptimized: 177551
-// gas ssaCFGOptimized: 177362
+// gas ssaCFGOptimized: 177333
 // storageEmpty -> 0
 // reset() -> true
-// gas irOptimized: 47339
+// gas irOptimized: 47316
 // storageEmpty -> 1

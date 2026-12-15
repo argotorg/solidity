@@ -27,7 +27,7 @@ sub_0: assembly {
       dup1
       0x40
       mstore
-      jumpi(tag_12, callvalue)
+      jumpi(tag_2, callvalue)
       jumpi(tag_4, gt(calldatasize, 0x03))
       0x00
       dup1
@@ -54,23 +54,17 @@ sub_0: assembly {
       dup1
       revert
     tag_10:
-      jumpi(tag_12, slt(add(not(0x03), calldatasize), 0x00))
       0x20
-      tag_14
+      tag_12
       tag_1
       jump	// in
-    tag_14:
+    tag_12:
       mload(0x40)
       swap1
       dup2
       mstore
       return
-    tag_12:
-      0x00
-      dup1
-      revert
     tag_8:
-      jumpi(tag_12, slt(add(not(0x03), calldatasize), 0x00))
       0x20
       sload(0x00)
       mload(0x40)
@@ -79,7 +73,6 @@ sub_0: assembly {
       mstore
       return
     tag_6:
-      jumpi(tag_12, slt(add(not(0x03), calldatasize), 0x00))
       0x40
       dup2
       add
@@ -90,7 +83,7 @@ sub_0: assembly {
       dup3
       gt
       or
-      tag_19
+      tag_13
       jumpi
       0x40
       mstore
@@ -104,10 +97,10 @@ sub_0: assembly {
       shl(0xd9, 0x32b93937b9)
       dup2
       mstore
-      tag_21
+      tag_15
       tag_1
       jump	// in
-    tag_21:
+    tag_15:
       swap1
       mload(0x40)
       swap4
@@ -154,16 +147,20 @@ sub_0: assembly {
       add
       swap1
       revert
-    tag_19:
+    tag_13:
       mstore(0x00, shl(0xe0, 0x4e487b71))
       mstore(0x04, 0x41)
       revert(0x00, 0x24)
+    tag_2:
+      0x00
+      dup1
+      revert
     tag_1:
       sload(0x00)
       not(0x00)
       dup2
       eq
-      tag_22
+      tag_16
       jumpi
       0x01
       add
@@ -172,7 +169,7 @@ sub_0: assembly {
       sstore
       swap1
       jump	// out
-    tag_22:
+    tag_16:
       mstore(0x00, shl(0xe0, 0x4e487b71))
       mstore(0x04, 0x11)
       revert(0x00, 0x24)
