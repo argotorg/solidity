@@ -812,6 +812,12 @@ void CommandLineInterface::processInput()
 			"The --yul-dialect option is deprecated and will be removed in the future."
 		);
 
+	if (m_options.compiler.estimateGas && CompilerInputModes.contains(m_options.input.mode))
+		report(
+			Error::Severity::Warning,
+			"The --gas option is deprecated and will be removed in the future."
+		);
+
 	switch (m_options.input.mode)
 	{
 	case InputMode::Help:
