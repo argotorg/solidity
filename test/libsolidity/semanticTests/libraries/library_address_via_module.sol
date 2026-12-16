@@ -38,6 +38,8 @@ contract C {
         return abi.decode(result, (uint256));
     }
 }
+// ====
+// targetContract: C
 // ----
 // library: "a.sol":L
 // addr() -> false

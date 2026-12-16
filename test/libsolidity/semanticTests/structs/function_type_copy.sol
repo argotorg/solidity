@@ -37,5 +37,7 @@ contract Test {
     function random3() external {
     }
 }
+// ====
+// targetContract: Test
 // ----
 // test() -> true

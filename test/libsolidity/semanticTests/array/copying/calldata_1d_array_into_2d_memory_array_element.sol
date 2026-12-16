@@ -31,5 +31,7 @@ contract Test {
         return true;
     }
 }
+// ====
+// targetContract: Test
 // ----
 // test() -> true

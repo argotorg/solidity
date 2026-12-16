@@ -43,5 +43,7 @@ contract C is A {
         data |= 0x4000;
     }
 }
+// ====
+// targetContract: C
 // ----
 // getData() -> 0x4320

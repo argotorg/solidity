@@ -23,6 +23,8 @@ contract C {
         return (success, success ? abi.decode(data,(uint256)) : 0);
     }
 }
+// ====
+// targetContract: C
 // ----
 // library: L
 // f() -> 1

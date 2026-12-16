@@ -11,5 +11,7 @@ contract C {
         catch { return true; }
     }
 }
+// ====
+// targetContract: C
 // ----
 // f() -> true

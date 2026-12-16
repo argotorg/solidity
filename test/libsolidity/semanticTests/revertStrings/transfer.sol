@@ -19,6 +19,7 @@ contract C {
 }
 // ====
 // revertStrings: debug
+// targetContract: C
 // ----
 // (), 10 wei ->
 // g() -> 10

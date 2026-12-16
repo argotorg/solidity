@@ -46,5 +46,7 @@ contract C is Base {
     }
 
 }
+// ====
+// targetContract: C
 // ----
 // test() -> 11116
