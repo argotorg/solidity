@@ -2354,9 +2354,15 @@ void IRGeneratorForStatements::endVisit(IndexAccess const& _indexAccess)
 				("index", indexExpression)
 				.render();
 
+				// For arrays with single element per slot, the offset is always 0 (see storageArrayIndexAccessFunction).
+				// Static offset leads to better code generation
+				std::variant<std::string, unsigned> lvalueOffset = 0u;
+				if (arrayType.elementsShareStorageSlot())
+					lvalueOffset = offset;
+
 				setLValue(_indexAccess, IRLValue{
 					*_indexAccess.annotation().type,
-					IRLValue::Storage{slot, offset}
+					IRLValue::Storage{slot, lvalueOffset}
 				});
 
 				break;
