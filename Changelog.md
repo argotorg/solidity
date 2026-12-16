@@ -8,6 +8,7 @@ Language Features:
 * Yul: `dupn` and `swapn` are reserved identifiers when compiling for the Amsterdam EVM version.
 
 Compiler Features:
+* Assembler: Include identical subassemblies only once in the bytecode, also when one of them is nested in another subassembly, such as when a contract is deployed from both the creation and the runtime code. This reduces the code size.
 * Commandline Interface: Emit a deprecation warning for the `--gas` option.
 * Commandline Interface: Emit a deprecation warning for the `--machine` option.
 * Commandline Interface: Emit a deprecation warning for the `--yul-dialect` option.
