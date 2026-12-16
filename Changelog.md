@@ -7,6 +7,7 @@ Language Features:
 * Yul: `dupn` and `swapn` are reserved identifiers when compiling for the Amsterdam EVM version.
 
 Compiler Features:
+* Assembler: Include identical subassemblies only once in the bytecode, also when one of them is nested in another subassembly, such as when a contract is deployed from both the creation and the runtime code. This reduces the code size.
 * Commandline Interface: Emit a deprecation warning for the `--gas` option.
 * Commandline Interface: Emit a deprecation warning for the `--machine` option.
 * Commandline Interface: Emit a deprecation warning for the `--yul-dialect` option.
@@ -16,6 +17,7 @@ Compiler Features:
 * Yul Optimizer: Shorten the default step sequence of the experimental SSA CFG pipeline, which reduces gas usage and compilation time.
 
 Bugfixes:
+* Assembler: Fix offsets of subassemblies and data being truncated in bytecode generated from Yul (including via IR) when nested subassemblies are referenced and the bytecode crosses a size that needs an extra byte to encode offsets.
 * Yul IR Code Generation: Fix missing dirty bits cleanup for unchecked signed integer division.
 * Yul IR Code Generation: Clear dirty upper bits in storage array indices to prevent accessing the wrong element or reverting on a valid index.
 
