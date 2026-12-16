@@ -76,14 +76,21 @@ SemanticTest::SemanticTest(
 	static std::set<std::string> const yulRunTriggers{"also", "true"};
 	static std::set<std::string> const legacyRunTriggers{"also", "false", "default"};
 
+	std::map<std::string, RequiresYulOptimizer> const requiresYulOptimizerValues{
+		{toString(RequiresYulOptimizer::False), RequiresYulOptimizer::False},
+		{toString(RequiresYulOptimizer::MinimalStack), RequiresYulOptimizer::MinimalStack},
+		{toString(RequiresYulOptimizer::Full), RequiresYulOptimizer::Full},
+	};
 	m_requiresYulOptimizer = m_reader.enumSetting<RequiresYulOptimizer>(
 		"requiresYulOptimizer",
-		{
-			{toString(RequiresYulOptimizer::False), RequiresYulOptimizer::False},
-			{toString(RequiresYulOptimizer::MinimalStack), RequiresYulOptimizer::MinimalStack},
-			{toString(RequiresYulOptimizer::Full), RequiresYulOptimizer::Full},
-		},
+		requiresYulOptimizerValues,
 		toString(RequiresYulOptimizer::False)
+	);
+	// The SSA CFG run spills instead of running into a too deep stack, so it may require less than the Yul run.
+	m_requiresYulOptimizerSSACFG = m_reader.enumSetting<RequiresYulOptimizer>(
+		"requiresYulOptimizerSSACFG",
+		requiresYulOptimizerValues,
+		toString(m_requiresYulOptimizer)
 	);
 
 	std::string compileViaYul = m_reader.stringSetting("compileViaYul", "also");
@@ -549,15 +556,16 @@ TestCase::TestResult SemanticTest::tryRunTestWithYulOptimizer(
 				continue;
 		}
 
-		if (m_requiresYulOptimizer != requiresYulOptimizer && result != TestResult::FatalError)
+		RequiresYulOptimizer& expected = _isSSACFGRun ? m_requiresYulOptimizerSSACFG : m_requiresYulOptimizer;
+		if (expected != requiresYulOptimizer && result != TestResult::FatalError)
 		{
 			soltestAssert(result == TestResult::Success || result == TestResult::Failure);
 
 			AnsiColorized(_stream, _formatted, {BOLD, YELLOW})
 				<< _linePrefix << std::endl
-				<< _linePrefix << "requiresYulOptimizer is set to " << m_requiresYulOptimizer
-				<< " but should be " << requiresYulOptimizer << std::endl;
-			m_requiresYulOptimizer = requiresYulOptimizer;
+				<< _linePrefix << (_isSSACFGRun ? "requiresYulOptimizerSSACFG" : "requiresYulOptimizer")
+				<< " is set to " << expected << " but should be " << requiresYulOptimizer << std::endl;
+			expected = requiresYulOptimizer;
 			return TestResult::Failure;
 		}
 
@@ -674,15 +682,22 @@ void SemanticTest::printUpdatedExpectations(std::ostream& _stream, std::string c
 void SemanticTest::printUpdatedSettings(std::ostream& _stream, std::string const& _linePrefix)
 {
 	auto& settings = m_reader.settings();
-	if (settings.empty() && m_requiresYulOptimizer == RequiresYulOptimizer::False)
+	if (
+		settings.empty() &&
+		m_requiresYulOptimizer == RequiresYulOptimizer::False &&
+		m_requiresYulOptimizerSSACFG == RequiresYulOptimizer::False
+	)
 		return;
 
 	_stream << _linePrefix << "// ====" << std::endl;
 	if (m_requiresYulOptimizer != RequiresYulOptimizer::False)
 		_stream << _linePrefix << "// requiresYulOptimizer: " << m_requiresYulOptimizer << std::endl;
+	// it defaults to what the Yul run requires
+	if (m_requiresYulOptimizerSSACFG != m_requiresYulOptimizer)
+		_stream << _linePrefix << "// requiresYulOptimizerSSACFG: " << m_requiresYulOptimizerSSACFG << std::endl;
 
 	for (auto const& [settingName, settingValue]: settings)
-		if (settingName != "requiresYulOptimizer")
+		if (settingName != "requiresYulOptimizer" && settingName != "requiresYulOptimizerSSACFG")
 			_stream << _linePrefix << "// " << settingName << ": " << settingValue<< std::endl;
 }
 

@@ -170,5 +170,5 @@ object "C" {
 //     v0 -> mem 0xa0
 //     phi19 -> mem 0xc0
 //   mstore schedule:
-//     mstore addr(v0) <- v0 (behind v0 in B#0)
+//     mstore addr(v0) <- v0 (behind v16 in B#0)
 //     mstore addr(phi19) <- phi19 (behind phi19 in B#1)

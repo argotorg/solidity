@@ -43,13 +43,12 @@ StackLayoutGenerator::Result StackLayoutGenerator::generate(
 )
 {
 	spill::SpillSet spillSet;
-	spill::SpillStoreTraces spillStoreTraces;
 	while (true)
 	{
 		auto const spillCountBefore = spillSet.numSpilled();
 		StackLayoutGenerator generator(_liveness, _callSites, _graphID, _spillingAllowed, _reachableStackDepth, std::move(spillSet));
 		spillSet = std::move(generator.m_spillSet);
-		spillSet.closeUnderReachabilityConstraints(_liveness.cfg(), generator.m_resultLayout, _reachableStackDepth, &spillStoreTraces);
+		auto spillStoreTraces = spillSet.planStores(_liveness.cfg(), generator.m_resultLayout, _reachableStackDepth);
 		// only the traces of the final iteration survive; they are recorded against the stable spill set
 		if (spillSet.numSpilled() == spillCountBefore)
 			return Result{std::move(generator.m_resultLayout), std::move(spillSet), std::move(spillStoreTraces)};

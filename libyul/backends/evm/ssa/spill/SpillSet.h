@@ -25,7 +25,6 @@
 #include <libyul/Exceptions.h>
 
 #include <cstdint>
-#include <deque>
 #include <map>
 #include <set>
 
@@ -33,12 +32,12 @@ namespace solidity::yul::ssa::spill
 {
 
 /// The Inst behind which a spilled variable is stored:
-/// - a value behind its defining Inst (a projection behind its operation), or
+/// - a value behind its defining Inst (a projection behind its operation, a function argument behind the last one), or
 /// - a shadow slot behind every upsilon that writes it
 using SpillStoreSite = InstId;
 
-/// Map associating spill store site -> spilled variable -> shuffle realizing the spill.
-using SpillStoreTraces = std::map<SpillStoreSite, std::map<StackSlot, ShuffleTrace>>;
+/// Per store site, the trace that brings each spilled variable of the site to the top and `mstore`s it, topmost first
+using SpillStoreTraces = std::map<SpillStoreSite, ShuffleTrace>;
 
 /// Per-CFG set of variables spilled to memory
 class SpillSet
@@ -57,18 +56,11 @@ public:
 
 	std::set<SpillKey> const& spilledValues() const { return m_values; }
 
-	/// Finalizes the spill set by making every spilled value's def-site `mstore` reachable.
-	/// If `_storeTraces` is provided, it is rebuilt to hold each spilled value's recorded def-site store trace.
-	void closeUnderReachabilityConstraints(SSACFG const& _cfg, SSACFGStackLayout const& _layout, std::size_t _reachableStackDepth, SpillStoreTraces* _storeTraces = nullptr);
-
-	/// Yields a copy of this spill set minus `_key`.
-	[[nodiscard]] SpillSet without(SpillKey _key) const;
+	/// Plans the `mstore` of every spilled variable at its store site in `_layout`. Spills what blocks a variable that
+	/// is out of reach there; if this spilled anything, `_layout` and the returned traces are outdated.
+	[[nodiscard]] SpillStoreTraces planStores(SSACFG const& _cfg, SSACFGStackLayout const& _layout, std::size_t _reachableStackDepth);
 
 private:
-	/// Ensure that the variable `_key` can be spilled at `_site`, i.e.,
-	/// brought up to the top and `mstore`d. Might populate the spill set with more entries if not possible right away.
-	void ensureDefSiteFeasible(SpillKey _key, SpillStoreSite _site, StackData const& _defStack, std::deque<SpillKey>& _workQueue, std::size_t _reachableStackDepth, SpillStoreTraces* _storeTraces);
-
 	std::set<SpillKey> m_values;
 };
 
