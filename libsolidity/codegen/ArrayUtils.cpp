@@ -752,7 +752,7 @@ void ArrayUtils::accessIndex(ArrayType const& _arrayType, bool _doBoundsCheck, b
 		if (_arrayType.isDynamicallySized())
 			CompilerUtils(m_context).computeHashStatic();
 		m_context << Instruction::SWAP1;
-		if (_arrayType.baseType()->storageBytes() <= 16)
+		if (_arrayType.elementsShareStorageSlot())
 		{
 			// stack: <data_ref> <index>
 			// goal:

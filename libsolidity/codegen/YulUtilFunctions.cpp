@@ -1417,7 +1417,7 @@ std::string YulUtilFunctions::cleanUpStorageArrayEndFunction(ArrayType const& _t
 		("convertToSize", arrayConvertLengthToSize(_type))
 		("dataPosition", arrayDataAreaFunction(_type))
 		("clearStorageRange", clearStorageRangeFunction(*_type.baseType()))
-		("packed", _type.baseType()->storageBytes() <= 16)
+		("packed", _type.elementsShareStorageSlot())
 		("itemsPerSlot", std::to_string(32 / _type.baseType()->storageBytes()))
 		("storageBytes", std::to_string(_type.baseType()->storageBytes()))
 		("partialClearStorageSlot", partialClearStorageSlotFunction())
@@ -2396,7 +2396,7 @@ std::string YulUtilFunctions::copyValueArrayToStorageFunction(ArrayType const& _
 		));
 		unsigned itemsPerSlot = 32 / _toType.storageStride();
 		templ("itemsPerSlot", std::to_string(itemsPerSlot));
-		templ("multipleItemsPerSlotDst", itemsPerSlot > 1);
+		templ("multipleItemsPerSlotDst", _toType.elementsShareStorageSlot());
 		bool sameTypeFromStorage = fromStorage && (*_fromType.baseType() == *_toType.baseType());
 		if (auto functionType = dynamic_cast<FunctionType const*>(_fromType.baseType()))
 		{
@@ -2434,7 +2434,7 @@ std::string YulUtilFunctions::copyValueArrayToStorageFunction(ArrayType const& _
 					srcSlotValue := sload(srcPtr)
 				</srcReadMultiPerSlot>
 				)")
-				("srcReadMultiPerSlot", !sameTypeFromStorage && _fromType.storageStride() <= 16)
+				("srcReadMultiPerSlot", !sameTypeFromStorage && _fromType.elementsShareStorageSlot())
 				("srcItemsPerSlot", std::to_string(32 / _fromType.storageStride()))
 				.render()
 			);
@@ -2600,7 +2600,7 @@ std::string YulUtilFunctions::storageArrayIndexAccessFunction(ArrayType const& _
 		("arrayLen", arrayLengthFunction(_type))
 		("dataAreaFunc", arrayDataAreaFunction(_type))
 		("indexAccessNoChecks", longByteArrayStorageIndexAccessNoCheckFunction())
-		("multipleItemsPerSlot", _type.baseType()->storageBytes() <= 16)
+		("multipleItemsPerSlot", _type.elementsShareStorageSlot())
 		("isBytesArray", _type.isByteArrayOrString())
 		("storageSize", _type.baseType()->storageSize().str())
 		("storageBytes", toString(_type.baseType()->storageBytes()))
@@ -2717,7 +2717,7 @@ std::string YulUtilFunctions::nextArrayElementFunction(ArrayType const& _type)
 {
 	solAssert(!_type.isByteArrayOrString(), "");
 	if (_type.dataStoredIn(DataLocation::Storage))
-		solAssert(_type.baseType()->storageBytes() > 16, "");
+		solAssert(!_type.elementsShareStorageSlot());
 	std::string functionName = "array_nextElement_" + _type.identifier();
 	return m_functionCollector.createFunction(functionName, [&]() {
 		Whiskers templ(R"(

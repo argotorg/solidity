@@ -324,7 +324,7 @@ std::string ABIFunctions::abiEncodingFunction(
 				else
 					return abiEncodingFunctionSimpleArray(*fromArray, *toArray, _options);
 			case DataLocation::Storage:
-				if (fromArray->baseType()->storageBytes() <= 16)
+				if (fromArray->elementsShareStorageSlot())
 					return abiEncodingFunctionCompactStorageArray(*fromArray, *toArray, _options);
 				else
 					return abiEncodingFunctionSimpleArray(*fromArray, *toArray, _options);
@@ -538,7 +538,7 @@ std::string ABIFunctions::abiEncodingFunctionSimpleArray(
 	solAssert(_from.length() == _to.length(), "");
 	solAssert(!_from.isByteArrayOrString(), "");
 	if (_from.dataStoredIn(DataLocation::Storage))
-		solAssert(_from.baseType()->storageBytes() > 16, "");
+		solAssert(!_from.elementsShareStorageSlot());
 
 	return createFunction(functionName, [&]() {
 		bool dynamic = _to.isDynamicallyEncoded();
@@ -726,7 +726,7 @@ std::string ABIFunctions::abiEncodingFunctionCompactStorageArray(
 		else
 		{
 			// Multiple items per slot
-			solAssert(_from.baseType()->storageBytes() <= 16, "");
+			solAssert(_from.elementsShareStorageSlot(), "");
 			solAssert(!_from.baseType()->isDynamicallyEncoded(), "");
 			solAssert(!_to.baseType()->isDynamicallyEncoded(), "");
 			solAssert(_from.baseType()->isValueType(), "");
