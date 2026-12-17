@@ -121,9 +121,9 @@ AssemblyItem const& Assembly::append(AssemblyItem _i)
 	return m_items.back();
 }
 
-unsigned Assembly::codeSize(unsigned subTagSize, unsigned dataRefSize) const
+size_t Assembly::codeSize(size_t subTagSize, size_t dataRefSize) const
 {
-	for (unsigned tagSize = subTagSize; true; ++tagSize)
+	for (size_t tagSize = subTagSize; true; ++tagSize)
 	{
 		size_t ret = 1;
 		for (auto const& i: m_data)
@@ -132,7 +132,7 @@ unsigned Assembly::codeSize(unsigned subTagSize, unsigned dataRefSize) const
 		for (AssemblyItem const& i: m_items)
 			ret += i.bytesRequired({.tag = tagSize, .dataRef = dataRefSize}, m_evmVersion, Precision::Precise);
 		if (numberEncodingSize(ret) <= tagSize)
-			return static_cast<unsigned>(ret);
+			return ret;
 	}
 }
 
@@ -1084,25 +1084,25 @@ LinkerObject const& Assembly::assembleLegacy() const
 	// Count the subassemblies that are actually appended. These are the referenced ones, which can be nested
 	// and are not always in m_subs. Identical ones are appended only once.
 	std::set<LinkerObject> appendedSubObjects;
-	unsigned bytesRequiredForSubs = 0;
+	size_t bytesRequiredForSubs = 0;
 	for (AssemblyItem const& item: m_items)
 		if (item.type() == PushSub)
 		{
 			solAssert(item.data() <= std::numeric_limits<SubAssemblyID::ValueType>::max());
 			LinkerObject const& subObject = subAssemblyById(SubAssemblyID{item.data()})->assemble();
 			if (appendedSubObjects.insert(subObject).second)
-				bytesRequiredForSubs += static_cast<unsigned>(subObject.bytecode.size());
+				bytesRequiredForSubs += subObject.bytecode.size();
 		}
 
 	// bytesPerDataRef and the total size depend on each other, so iterate until it stabilizes.
-	unsigned bytesRequiredForCode = 0;
-	unsigned bytesRequiredIncludingData = 0;
+	size_t bytesRequiredForCode = 0;
+	size_t bytesRequiredIncludingData = 0;
 	unsigned bytesPerDataRef = 0;
 	for (unsigned nextBytesPerDataRef = 1; nextBytesPerDataRef != bytesPerDataRef; )
 	{
 		bytesPerDataRef = nextBytesPerDataRef;
-		bytesRequiredForCode = codeSize(static_cast<unsigned>(subTagSize), bytesPerDataRef);
-		bytesRequiredIncludingData = bytesRequiredForCode + 1 + static_cast<unsigned>(m_auxiliaryData.size()) + bytesRequiredForSubs;
+		bytesRequiredForCode = codeSize(subTagSize, bytesPerDataRef);
+		bytesRequiredIncludingData = bytesRequiredForCode + 1 + m_auxiliaryData.size() + bytesRequiredForSubs;
 		nextBytesPerDataRef = numberEncodingSize(bytesRequiredIncludingData);
 	}
 
