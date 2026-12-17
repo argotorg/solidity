@@ -11,7 +11,6 @@ on:
       - 'scripts/docker/buildpack-deps/Dockerfile.emscripten'
       - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2404'
       - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2404.clang'
-      - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2404.arm'
       - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2604'
       - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2604.clang'
       - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2604.arm'
@@ -35,8 +34,6 @@ jobs:
             runs-on: ubuntu-latest
           - image_variant: ubuntu2404.clang
             runs-on: ubuntu-latest
-          - image_variant: ubuntu2404.arm
-            runs-on: ubuntu-24.04-arm
           - image_variant: ubuntu2604
             runs-on: ubuntu-latest
           - image_variant: ubuntu2604.clang
