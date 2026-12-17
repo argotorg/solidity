@@ -27,6 +27,8 @@ contract C {
 // SMTEngine: all
 // SMTIgnoreCex: yes
 // ----
+// Info 5117: (669-678): Due to security concerns, ECRecover precompile will be deprecated at some point in the future, and its use is thus discouraged.
+// Info 5117: (711-720): Due to security concerns, ECRecover precompile will be deprecated at some point in the future, and its use is thus discouraged.
 // Warning 2072: (218-228): Unused local variable.
 // Warning 2072: (245-255): Unused local variable.
 // Warning 2072: (405-415): Unused local variable.

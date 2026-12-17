@@ -26,4 +26,6 @@ contract C {
 // ====
 // SMTEngine: chc
 // ----
+// Info 5117: (402-411): Due to security concerns, ECRecover precompile will be deprecated at some point in the future, and its use is thus discouraged.
+// Info 5117: (457-466): Due to security concerns, ECRecover precompile will be deprecated at some point in the future, and its use is thus discouraged.
 // Info 1391: CHC: 4 verification condition(s) proved safe! Enable the model checker option "show proved safe" to see all of them.

@@ -14,3 +14,6 @@ contract A {
     bytes20 constant ripemd = ripemd160(hex"ffff");
     bytes20 constant ripemdConstArg = ripemd160(data);
 }
+// ----
+// Info 5117: (181-190): Due to security concerns, ECRecover precompile will be deprecated at some point in the future, and its use is thus discouraged.
+// Info 5117: (478-487): Due to security concerns, ECRecover precompile will be deprecated at some point in the future, and its use is thus discouraged.
