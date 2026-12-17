@@ -93,11 +93,14 @@ void UnusedPruner::operator()(Block& _block)
 					statement = Block{std::move(varDecl.debugData), {}};
 				}
 				else if (varDecl.variables.size() == 1 && discardFunctionHandle)
+				{
+					++m_references[*discardFunctionHandle];
 					statement = ExpressionStatement{varDecl.debugData, FunctionCall{
 						varDecl.debugData,
 						BuiltinName{varDecl.debugData, *discardFunctionHandle},
 						{*std::move(varDecl.value)}
 					}};
+				}
 			}
 		}
 		else if (std::holds_alternative<ExpressionStatement>(statement))
