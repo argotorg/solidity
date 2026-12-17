@@ -1,0 +1,29 @@
+{
+    "language": "EVMAssembly",
+    "sources": {
+        "A": {
+            "assemblyJson": {
+                ".code": [
+                    {
+                        "name": "DUPN",
+                        "value": "abc"
+                    }
+                ],
+                "sourceList": [
+                    "<stdin>"
+                ]
+            }
+        }
+    },
+    "settings": {
+        "experimental": true,
+        "evmVersion": "amsterdam",
+        "outputSelection": {
+            "*": {
+                "": [
+                    "evm.bytecode.object"
+                ]
+            }
+        }
+    }
+}

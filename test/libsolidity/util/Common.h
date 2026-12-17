@@ -37,6 +37,7 @@ std::string stripPreReleaseWarning(std::string const& _stderrContent);
 
 /// Iterate through EVM code and call a function on each instruction.
 /// Opcodes not available in @a _evmVersion are treated as unknown bytes.
+/// Immediates are skipped without validation.
 void eachInstruction(bytes const& _mem, langutil::EVMVersion _evmVersion, std::function<void(evmasm::Instruction)> const& _onInstruction);
 
 } // namespace solidity::frontend::test

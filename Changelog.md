@@ -4,6 +4,7 @@ Important Bugfixes:
 * Yul Optimizer: Fix `UnusedStoreEliminator` incorrectly removing `mstore` or `sstore` instructions when handling reassigned variables or variables declared inside a loop.
 
 Language Features:
+* Yul: `dupn` and `swapn` are reserved identifiers when compiling for the Amsterdam EVM version.
 
 Compiler Features:
 * Commandline Interface: Emit a deprecation warning for the `--gas` option.
