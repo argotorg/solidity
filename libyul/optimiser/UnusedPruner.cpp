@@ -129,19 +129,19 @@ void UnusedPruner::runUntilStabilised(
 	std::set<YulName> const& _externallyUsedFunctions
 )
 {
-	while (true)
+	UnusedPruner pruner(
+		_dialect,
+		_ast,
+		_allowMSizeOptimization,
+		_functionSideEffects,
+		_externallyUsedFunctions
+	);
+	do
 	{
-		UnusedPruner pruner(
-			_dialect,
-			_ast,
-			_allowMSizeOptimization,
-			_functionSideEffects,
-			_externallyUsedFunctions
-		);
+		pruner.m_shouldRunAgain = false;
 		pruner(_ast);
-		if (!pruner.shouldRunAgain())
-			return;
 	}
+	while (pruner.m_shouldRunAgain);
 }
 
 void UnusedPruner::runUntilStabilisedOnFullAST(
