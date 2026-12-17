@@ -18,6 +18,7 @@ Compiler Features:
 
 Bugfixes:
 * Assembler: Fix offsets of subassemblies and data being truncated in bytecode generated from Yul (including via IR) when nested subassemblies are referenced and the bytecode crosses a size that needs an extra byte to encode offsets.
+* Assembler: Fix an internal compiler error ("Tag too large for reserved space") or a truncated program size when references to data or subassemblies need more bytes than jump targets.
 * Yul IR Code Generation: Fix missing dirty bits cleanup for unchecked signed integer division.
 * Yul IR Code Generation: Clear dirty upper bits in storage array indices to prevent accessing the wrong element or reverting on a valid index.
 
