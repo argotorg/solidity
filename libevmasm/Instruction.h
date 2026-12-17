@@ -187,6 +187,12 @@ enum class Instruction: uint8_t
 
 	DUPN = 0xe6,              ///< copies a value at the stack depth given as immediate argument to the top of the stack
 	SWAPN = 0xe7,             ///< swaps the highest value with a value at a stack depth given as immediate argument
+	APPROVE = 0xaa,           ///< exit the call frame successfully and approve execution and/or payment of the frame transaction
+	TXPARAM = 0xb0,           ///< get a parameter of the frame transaction
+	FRAMEDATALOAD = 0xb1,     ///< load a word from the data of a frame of the transaction
+	FRAMEDATACOPY = 0xb2,     ///< copy the data of a frame of the transaction to memory
+	FRAMEPARAM = 0xb3,        ///< get a parameter of a frame of the transaction
+	HASCLAIM = 0xb4,          ///< check whether the frame transaction proves a claim
 
 	CREATE = 0xf0,            ///< create a new account with associated code
 	CALL,                     ///< message-call into an account

@@ -754,6 +754,7 @@ Please refer to a different document if you are interested in the precise semant
 Opcodes marked with ``-`` do not return a result and all others return exactly one value.
 Opcodes marked with ``F``, ``H``, ``B``, ``C``, ``I``, ``L``, ``P``, ``N``, ``O`` and ``A`` are present since
 Frontier, Homestead, Byzantium, Constantinople, Istanbul, London, Paris, Cancun, Osaka or Amsterdam respectively.
+Opcodes marked with ``X`` are only available in the experimental ``@future`` EVM version.
 
 In the following, ``mem[a...b)`` signifies the bytes of memory starting at position ``a`` up to
 but not including position ``b``, ``storage[p]`` signifies the storage contents at slot ``p``, and
@@ -929,6 +930,21 @@ the ``dup`` and ``swap`` instructions (including ``dupn`` and ``swapn``) as well
 | blobbasefee()           |     | N | current block's blob base fee (EIP-7516 and EIP-4844)           |
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | slotnum()               |     | A | current beacon chain slot number (EIP-7843)                     |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| approve(p, s, a)        | `-` | X | end execution, return data mem[p...(p+s)) and approve the frame |
+|                         |     |   | transaction with scope a (EIP-8141)                             |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| txparam(i)              |     | X | transaction parameter i of the frame transaction (EIP-8141)     |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| framedataload(p, f)     |     | X | data of frame f starting from position p (32 bytes) (EIP-8141)  |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| framedatacopy(t, p, s,  | `-` | X | copy s bytes from data of frame f at position p to mem at       |
+| f)                      |     |   | position t (EIP-8141)                                           |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| frameparam(f, i)        |     | X | parameter i of frame f (EIP-8141)                               |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| hasclaim(v, k, m)       |     | X | 1 if the transaction carries a claim by verifier v for key k    |
+|                         |     |   | and message m, 0 otherwise (EIP-8141)                           |
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | origin()                |     | F | transaction sender                                              |
 +-------------------------+-----+---+-----------------------------------------------------------------+

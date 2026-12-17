@@ -495,6 +495,13 @@ u256 EVMInstructionInterpreter::eval(
 	case Instruction::DUPN:
 	case Instruction::SWAPN:
 		yulAssert(false, "Impossible in strict assembly.");
+	case Instruction::APPROVE:
+	case Instruction::TXPARAM:
+	case Instruction::FRAMEDATALOAD:
+	case Instruction::FRAMEDATACOPY:
+	case Instruction::FRAMEPARAM:
+	case Instruction::HASCLAIM:
+		solUnimplemented("EIP-8141 not yet supported by Yul interpreter.");
 	}
 
 	util::unreachable();

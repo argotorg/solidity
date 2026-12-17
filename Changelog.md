@@ -5,6 +5,7 @@ Important Bugfixes:
 
 Language Features:
 * Yul: `dupn` and `swapn` are reserved identifiers when compiling for the Amsterdam EVM version.
+* Yul: Introduce builtins `approve()`, `txparam()`, `framedataload()`, `framedatacopy()`, `frameparam()` and `hasclaim()` for the frame transaction opcodes of EIP-8141, available in the `@future` EVM version.
 
 Compiler Features:
 * Commandline Interface: Emit a deprecation warning for the `--gas` option.
