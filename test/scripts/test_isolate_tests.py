@@ -77,6 +77,7 @@ class TestExtractDocsCases(unittest.TestCase):
             """,
             """
             // Yul code wrapped in object
+
             {
                 {
                     let y := mul(3, 5)
@@ -85,8 +86,9 @@ class TestExtractDocsCases(unittest.TestCase):
             """,
             """
             // Yul code wrapped in named object
+
             object "Test" {
-                {
+                code {
                     let y := mul(6, 9)
                 }
             }

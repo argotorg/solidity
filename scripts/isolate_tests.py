@@ -54,7 +54,7 @@ def extract_yul_docs_cases(path):
     def wrap_in_object(code):
         for line in code.splitlines():
             line = line.lstrip()
-            if line.startswith("//"):
+            if not line or line.startswith("//"):
                 continue
             if not line.startswith("object") and not line.startswith("{"):
                 return indent(f"{{\n{code.rstrip()}\n}}\n\n", "    ")
