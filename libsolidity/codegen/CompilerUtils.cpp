@@ -872,7 +872,7 @@ void CompilerUtils::convertType(
 					}
 					_context << Instruction::POP << Instruction::POP;
 				};
-				if (typeOnStack.recursive())
+				if (typeOnStack.containsRecursiveType())
 					m_context.callLowLevelFunction(
 						"$convertRecursiveArrayStorageToMemory_" + typeOnStack.identifier() + "_to_" + targetType.identifier(),
 						1,

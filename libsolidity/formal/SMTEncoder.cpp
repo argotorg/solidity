@@ -1622,7 +1622,7 @@ void SMTEncoder::indexOrMemberAssignment(Expression const& _expr, smtutil::Expre
 
 			if (
 				auto const* structType = dynamic_cast<StructType const*>(base.annotation().type);
-				structType && structType->recursive()
+				structType && structType->containsRecursiveType()
 			)
 			{
 				m_unsupportedErrors.warning(
