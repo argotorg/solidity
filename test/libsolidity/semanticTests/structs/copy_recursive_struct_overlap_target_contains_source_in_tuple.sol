@@ -23,7 +23,7 @@ contract C {
 }
 // ----
 // f() -> 11, 2, 22
-// gas irOptimized: 137308
+// gas irOptimized: 137280
 // gas legacy: 143808
 // gas legacyOptimized: 136937
 // gas ssaCFGOptimized: 137348
