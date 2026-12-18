@@ -17,8 +17,10 @@ CMAKE_TARBALL="${CMAKE_FILENAME}.tar.gz"
 CMAKE_DOWNLOAD_DIR="${CMAKE_DOWNLOAD_DIR:-${HOME}/.cache/cmake-download}"
 
 # minimum gcc/clang versions
-GCC_VERSION=13.3.0
-CLANG_VERSION=19.1.1
+GCC_VERSION=13.4.0
+CLANG_VERSION=19.1.7
+GCC_MAJOR="${GCC_VERSION%%.*}"
+CLANG_MAJOR="${CLANG_VERSION%%.*}"
 
 # which compiler version to check in this script
 check_gcc=false
@@ -67,8 +69,11 @@ sudo mv "${CMAKE_FILENAME}" "/opt/cmake-${CMAKE_FULL_VERSION}"
 sudo ln --symbolic "/opt/cmake-${CMAKE_FULL_VERSION}/bin/"* /usr/local/bin/
 echo "-- Installed $(cmake --version)"
 
+echo "-- Installing GCC ${GCC_VERSION}"
+sudo apt-get --quiet=2 install --no-install-recommends "g++-${GCC_MAJOR}"
+
 if [[ "$check_gcc" == true ]]; then
-    installed_gcc_version=$(gcc -dumpfullversion -dumpversion || echo "none")
+    installed_gcc_version=$("${CXX:-c++}" -dumpfullversion -dumpversion || echo "none")
     if [[ "$installed_gcc_version" != "$GCC_VERSION" ]]; then
         echo "Error: installed version of gcc is $installed_gcc_version, expected $GCC_VERSION"
         exit 1
@@ -77,7 +82,9 @@ if [[ "$check_gcc" == true ]]; then
 fi
 
 if [[ "$check_clang" == true ]]; then
-    installed_clang_version=$(clang -dumpfullversion -dumpversion || echo "none")
+    echo "-- Installing Clang ${CLANG_VERSION}"
+    sudo apt-get --quiet=2 install --no-install-recommends "clang-${CLANG_MAJOR}"
+    installed_clang_version=$("${CXX:-c++}" -dumpfullversion -dumpversion || echo "none")
     if [[ "$installed_clang_version" != "$CLANG_VERSION" ]]; then
         echo "Error: installed version of clang is $installed_clang_version, expected $CLANG_VERSION"
         exit 1

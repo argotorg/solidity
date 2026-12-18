@@ -370,10 +370,8 @@ Minimum Compiler Versions
 
 The following C++ compilers and their minimum versions can build the Solidity codebase:
 
-.. Note: Minimum versions for GCC and Clang are based on availability in Ubuntu 24.04.
-
-- `GCC <https://gcc.gnu.org>`_, version 13.3+
-- `Clang <https://clang.llvm.org/>`_, version 19.1.1+
+- `GCC <https://gcc.gnu.org>`_, version 13.4+
+- `Clang <https://clang.llvm.org/>`_, version 19.1.7+
 - `MSVC <https://visualstudio.microsoft.com/vs/>`_, version 2022+
 
 Prerequisites - macOS

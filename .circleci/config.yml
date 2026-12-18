@@ -1108,7 +1108,13 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   b_ubu_min_req:
-    <<: *base_ubuntu2404_large
+    <<: *base_ubuntu2604_large
+    environment:
+      <<: *base_ubuntu2604_large_env
+      CC: gcc-13
+      CXX: g++-13
+      # Boost 1.83 from Ubuntu 26.04 is built with GCC 15 and needs symbols missing from libstdc++ 13.
+      LDFLAGS: -L/usr/lib/gcc/x86_64-linux-gnu/15
     steps:
       - checkout
       - install_and_check_minimum_requirements:
@@ -1120,9 +1126,15 @@ jobs:
       - build
 
   b_ubu_min_req_clang:
-    <<: *base_ubuntu2404_clang_large
+    <<: *base_ubuntu2604_clang_large
     environment:
-      <<: *base_ubuntu2404_clang_large_env
+      <<: *base_ubuntu2604_clang_large_env
+      CC: clang-19
+      CXX: clang++-19
+      # Clang would otherwise use the newest libstdc++ available in the image.
+      CXXFLAGS: --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13
+      # Boost 1.83 from Ubuntu 26.04 is built with GCC 15 and needs symbols missing from libstdc++ 13.
+      LDFLAGS: -L/usr/lib/gcc/x86_64-linux-gnu/15
       MAKEFLAGS: -j 10
     steps:
       - checkout
@@ -1132,10 +1144,10 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   t_ubu_min_req_soltest:
-    <<: *base_ubuntu2404_large
+    <<: *base_ubuntu2604_large
     parallelism: 20
     environment:
-      <<: *base_ubuntu2404_large_env
+      <<: *base_ubuntu2604_large_env
       EVM: << pipeline.parameters.evm-version >>
       OPTIMIZE: 0
     steps:
