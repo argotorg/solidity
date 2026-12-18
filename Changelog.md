@@ -17,6 +17,7 @@ Compiler Features:
 * Yul Optimizer: Shorten the default step sequence of the experimental SSA CFG pipeline, which reduces gas usage and compilation time.
 
 Bugfixes:
+* Isoltest: Allow an empty argument list after `:` in expectation lines (for example `f(), 1 ether: -> FAILURE`).
 * Yul IR Code Generation: Fix missing dirty bits cleanup for unchecked signed integer division.
 * Yul IR Code Generation: Clear dirty upper bits in storage array indices to prevent accessing the wrong element or reverting on a valid index.
 
