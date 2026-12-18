@@ -32,11 +32,11 @@ contract Test {
 }
 // ----
 // test() -> 0x91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c
-// gas irOptimized: 98383
+// gas irOptimized: 98367
 // gas irOptimized code: 6400
-// gas legacy: 98636
+// gas legacy: 98628
 // gas legacy code: 6400
-// gas legacyOptimized: 98374
+// gas legacyOptimized: 98358
 // gas legacyOptimized code: 6400
-// gas ssaCFGOptimized: 98401
+// gas ssaCFGOptimized: 98385
 // gas ssaCFGOptimized code: 6400

@@ -38,7 +38,9 @@
 #include <iostream>
 #include <sstream>
 #include <memory>
+#include <functional>
 #include <map>
+#include <optional>
 #include <utility>
 
 namespace solidity::evmasm
@@ -214,6 +216,14 @@ private:
 	bool m_invalid = false;
 
 	Assembly const* subAssemblyById(SubAssemblyID _subId) const;
+	/// Calls @a _callback for every sub-assembly object whose bytecode is contained in the bytecode of this assembly,
+	/// at any depth, with its position relative to the start of this assembly's bytecode plus @a _offset.
+	/// The objects inside a reported object are visited only if @a _callback returns true for it.
+	/// Can only be called after this assembly was assembled.
+	void forEachSubObjectInBytecode(
+		std::function<bool(LinkerObject const&, size_t)> const& _callback,
+		size_t _offset
+	) const;
 
 	void encodeAllPossibleSubPathsInAssemblyTree(std::vector<SubAssemblyID> _pathFromRoot = {}, std::vector<Assembly*> _assembliesOnPath = {});
 
@@ -264,6 +274,10 @@ protected:
 
 	mutable LinkerObject m_assembledObject;
 	mutable std::vector<size_t> m_tagPositionsInBytecode;
+	/// Positions of the sub-assemblies referenced by this assembly within its bytecode, keyed by their (possibly nested)
+	/// sub-assembly ID. A position can point into the bytecode of another sub-assembly that contains an identical
+	/// copy. Filled during assembly.
+	mutable std::map<SubAssemblyID, size_t> m_subAssemblyPositionsInBytecode;
 
 	langutil::EVMVersion m_evmVersion;
 
