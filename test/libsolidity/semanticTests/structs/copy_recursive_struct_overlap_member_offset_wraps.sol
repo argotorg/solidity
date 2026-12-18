@@ -17,4 +17,4 @@ contract C {
 // gas irOptimized: 77329
 // gas legacy: 81303
 // gas legacyOptimized: 77385
-// gas ssaCFGOptimized: 77370
+// gas ssaCFGOptimized: 77348
