@@ -5,6 +5,7 @@ import re
 import subprocess
 import unittest
 from functools import cache
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
 import jsonschema
@@ -173,8 +174,20 @@ def extract_names_referenced_by_pointer_expression(expression):
     return (referenced_variable_names, referenced_region_names)
 
 
+REGION_EXPRESSION_FIELDS = {
+    "stack": ("slot", "offset", "length"),
+    "memory": ("offset", "length"),
+    "storage": ("slot", "offset", "length"),
+    "calldata": ("offset", "length"),
+    "returndata": ("offset", "length"),
+    "transient": ("slot", "offset", "length"),
+    "code": ("offset", "length"),
+    "virtual": ("expression", "offset", "length"),
+}
+
+
 POINTER_FIELDS = {
-    "location": {"location", "name", "slot", "offset", "length"},
+    "location": {"location", "name"},
     "group": {"group"},
     "list": {"list"},
     "if": {"if", "then", "else"},
@@ -188,7 +201,12 @@ def pointer_variant(pointer):
     variants = set(pointer) & set(POINTER_FIELDS)
     assert len(variants) == 1, f"Unhandled pointer variant: {pointer}"
     variant = variants.pop()
-    assert set(pointer) <= POINTER_FIELDS[variant], f"Unhandled fields in {pointer}"
+    fields = POINTER_FIELDS[variant]
+    if variant == "location":
+        location = pointer["location"]
+        assert location in REGION_EXPRESSION_FIELDS, f"Unhandled region location: {location}"
+        fields = fields | set(REGION_EXPRESSION_FIELDS[location])
+    assert set(pointer) <= fields, f"Unhandled fields in {pointer}"
     if variant == "list":
         assert set(pointer["list"]) == {"count", "each", "is"}
     return variant
@@ -259,6 +277,8 @@ def extract_defined_region_names(pointer, templates, expanding=frozenset(), rena
 @cache
 def ethdebug_schema_repository():
     repository = schema_helpers.ethdebug_schema_repository(schema_helpers.ethdebug_schema_dir())
+    region_schema = repository["schema:ethdebug/format/pointer/region"].contents
+    assert set(REGION_EXPRESSION_FIELDS) == set(region_schema["$defs"]["Location"]["enum"])
     with open(TEST_DIR / "known_schema_fields.json", encoding="utf8") as file:
         expected_fields = json.load(file)
     fields = schema_helpers.type_and_pointer_schema_fields(repository)
@@ -291,14 +311,15 @@ class EthdebugTestCase(unittest.TestCase):
         `list`, and every region a lookup or `~read` refers to is named in the pointer.
         """
 
-        def check_expression(expression):
+        def check_expression(expression, local_names=frozenset()):
             (referenced_variables, referenced_regions) = extract_names_referenced_by_pointer_expression(expression)
-            self.assertLessEqual(referenced_variables, bound_variables, f"Unbound variable in {expression}")
+            self.assertLessEqual(referenced_variables, bound_variables | local_names, f"Unbound variable in {expression}")
             self.assertLessEqual(referenced_regions, defined_region_names | {"~this"}, f"Unknown region in {expression}")
+            return referenced_variables
 
         variant = pointer_variant(pointer)
         if variant == "location":
-            for key in ("slot", "offset", "length"):
+            for key in REGION_EXPRESSION_FIELDS[pointer["location"]]:
                 if key in pointer:
                     check_expression(pointer[key])
         elif variant == "group":
@@ -313,9 +334,17 @@ class EthdebugTestCase(unittest.TestCase):
             if "else" in pointer:
                 self.assertPointerIsClosed(pointer["else"], bound_variables, defined_region_names)
         elif variant == "define":
-            for expression in pointer["define"].values():
-                check_expression(expression)
-            self.assertPointerIsClosed(pointer["in"], bound_variables | set(pointer["define"]), defined_region_names)
+            names = set(pointer["define"])
+            dependencies = {}
+            for (name, expression) in pointer["define"].items():
+                # A self-reference uses the enclosing binding, not this definition.
+                siblings = names - {name}
+                dependencies[name] = check_expression(expression, siblings) & siblings
+            try:
+                TopologicalSorter(dependencies).prepare()
+            except CycleError as error:
+                self.fail(f"Cyclic define dependencies: {' -> '.join(error.args[1])}")
+            self.assertPointerIsClosed(pointer["in"], bound_variables | names, defined_region_names)
         elif variant == "templates":
             self.assertPointerIsClosed(pointer["in"], bound_variables, defined_region_names)
         else:
