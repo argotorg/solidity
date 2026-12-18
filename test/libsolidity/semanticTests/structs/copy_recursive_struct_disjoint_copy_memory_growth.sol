@@ -94,7 +94,7 @@ contract C {
 // gas irOptimized: 302090
 // gas legacy: 310992
 // gas legacyOptimized: 302477
-// gas ssaCFGOptimized: 301868
+// gas ssaCFGOptimized: 301840
 // copyFlat() -> 0, 8
 // gas irOptimized: 299341
 // gas legacy: 309978
@@ -104,14 +104,14 @@ contract C {
 // gas irOptimized: 117651
 // gas legacy: 138027
 // gas legacyOptimized: 118629
-// gas ssaCFGOptimized: 117513
+// gas ssaCFGOptimized: 117009
 // copyViaPointer() -> 0, 8
 // gas irOptimized: 106208
 // gas legacy: 116142
 // gas legacyOptimized: 106783
-// gas ssaCFGOptimized: 106138
+// gas ssaCFGOptimized: 105886
 // copyTargetContainsSource() -> 0, 42
 // gas irOptimized: 148800
 // gas legacy: 166694
 // gas legacyOptimized: 149476
-// gas ssaCFGOptimized: 148844
+// gas ssaCFGOptimized: 148620
