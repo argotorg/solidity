@@ -7,10 +7,6 @@
 #     - ems: Emscripten
 version: 2.1
 parameters:
-  ubuntu-2404-docker-image:
-    type: string
-    # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2404-8
-    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:2a8487a3f031000004dda3f16ac82115dd29f91b2dc91ff4f47cd6156ce5786c"
   ubuntu-2604-docker-image:
     type: string
     # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2604-1
@@ -19,10 +15,6 @@ parameters:
     type: string
     # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2604.arm-1
     default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:67e57f94ebd2bfcae2dc0674b55dea0a8fad7d1cf211dd70ef7f2b4e38758da7"
-  ubuntu-2404-clang-docker-image:
-    type: string
-    # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2404.clang-10
-    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:6cc6a569ae3d8bda8a7a18296b8713d853d2702cb6ef5c6618d9020937c2cf48"
   ubuntu-2604-clang-docker-image:
     type: string
     # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2604.clang-1
@@ -540,14 +532,6 @@ defaults:
         MAKEFLAGS: -j8
         CPUs: 8
 
-  - base_ubuntu2404: &base_ubuntu2404
-      docker:
-        - image: << pipeline.parameters.ubuntu-2404-docker-image >>
-      environment: &base_ubuntu2404_env
-        TERM: xterm
-        MAKEFLAGS: -j 3
-        CPUs: 3
-
   - base_ubuntu2604: &base_ubuntu2604
       docker:
         - image: << pipeline.parameters.ubuntu-2604-docker-image >>
@@ -555,24 +539,6 @@ defaults:
         TERM: xterm
         MAKEFLAGS: -j 3
         CPUs: 3
-
-  - base_ubuntu2404_clang: &base_ubuntu2404_clang
-      docker:
-        - image: << pipeline.parameters.ubuntu-2404-clang-docker-image >>
-      environment: &base_ubuntu2404_clang_env
-        TERM: xterm
-        CC: clang
-        CXX: clang++
-        MAKEFLAGS: -j 3
-        CPUs: 3
-
-  - base_ubuntu2404_clang_large: &base_ubuntu2404_clang_large
-      <<: *base_ubuntu2404_clang
-      resource_class: large
-      environment: &base_ubuntu2404_clang_large_env
-        <<: *base_ubuntu2404_clang_env
-        MAKEFLAGS: -j 5
-        CPUs: 5
 
   - base_ubuntu2604_clang: &base_ubuntu2604_clang
       docker:
@@ -599,14 +565,6 @@ defaults:
         <<: *base_ubuntu2604_env
         MAKEFLAGS: -j 2
         CPUs: 2
-
-  - base_ubuntu2404_large: &base_ubuntu2404_large
-      <<: *base_ubuntu2404
-      resource_class: large
-      environment: &base_ubuntu2404_large_env
-        <<: *base_ubuntu2404_env
-        MAKEFLAGS: -j 5
-        CPUs: 5
 
   - base_ubuntu2604_large: &base_ubuntu2604_large
       <<: *base_ubuntu2604
@@ -1108,7 +1066,13 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   b_ubu_min_req:
-    <<: *base_ubuntu2404_large
+    <<: *base_ubuntu2604_large
+    environment:
+      <<: *base_ubuntu2604_large_env
+      CC: gcc-13
+      CXX: g++-13
+      # Boost 1.83 from Ubuntu 26.04 is built with GCC 15 and needs symbols missing from libstdc++ 13.
+      LDFLAGS: -L/usr/lib/gcc/x86_64-linux-gnu/15
     steps:
       - checkout
       - install_and_check_minimum_requirements:
@@ -1120,9 +1084,15 @@ jobs:
       - build
 
   b_ubu_min_req_clang:
-    <<: *base_ubuntu2404_clang_large
+    <<: *base_ubuntu2604_clang_large
     environment:
-      <<: *base_ubuntu2404_clang_large_env
+      <<: *base_ubuntu2604_clang_large_env
+      CC: clang-19
+      CXX: clang++-19
+      # Clang would otherwise use the newest libstdc++ available in the image.
+      CXXFLAGS: --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13
+      # Boost 1.83 from Ubuntu 26.04 is built with GCC 15 and needs symbols missing from libstdc++ 13.
+      LDFLAGS: -L/usr/lib/gcc/x86_64-linux-gnu/15
       MAKEFLAGS: -j 10
     steps:
       - checkout
@@ -1132,10 +1102,10 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   t_ubu_min_req_soltest:
-    <<: *base_ubuntu2404_large
+    <<: *base_ubuntu2604_large
     parallelism: 20
     environment:
-      <<: *base_ubuntu2404_large_env
+      <<: *base_ubuntu2604_large_env
       EVM: << pipeline.parameters.evm-version >>
       OPTIMIZE: 0
     steps:
