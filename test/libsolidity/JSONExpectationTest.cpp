@@ -149,7 +149,14 @@ JSONExpectationTest::Expectation JSONExpectationTest::parsePathPart(std::string_
 	auto const pipePos = _pathPart.find(" | ");
 	if (pipePos != std::string_view::npos)
 	{
-		result.filter = std::string(_pathPart.substr(pipePos + 3));
+		std::string_view const filter = _pathPart.substr(pipePos + 3);
+		if (
+			filter.empty() ||
+			(filter.front() >= '0' && filter.front() <= '9') ||
+			filter.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789") != std::string_view::npos
+		)
+			BOOST_THROW_EXCEPTION(std::runtime_error("Expected a filter identifier: "s.append(filter)));
+		result.filter = filter;
 		_pathPart = _pathPart.substr(0, pipePos);
 	}
 
@@ -213,6 +220,65 @@ std::optional<Json> JSONExpectationTest::resolvePath(Json const& _json, std::str
 	return _json.at(ptr);
 }
 
+std::optional<Json> JSONExpectationTest::resolveOutputPath(std::string_view _path) const
+{
+	auto const parts = splitPath(_path);
+	auto const output = fetchOutput(parts.qualifiedContract, parts.outputName);
+	return output.has_value() ? resolvePath(*output, parts.jsonPath) : std::nullopt;
+}
+
+namespace
+{
+
+bool compareOutputPaths(
+	std::string_view _leftPath,
+	std::optional<Json> const& _left,
+	std::string_view _rightPath,
+	std::optional<Json> const& _right,
+	std::ostream& _stream,
+	std::string const& _linePrefix
+)
+{
+	if (_left.has_value() && _right.has_value() && *_left == *_right)
+		return true;
+
+	_stream << _linePrefix << "Expected " << _leftPath << " to match " << _rightPath << ".\n";
+	if (!_left.has_value() || !_right.has_value())
+	{
+		if (!_left.has_value())
+			_stream << _linePrefix << "Missing path: " << _leftPath << '\n';
+		if (!_right.has_value())
+			_stream << _linePrefix << "Missing path: " << _rightPath << '\n';
+	}
+	else
+		printPrefixed(_stream, jsonPrint(Json::diff(*_right, *_left), {JsonFormat::Pretty, 4}) + '\n', _linePrefix);
+	return false;
+}
+
+}
+
+bool JSONExpectationTest::checkSameAs(
+	Expectation const& _expectation,
+	std::ostream& _stream,
+	std::string const& _linePrefix
+) const
+{
+	if (!_expectation.value.is_string())
+		BOOST_THROW_EXCEPTION(std::runtime_error("'sameAs' expects an output path."));
+	auto const& otherPath = _expectation.value.get_ref<std::string const&>();
+	if (otherPath.empty() || otherPath == _expectation.fullPath || otherPath.contains(" | "))
+		BOOST_THROW_EXCEPTION(std::runtime_error("'sameAs' expects a different output path without a filter."));
+
+	return compareOutputPaths(
+		_expectation.fullPath,
+		resolveOutputPath(_expectation.fullPath),
+		otherPath,
+		resolveOutputPath(otherPath),
+		_stream,
+		_linePrefix
+	);
+}
+
 Json JSONExpectationTest::applyFilter(Json const& _json, std::string_view _filter) const
 {
 	if (_filter == "length")
@@ -249,26 +315,34 @@ std::string JSONExpectationTest::formatPathPrefix(Expectation const& _exp)
 	return _exp.filter.empty() ? _exp.fullPath : _exp.fullPath + " | " + _exp.filter;
 }
 
-std::string JSONExpectationTest::formatValueAs(Json const& _value) const
+namespace
 {
+
+std::string formatStructuredExpectation(std::string const& _prefix, Json const& _value)
+{
+	static constexpr size_t maximumInlineValueWidth = 100;
+	std::string const compact = jsonCompactPrint(_value);
+	if (compact.size() > maximumInlineValueWidth)
+		return _prefix + " " + jsonPrint(_value, {JsonFormat::Pretty, 4});
+	return _prefix + " " + compact;
+}
+
+}
+
+std::string JSONExpectationTest::formatExpectation(Expectation const& _expectation, Json const& _value) const
+{
+	std::string const prefix = formatPathPrefix(_expectation) + ":";
+	if (_value.is_structured())
+		return formatStructuredExpectation(prefix, _value);
 	if (_value.is_string())
 	{
 		auto const& content = _value.get_ref<std::string const&>();
 		Json probe;
 		if (jsonParseStrict(content, probe))
-			return _value.dump();
-		return content;
+			return prefix + " " + _value.dump();
+		return prefix + " " + content;
 	}
-	if (_value.is_object() || _value.is_array())
-	{
-		bool const hasNested = std::any_of(_value.begin(), _value.end(), [](Json const& _el) {
-			return _el.is_structured();
-		});
-		return hasNested
-			? jsonPrint(_value, {JsonFormat::Pretty, 4})
-			: jsonCompactPrint(_value);
-	}
-	return _value.dump();
+	return prefix + " " + _value.dump();
 }
 
 void JSONExpectationTest::applyPlaceholders(Json const& _expected, Json& _obtained) const
@@ -300,6 +374,9 @@ TestCase::TestResult JSONExpectationTest::run(std::ostream& _stream, std::string
 	}
 
 	bool const allMatch = std::ranges::all_of(m_expectations, [&](Expectation const& _expectation) {
+		if (_expectation.filter == "sameAs")
+			return checkSameAs(_expectation, _stream, _linePrefix);
+
 		auto const parts = splitPath(_expectation.fullPath);
 		auto const isExpected = [&](std::string_view _sentinel) {
 			return _expectation.value.is_string() && _expectation.value.get<std::string>() == _sentinel;
@@ -351,8 +428,8 @@ std::string JSONExpectationTest::formatExpectations(std::vector<Expectation> con
 	std::string output;
 	for (auto const& exp: _expectations)
 	{
-		std::string const formatted = formatValueAs(exp.value);
-		output += formatPathPrefix(exp) + ": " + formatted;
+		std::string const formatted = formatExpectation(exp, exp.value);
+		output += formatted;
 		if (formatted.empty() || formatted.back() != '\n')
 			output += '\n';
 	}
@@ -363,6 +440,12 @@ void JSONExpectationTest::printUpdatedExpectations(std::ostream& _stream, std::s
 {
 	for (auto const& exp: m_expectations)
 	{
+		if (exp.filter == "sameAs")
+		{
+			printPrefixed(_stream, formatExpectation(exp, exp.value), _linePrefix);
+			continue;
+		}
+
 		auto const parts = splitPath(exp.fullPath);
 		std::string const pathPrefix = formatPathPrefix(exp);
 
@@ -385,7 +468,6 @@ void JSONExpectationTest::printUpdatedExpectations(std::ostream& _stream, std::s
 			value = applyFilter(value, exp.filter);
 		applyPlaceholders(exp.value, value);
 
-		std::string const formatted = formatValueAs(value);
-		printPrefixed(_stream, pathPrefix + ": " + formatted, _linePrefix);
+		printPrefixed(_stream, formatExpectation(exp, value), _linePrefix);
 	}
 }
