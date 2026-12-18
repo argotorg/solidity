@@ -73,6 +73,110 @@ differences, for example, functions may be inlined, combined, or rewritten to el
 redundancies, etc. (compare the output between the flags ``--ir`` and
 ``--optimize --ir-optimized``).
 
+.. _optimizer-side-effects:
+
+Side Effects Not Preserved by the Optimizer
+===========================================
+
+The optimizer does not preserve every effect of the original code. The effects listed
+below are **not guaranteed** to be preserved: they may differ between optimized and
+non-optimized bytecode, and a difference in any of them is not, by itself, a compiler
+bug. They are consequences of treating the code as a program that computes values and
+modifies state, rather than as a fixed sequence of EVM instructions. Preserving these
+implementation details would rule out many optimizations.
+
+See `issue #16513 <https://github.com/argotorg/solidity/issues/16513>`_ for the
+motivation and discussion.
+
+- **Gas usage.** For the purpose of choosing transformations, the optimizer assumes
+  that an unlimited amount of gas is available and treats gas consumption as a cost to
+  be minimized, not as an observable effect.
+  The amount of gas consumed by a call can therefore differ, as can the value returned
+  by ``gasleft()``. In particular, an optimization may remove a revert that would have
+  been caused by running out of gas. Preserving gas usage exactly would prevent nearly
+  all optimizations, because almost every transformation changes the number of
+  instructions executed.
+
+- **Bytecode size.** The size of the creation and deployed bytecode is not preserved;
+  it may differ from the size of the non-optimized bytecode. Code size is one of the
+  main optimization targets (see :ref:`optimizer-parameter-runs`), so it is a result
+  of optimization rather than an invariant. Inline assembly that reads ``codesize()``
+  observes the size of the optimized bytecode.
+
+- **Stack usage.** The number of items on the EVM stack at a given point in the code
+  is not preserved. The optimizer may remove values that are never used, reorder
+  computations, and rematerialize expressions. Stack layout is an internal detail of
+  code generation, not part of the contract's behavior.
+
+- **Warm and cold storage slots.** Since `EIP-2929 <https://eips.ethereum.org/EIPS/eip-2929>`_,
+  the first access to a storage slot in a transaction is more expensive than later
+  accesses. The optimizer may remove a storage read whose value is unused, which also
+  removes the side effect of warming the slot, so the slot may remain cold for the
+  rest of the transaction. Warm/cold status is not modeled as an effect that a
+  storage access must preserve. See
+  `issue #16445 <https://github.com/argotorg/solidity/issues/16445>`_ for an example.
+
+- **Memory expansion.** The optimizer may remove memory reads and writes that have no
+  effect on the values the program uses. This changes when and how much memory is
+  expanded, so the value of the ``MSIZE`` opcode (``msize()`` in inline assembly) and
+  the memory expansion cost are not preserved. Memory contents are an implementation
+  detail; only values that the program actually reads through the language are
+  relevant.
+
+- **Code offsets.** Optimizations change the order and number of instructions and can
+  move the data section and metadata within the bytecode. The offset of any
+  instruction, data item, or metadata within the bytecode is therefore not preserved,
+  and neither is the ``PC`` value associated with a given instruction. Inline assembly
+  that copies the contract's own code or data from fixed offsets (for example,
+  ``codecopy()``, or ``extcodecopy()`` on the contract's address) cannot rely on a
+  fixed layout.
+
+- **Unused data and assembly in the bytecode.** The optimizer removes code and data
+  that are never used, including unused inline assembly. Their presence in the
+  bytecode is therefore not guaranteed. Removing unused definitions is one of the
+  basic optimizations performed by the :ref:`unused pruner <unused-pruner>`.
+
+- **Unused data in memory.** The optimizer may remove writes to memory whose values
+  are never read. The contents of memory at a given point, and the amount of memory
+  that has been touched, are therefore not guaranteed. This is observable by inline
+  assembly that reads memory directly.
+
+- **Ineffective state modifications.** State-modifying code that has no effect on the
+  resulting state may be removed. For example, an ``SSTORE`` that writes the value
+  that is already stored may be eliminated. Such an operation can still be observed
+  at the EVM level: it reverts if executed in a static context, for example inside a
+  ``STATICCALL``. The optimizer does not model this restriction as an effect of the
+  store, so optimized code may succeed where non-optimized code would revert.
+
+.. _optimizer-unspecified-behavior:
+
+Unspecified Behavior
+--------------------
+
+Some behavior is not specified by the language itself. It is not guaranteed even
+without the optimizer, and the optimizer can make differences in it more visible.
+These aspects are listed separately because they are not guaranteed for a different
+reason: the effects above are intentionally not preserved by the optimizer, while
+these behaviors are not defined by the language in the first place, with or without
+optimization.
+
+- **Order of evaluation within a single statement.** The order in which the
+  subexpressions of an expression are evaluated, including the components of a tuple
+  assignment, is not specified. Only the order of statements and the short-circuiting
+  of the boolean operators ``&&`` and ``||`` are guaranteed. See
+  :ref:`order-of-evaluation`. The optimizer may reorder expressions, so code that
+  relies on a particular evaluation order is not supported.
+
+- **Revert reason.** If execution reverts, the reason is not guaranteed to be the same
+  in optimized and non-optimized code. For example, a failed external call may revert
+  because not enough data was returned, or because an explicit check found that the
+  target contract does not exist. Which of these conditions causes the revert may
+  differ.
+
+.. note::
+
+    The lists above are not exhaustive and may be extended in the future.
+
 .. _optimizer-parameter-runs:
 
 Optimizer Parameter Runs
