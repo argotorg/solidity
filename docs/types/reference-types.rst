@@ -38,12 +38,16 @@ non-persistent area where function arguments are stored, and behaves mostly like
     allocate such types.
 
 .. note::
-    Arrays and structs with ``calldata`` location declared in a function body
+    Arrays and structs with ``storage`` or ``calldata`` location declared in a function body
     or as its return parameters must be assigned before being used or returned.
     There are certain cases in which non-trivial control flow is used and the compiler
     can't properly detect the initialization.
     A common workaround in such cases is to assign the affected variable to itself before
     the correct initialization takes place.
+
+.. warning::
+    The self assignment workaround is deprecated for storage pointers and will be removed
+    in a future breaking release.
 
 .. note::
     Prior to version 0.6.9 data location for reference-type arguments was limited to
