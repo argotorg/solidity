@@ -14,5 +14,4 @@ contract C {
     }
 }
 // ----
-// Copy runs out of gas: without the struct own span check the overlap scan loops on a wrapped length.
 // f() -> FAILURE
