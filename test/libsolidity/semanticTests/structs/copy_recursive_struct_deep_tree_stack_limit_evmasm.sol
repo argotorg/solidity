@@ -22,10 +22,10 @@ contract C {
 // compileViaYul: false
 // ----
 // f(uint256): 36 -> 7
-// gas legacy: 839505
+// gas legacy: 838558
 // gas legacyOptimized: 793598
 // f(uint256): 37 -> 7
-// gas legacy: 845292
+// gas legacy: 844319
 // gas legacyOptimized: 798140
 // f(uint256): 92 -> FAILURE
 // f(uint256): 93 -> FAILURE
