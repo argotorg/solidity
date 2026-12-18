@@ -93,11 +93,14 @@ void UnusedPruner::operator()(Block& _block)
 					statement = Block{std::move(varDecl.debugData), {}};
 				}
 				else if (varDecl.variables.size() == 1 && discardFunctionHandle)
+				{
+					++m_references[*discardFunctionHandle];
 					statement = ExpressionStatement{varDecl.debugData, FunctionCall{
 						varDecl.debugData,
 						BuiltinName{varDecl.debugData, *discardFunctionHandle},
 						{*std::move(varDecl.value)}
 					}};
+				}
 			}
 		}
 		else if (std::holds_alternative<ExpressionStatement>(statement))
@@ -126,19 +129,19 @@ void UnusedPruner::runUntilStabilised(
 	std::set<YulName> const& _externallyUsedFunctions
 )
 {
-	while (true)
+	UnusedPruner pruner(
+		_dialect,
+		_ast,
+		_allowMSizeOptimization,
+		_functionSideEffects,
+		_externallyUsedFunctions
+	);
+	do
 	{
-		UnusedPruner pruner(
-			_dialect,
-			_ast,
-			_allowMSizeOptimization,
-			_functionSideEffects,
-			_externallyUsedFunctions
-		);
+		pruner.m_shouldRunAgain = false;
 		pruner(_ast);
-		if (!pruner.shouldRunAgain())
-			return;
 	}
+	while (pruner.m_shouldRunAgain);
 }
 
 void UnusedPruner::runUntilStabilisedOnFullAST(
@@ -155,16 +158,18 @@ void UnusedPruner::runUntilStabilisedOnFullAST(
 
 bool UnusedPruner::used(YulName _name) const
 {
-	return m_references.count(_name) && m_references.at(_name) > 0;
+	auto const it = m_references.find(_name);
+	return it != m_references.end() && it->second > 0;
 }
 
 void UnusedPruner::subtractReferences(std::map<FunctionHandle, size_t> const& _subtrahend)
 {
-	for (auto const& ref: _subtrahend)
+	for (auto const& [name, count]: _subtrahend)
 	{
-		assertThrow(m_references.count(ref.first), OptimizerException, "");
-		assertThrow(m_references.at(ref.first) >= ref.second, OptimizerException, "");
-		m_references[ref.first] -= ref.second;
+		auto const it = m_references.find(name);
+		yulAssert(it != m_references.end(), "UnusedPruner: Unknown reference encountered");
+		yulAssert(it->second >= count, "UnusedPruner: Error in reference counting");
+		it->second -= count;
 		m_shouldRunAgain = true;
 	}
 }
