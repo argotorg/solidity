@@ -1344,7 +1344,9 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 					m_context << Instruction::ISZERO << Instruction::ISZERO;
 					AssemblyItem successBranchTag = m_context.appendConditionalJump();
 
-					auto const* errorDefinition = dynamic_cast<ErrorDefinition const*>(ASTNode::referencedDeclaration(errorConstructorCall->expression()));
+					auto const* errorDefinition = dynamic_cast<ErrorDefinition const*>(
+						ASTNode::referencedDeclaration(*resolveOuterUnaryTuples(&errorConstructorCall->expression()))
+					);
 					solAssert(errorDefinition && errorDefinition->functionType(true));
 					utils().revertWithError(
 						errorDefinition->functionType(true)->externalSignature(),

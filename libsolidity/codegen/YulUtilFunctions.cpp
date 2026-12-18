@@ -23,6 +23,7 @@
 
 #include <libsolidity/codegen/MultiUseYulFunctionCollector.h>
 #include <libsolidity/ast/AST.h>
+#include <libsolidity/ast/ASTUtils.h>
 #include <libsolidity/codegen/CompilerUtils.h>
 #include <libsolidity/codegen/ir/IRVariable.h>
 
@@ -329,7 +330,9 @@ std::string YulUtilFunctions::requireOrAssertFunction(bool _assert, Type const* 
 
 std::string YulUtilFunctions::requireWithErrorFunction(FunctionCall const& errorConstructorCall)
 {
-	ErrorDefinition const* errorDefinition = dynamic_cast<ErrorDefinition const*>(ASTNode::referencedDeclaration(errorConstructorCall.expression()));
+	ErrorDefinition const* errorDefinition = dynamic_cast<ErrorDefinition const*>(
+		ASTNode::referencedDeclaration(*resolveOuterUnaryTuples(&errorConstructorCall.expression()))
+	);
 	solAssert(errorDefinition);
 
 	std::string const errorSignature = errorDefinition->functionType(true)->externalSignature();

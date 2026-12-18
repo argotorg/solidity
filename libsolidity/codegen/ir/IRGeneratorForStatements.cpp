@@ -810,7 +810,9 @@ bool IRGeneratorForStatements::visit(UnaryOperation const& _unaryOperation)
 
 void IRGeneratorForStatements::endVisit(RevertStatement const& _revertStatement)
 {
-	ErrorDefinition const* error = dynamic_cast<ErrorDefinition const*>(ASTNode::referencedDeclaration(_revertStatement.errorCall().expression()));
+	ErrorDefinition const* error = dynamic_cast<ErrorDefinition const*>(
+		ASTNode::referencedDeclaration(*resolveOuterUnaryTuples(&_revertStatement.errorCall().expression()))
+	);
 	solAssert(error);
 	revertWithError(
 		error->functionType(true)->externalSignature(),
