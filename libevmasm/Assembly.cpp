@@ -47,6 +47,7 @@
 #include <fstream>
 #include <limits>
 #include <iterator>
+#include <set>
 #include <stack>
 
 using namespace solidity;
@@ -1095,8 +1096,17 @@ LinkerObject const& Assembly::assembleLegacy() const
 		}
 
 	unsigned bytesRequiredIncludingData = bytesRequiredForCode + 1 + static_cast<unsigned>(m_auxiliaryData.size());
-	for (auto const& sub: m_subs)
-		bytesRequiredIncludingData += static_cast<unsigned>(sub->assemble().bytecode.size());
+	// Count the subassemblies that are actually appended. These are the referenced ones, which can be nested
+	// and are not always in m_subs. Identical ones are appended only once.
+	std::set<LinkerObject> appendedSubObjects;
+	for (AssemblyItem const& item: m_items)
+		if (item.type() == PushSub)
+		{
+			solAssert(item.data() <= std::numeric_limits<SubAssemblyID::ValueType>::max());
+			LinkerObject const& subObject = subAssemblyById(SubAssemblyID{item.data()})->assemble();
+			if (appendedSubObjects.insert(subObject).second)
+				bytesRequiredIncludingData += static_cast<unsigned>(subObject.bytecode.size());
+		}
 
 	unsigned bytesPerDataRef = numberEncodingSize(bytesRequiredIncludingData);
 	ret.bytecode.reserve(bytesRequiredIncludingData);
@@ -1250,20 +1260,19 @@ LinkerObject const& Assembly::assembleLegacy() const
 	for (auto const& [subIdPath, bytecodeOffset]: subRefs)
 	{
 		LinkerObject subObject = subAssemblyById(subIdPath)->assemble();
-		bytesRef r(ret.bytecode.data() + bytecodeOffset, bytesPerDataRef);
-
 		// In order for de-duplication to kick in, not only must the bytecode be identical, but
 		// link and immutables references as well.
-		if (size_t* subAssemblyOffset = util::valueOrNullptr(subAssemblyOffsets, subObject))
-			toBigEndian(*subAssemblyOffset, r);
-		else
+		if (!subAssemblyOffsets.count(subObject))
 		{
-			toBigEndian(ret.bytecode.size(), r);
 			subAssemblyOffsets[subObject] = ret.bytecode.size();
 			ret.bytecode += subObject.bytecode;
 		}
+		size_t const subAssemblyOffset = subAssemblyOffsets.at(subObject);
+		solAssert(numberEncodingSize(subAssemblyOffset) <= bytesPerDataRef, "Sub assembly offset too large for reserved space.");
+		bytesRef r(ret.bytecode.data() + bytecodeOffset, bytesPerDataRef);
+		toBigEndian(subAssemblyOffset, r);
 		for (auto const& ref: subObject.linkReferences)
-			ret.linkReferences[ref.first + subAssemblyOffsets[subObject]] = ref.second;
+			ret.linkReferences[ref.first + subAssemblyOffset] = ref.second;
 	}
 	for (auto const& i: tagRefs)
 	{
@@ -1306,6 +1315,7 @@ LinkerObject const& Assembly::assembleLegacy() const
 			continue;
 		for (auto ref = references.first; ref != references.second; ++ref)
 		{
+			solAssert(numberEncodingSize(ret.bytecode.size()) <= bytesPerDataRef, "Data offset too large for reserved space.");
 			bytesRef r(ret.bytecode.data() + ref->second, bytesPerDataRef);
 			toBigEndian(ret.bytecode.size(), r);
 		}
@@ -1316,6 +1326,7 @@ LinkerObject const& Assembly::assembleLegacy() const
 
 	for (unsigned pos: sizeRefs)
 	{
+		solAssert(numberEncodingSize(ret.bytecode.size()) <= bytesPerDataRef, "Program size too large for reserved space.");
 		bytesRef r(ret.bytecode.data() + pos, bytesPerDataRef);
 		toBigEndian(ret.bytecode.size(), r);
 	}
