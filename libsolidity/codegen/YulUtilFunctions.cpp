@@ -2037,7 +2037,7 @@ std::string YulUtilFunctions::copyArrayToStorageDefinition(
 {
 	Whiskers templ(R"(
 		function <functionName>(slot, value<?isFromDynamicCalldata>, len</isFromDynamicCalldata>) {
-			<?fromStorage> if eq(slot, value) { leave } </fromStorage>
+			<?skipSelfCopy> if eq(slot, value) { leave } </skipSelfCopy>
 			let length := <arrayLength>(value<?isFromDynamicCalldata>, len</isFromDynamicCalldata>)
 
 			<resizeArray>(slot, length)
@@ -2078,6 +2078,11 @@ std::string YulUtilFunctions::copyArrayToStorageDefinition(
 	bool fromCalldata = _fromType.dataStoredIn(DataLocation::CallData);
 	templ("isFromDynamicCalldata", _fromType.isDynamicallySized() && fromCalldata);
 	templ("fromStorage", _fromType.dataStoredIn(DataLocation::Storage));
+	templ(
+		"skipSelfCopy",
+		_fromType.dataStoredIn(DataLocation::Storage) &&
+		_fromType.isDynamicallySized() == _toType.isDynamicallySized()
+	);
 	bool fromMemory = _fromType.dataStoredIn(DataLocation::Memory);
 	templ("fromMemory", fromMemory);
 	templ("fromCalldata", fromCalldata);
