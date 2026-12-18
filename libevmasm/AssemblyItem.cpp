@@ -124,7 +124,7 @@ void AssemblyItem::setPushTagSubIdAndTag(SubAssemblyID _subId, size_t _tag)
 	setData(data);
 }
 
-size_t AssemblyItem::bytesRequired(size_t _addressLength, langutil::EVMVersion _evmVersion, Precision _precision) const
+size_t AssemblyItem::bytesRequired(AddressLengths _addressLengths, langutil::EVMVersion _evmVersion, Precision _precision) const
 {
 	switch (m_type)
 	{
@@ -139,9 +139,10 @@ size_t AssemblyItem::bytesRequired(size_t _addressLength, langutil::EVMVersion _
 	case PushProgramSize:
 		return 1 + 4; // worst case: a 16MB program
 	case PushTag:
+		return 1 + _addressLengths.tag;
 	case PushData:
 	case PushSub:
-		return 1 + _addressLength;
+		return 1 + _addressLengths.dataRef;
 	case PushLibraryAddress:
 	case PushDeployTimeAddress:
 		return 1 + 20;

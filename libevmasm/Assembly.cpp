@@ -121,18 +121,18 @@ AssemblyItem const& Assembly::append(AssemblyItem _i)
 	return m_items.back();
 }
 
-unsigned Assembly::codeSize(unsigned subTagSize) const
+size_t Assembly::codeSize(size_t subTagSize, size_t dataRefSize) const
 {
-	for (unsigned tagSize = subTagSize; true; ++tagSize)
+	for (size_t tagSize = subTagSize; true; ++tagSize)
 	{
 		size_t ret = 1;
 		for (auto const& i: m_data)
 			ret += i.second.size();
 
 		for (AssemblyItem const& i: m_items)
-			ret += i.bytesRequired(tagSize, m_evmVersion, Precision::Precise);
+			ret += i.bytesRequired({.tag = tagSize, .dataRef = dataRefSize}, m_evmVersion, Precision::Precise);
 		if (numberEncodingSize(ret) <= tagSize)
-			return static_cast<unsigned>(ret);
+			return ret;
 	}
 }
 
@@ -1079,8 +1079,33 @@ LinkerObject const& Assembly::assembleLegacy() const
 			"Cannot push and assign immutables in the same assembly subroutine."
 		);
 
-	unsigned bytesRequiredForCode = codeSize(static_cast<unsigned>(subTagSize));
 	m_tagPositionsInBytecode = std::vector<size_t>(m_usedTags, std::numeric_limits<size_t>::max());
+
+	// Count the subassemblies that are actually appended. These are the referenced ones, which can be nested
+	// and are not always in m_subs. Identical ones are appended only once.
+	std::set<LinkerObject> appendedSubObjects;
+	size_t bytesRequiredForSubs = 0;
+	for (AssemblyItem const& item: m_items)
+		if (item.type() == PushSub)
+		{
+			solAssert(item.data() <= std::numeric_limits<SubAssemblyID::ValueType>::max());
+			LinkerObject const& subObject = subAssemblyById(SubAssemblyID{item.data()})->assemble();
+			if (appendedSubObjects.insert(subObject).second)
+				bytesRequiredForSubs += subObject.bytecode.size();
+		}
+
+	// bytesPerDataRef and the total size depend on each other, so iterate until it stabilizes.
+	size_t bytesRequiredForCode = 0;
+	size_t bytesRequiredIncludingData = 0;
+	unsigned bytesPerDataRef = 0;
+	for (unsigned nextBytesPerDataRef = 1; nextBytesPerDataRef != bytesPerDataRef; )
+	{
+		bytesPerDataRef = nextBytesPerDataRef;
+		bytesRequiredForCode = codeSize(subTagSize, bytesPerDataRef);
+		bytesRequiredIncludingData = bytesRequiredForCode + 1 + m_auxiliaryData.size() + bytesRequiredForSubs;
+		nextBytesPerDataRef = numberEncodingSize(bytesRequiredIncludingData);
+	}
+
 	unsigned bytesPerTag = numberEncodingSize(bytesRequiredForCode);
 	// Adjust bytesPerTag for references to sub assemblies.
 	for (AssemblyItem const& item: m_items)
@@ -1094,21 +1119,6 @@ LinkerObject const& Assembly::assembleLegacy() const
 			assertThrow(subTagPosition != std::numeric_limits<size_t>::max(), AssemblyException, "Reference to tag without position.");
 			bytesPerTag = std::max(bytesPerTag, numberEncodingSize(subTagPosition));
 		}
-
-	unsigned bytesRequiredIncludingData = bytesRequiredForCode + 1 + static_cast<unsigned>(m_auxiliaryData.size());
-	// Count the subassemblies that are actually appended. These are the referenced ones, which can be nested
-	// and are not always in m_subs. Identical ones are appended only once.
-	std::set<LinkerObject> appendedSubObjects;
-	for (AssemblyItem const& item: m_items)
-		if (item.type() == PushSub)
-		{
-			solAssert(item.data() <= std::numeric_limits<SubAssemblyID::ValueType>::max());
-			LinkerObject const& subObject = subAssemblyById(SubAssemblyID{item.data()})->assemble();
-			if (appendedSubObjects.insert(subObject).second)
-				bytesRequiredIncludingData += static_cast<unsigned>(subObject.bytecode.size());
-		}
-
-	unsigned bytesPerDataRef = numberEncodingSize(bytesRequiredIncludingData);
 	ret.bytecode.reserve(bytesRequiredIncludingData);
 
 	TagRefs tagRefs;
