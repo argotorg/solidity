@@ -7,6 +7,7 @@ Language Features:
 * Yul: `dupn` and `swapn` are reserved identifiers when compiling for the Amsterdam EVM version.
 
 Compiler Features:
+* Code Generator: Use `DUPN` and `SWAPN` when compiling for the Amsterdam EVM version ([EIP-8024](https://eips.ethereum.org/EIPS/eip-8024)).
 * Commandline Interface: Emit a deprecation warning for the `--gas` option.
 * Commandline Interface: Emit a deprecation warning for the `--machine` option.
 * Commandline Interface: Emit a deprecation warning for the `--yul-dialect` option.

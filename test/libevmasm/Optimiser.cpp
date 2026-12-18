@@ -65,14 +65,18 @@ namespace
 		return state;
 	}
 
-	AssemblyItems CSE(AssemblyItems const& _input, evmasm::KnownState const& _state = evmasm::KnownState())
+	AssemblyItems CSE(
+		AssemblyItems const& _input,
+		evmasm::KnownState const& _state = evmasm::KnownState(),
+		EVMVersion _evmVersion = CommonOptions::get().evmVersion()
+	)
 	{
 		AssemblyItems input = addDummyLocations(_input);
 
 		bool usesMsize = ranges::any_of(_input, [](AssemblyItem const& _i) {
 			return _i == AssemblyItem{Instruction::MSIZE} || _i.type() == VerbatimBytecode;
 		});
-		evmasm::CommonSubexpressionEliminator cse(_state, CommonOptions::get().evmVersion());
+		evmasm::CommonSubexpressionEliminator cse(_state, _evmVersion);
 		BOOST_REQUIRE(cse.feedItems(input.begin(), input.end(), usesMsize) == input.end());
 		AssemblyItems output = cse.getOptimizedItems();
 
@@ -86,10 +90,11 @@ namespace
 	void checkCSE(
 		AssemblyItems const& _input,
 		AssemblyItems const& _expectation,
-		KnownState const& _state = evmasm::KnownState()
+		KnownState const& _state = evmasm::KnownState(),
+		EVMVersion _evmVersion = CommonOptions::get().evmVersion()
 	)
 	{
-		AssemblyItems output = CSE(_input, _state);
+		AssemblyItems output = CSE(_input, _state, _evmVersion);
 		BOOST_CHECK_EQUAL_COLLECTIONS(_expectation.begin(), _expectation.end(), output.begin(), output.end());
 	}
 
@@ -539,6 +544,25 @@ BOOST_AUTO_TEST_CASE(cse_deep_stack)
 		Instruction::POP,
 		Instruction::POP,
 	});
+}
+
+BOOST_AUTO_TEST_CASE(cse_dupn_swapn)
+{
+	// Stack manipulation beyond depth 16 is resolved by CSE just like for DUP1-16/SWAP1-16.
+	checkCSE({AssemblyItem::swap(20), AssemblyItem::swap(20)}, {}, KnownState(), EVMVersion::amsterdam());
+	checkCSE({AssemblyItem::dup(20), Instruction::POP}, {}, KnownState(), EVMVersion::amsterdam());
+	// Exchanges slots 20 and 21 and cannot be shortened. Swaps of different depths must not cancel out.
+	AssemblyItems const exchange{AssemblyItem::swap(20), AssemblyItem::swap(21), AssemblyItem::swap(20)};
+	checkCSE(exchange, exchange, KnownState(), EVMVersion::amsterdam());
+}
+
+BOOST_AUTO_TEST_CASE(cse_generates_dupn)
+{
+	// x20 + x20, where x20 is the 20th stack slot.
+	AssemblyItems const input{AssemblyItem::dup(20), AssemblyItem::dup(21), Instruction::ADD};
+	checkCSE(input, {AssemblyItem::dup(20), Instruction::DUP1, Instruction::ADD}, KnownState(), EVMVersion::amsterdam());
+	// Before Amsterdam the slot cannot be reached.
+	BOOST_CHECK_THROW(CSE(input, KnownState(), EVMVersion::osaka()), StackTooDeepException);
 }
 
 BOOST_AUTO_TEST_CASE(cse_jumpi_no_jump)
