@@ -17,5 +17,7 @@ contract C {
     }
 }
 // ----
+// Info 5117: (137-146): Due to security concerns, ECRecover precompile will be deprecated at some point in the future, and its use is thus discouraged.
+// Info 5117: (408-417): Due to security concerns, ECRecover precompile will be deprecated at some point in the future, and its use is thus discouraged.
 // Warning 2018: (17-288): Function state mutability can be restricted to pure
 // Warning 2018: (293-559): Function state mutability can be restricted to pure
