@@ -736,6 +736,18 @@ bool AsmAnalyzer::validateInstructions(evmasm::Instruction _instr, SourceLocatio
 		errorForVM(6679_error, "only available for Cancun-compatible");
 	else if (_instr == evmasm::Instruction::SLOTNUM && !m_evmVersion.hasSlotNum())
 		errorForVM(1049_error, "only available for Amsterdam-compatible");
+	else if (
+		(
+			_instr == evmasm::Instruction::APPROVE ||
+			_instr == evmasm::Instruction::TXPARAM ||
+			_instr == evmasm::Instruction::FRAMEDATALOAD ||
+			_instr == evmasm::Instruction::FRAMEDATACOPY ||
+			_instr == evmasm::Instruction::FRAMEPARAM ||
+			_instr == evmasm::Instruction::HASCLAIM
+		) &&
+		!m_evmVersion.supportsFrameTransactions()
+	)
+		errorForVM(3024_error, "only available for @future-compatible");
 	else if (_instr == evmasm::Instruction::BLOBHASH && !m_evmVersion.hasBlobHash())
 		errorForVM(8314_error, "only available for Cancun-compatible");
 	else if (_instr == evmasm::Instruction::MCOPY && !m_evmVersion.hasMcopy())
