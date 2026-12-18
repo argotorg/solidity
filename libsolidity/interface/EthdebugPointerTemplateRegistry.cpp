@@ -53,7 +53,7 @@ namespace pointer
 
 Pointer::Expression literal(u256 const& _value)
 {
-	return {Pointer::Literal{schema::data::Unsigned{schema::data::HexValue{toCompactBigEndian(_value, 1)}}}};
+	return {Pointer::Literal{schema::data::Value{schema::data::HexValue{toCompactBigEndian(_value, 1)}}}};
 }
 
 Pointer::Expression variable(std::string _name)

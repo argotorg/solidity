@@ -1,0 +1,5 @@
+{
+    "t": {"kind": "enum", "values": []}
+}
+// ----
+// Unsupported ETHDebug input: types.t.values must contain between 1 and 256 members for a Solidity enum.
