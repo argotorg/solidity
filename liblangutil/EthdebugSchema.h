@@ -70,6 +70,9 @@ struct Unsigned
 	}
 	Unsigned(HexValue&& _value): value(std::move(_value)) {}
 
+	/// @returns the numeric value. It must fit in 64 bits.
+	uint64_t toUint64() const;
+
 	std::variant<std::uint64_t, HexValue> value;
 };
 
@@ -147,24 +150,16 @@ struct Type
 		materials::ID id;
 	};
 
-	/// ethdebug/format/type/specifier: a full type representation or a reference.
-	struct Specifier
-	{
-		Specifier(Reference _reference):
-			value(std::move(_reference))
-		{}
-		/// @a _type must not be null.
-		explicit Specifier(std::unique_ptr<Type const> _type);
-
-		std::variant<Reference, std::unique_ptr<Type const>> value;
-	};
-
 	/// ethdebug/format/type/wrapper: `{ "type": ... }`, with the `name` that struct
 	/// member fields and tuple elements may carry.
 	struct Wrapper
 	{
+		Wrapper(std::optional<std::string> _name, Reference _reference);
+		/// @a _type must not be null.
+		Wrapper(std::optional<std::string> _name, std::unique_ptr<Type const> _type);
+
 		std::optional<std::string> name;
-		Specifier type;
+		std::variant<Reference, std::unique_ptr<Type const>> type;
 	};
 
 	/// ethdebug/format/type/definition.
@@ -209,7 +204,7 @@ struct Type
 	/// The dynamic bytes type when @a size is unset.
 	struct Bytes
 	{
-		std::optional<data::Unsigned> size;
+		std::optional<uint64_t> size;
 	};
 
 	struct String
@@ -271,6 +266,10 @@ struct Type
 	/// Dynamically sized when @a count is unset.
 	struct Array
 	{
+		/// A fixed-size array must have a positive count that fits in a Solidity uint256.
+		Array(Wrapper _contains, std::optional<data::Unsigned> _count);
+		static bool countFitsUint256(data::Unsigned const& _count);
+
 		Wrapper contains;
 		std::optional<data::Unsigned> count;
 	};
@@ -662,7 +661,6 @@ void to_json(Json& _json, Compilation const& _compilation);
 }
 
 void to_json(Json& _json, Type::Reference const& _reference);
-void to_json(Json& _json, Type::Specifier const& _specifier);
 void to_json(Json& _json, Type::Wrapper const& _wrapper);
 void to_json(Json& _json, Type::Definition const& _definition);
 void to_json(Json& _json, Type const& _type);
@@ -687,6 +685,31 @@ void to_json(Json& _json, Program const& _program);
 namespace info
 {
 void to_json(Json& _json, Resources const& _resources);
+}
+
+/// Reading throws JSONValidationError for invalid input and UnsupportedEthdebugFeature
+/// for input outside the subset supported by solc. Both errors name the offending location.
+DEV_SIMPLE_EXCEPTION(UnsupportedEthdebugFeature);
+
+namespace data
+{
+/// ethdebug/format/data/value: an unsigned 64-bit integer or a `0x`-prefixed hex string.
+Unsigned unsignedFromJSON(Json const& _json, std::string_view _path);
+}
+
+namespace materials
+{
+ID idFromJSON(Json const& _json, std::string_view _path);
+SourceRange sourceRangeFromJSON(Json const& _json, std::string_view _path);
+}
+
+Type typeFromJSON(Json const& _json, std::string_view _path);
+Type::Wrapper typeWrapperFromJSON(Json const& _json, std::string_view _path);
+
+namespace info
+{
+/// The type table of a resources object, keyed by type ID.
+std::map<std::string, Type> typesFromJSON(Json const& _json, std::string_view _path);
 }
 
 }
