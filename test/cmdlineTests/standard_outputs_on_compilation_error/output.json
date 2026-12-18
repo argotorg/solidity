@@ -52,6 +52,13 @@
     "errors": [
         {
             "component": "general",
+            "formattedMessage": "Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version.",
+            "message": "Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version.",
+            "severity": "warning",
+            "type": "Warning"
+        },
+        {
+            "component": "general",
             "errorCode": "1284",
             "formattedMessage": "CodeGenerationError: Some immutables were read from but never assigned, possibly because of optimization.
  --> C:4:1:

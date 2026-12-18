@@ -2,6 +2,13 @@
     "errors": [
         {
             "component": "general",
+            "formattedMessage": "Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version.",
+            "message": "Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version.",
+            "severity": "warning",
+            "type": "Warning"
+        },
+        {
+            "component": "general",
             "errorCode": "8297",
             "formattedMessage": "DeclarationError: The \"immutable\" keyword can only be used for state variables.
  --> C:6:12:

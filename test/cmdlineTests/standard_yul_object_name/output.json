@@ -68,6 +68,15 @@ sub_0: assembly {
             }
         }
     },
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version.",
+            "message": "Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version.",
+            "severity": "warning",
+            "type": "Warning"
+        }
+    ],
     "sources": {
         "A": {
             "ast": {
