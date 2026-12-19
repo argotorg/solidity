@@ -24,8 +24,8 @@ contract C {
 // compileViaSSACFG: false
 // ----
 // f(uint256): 98 -> 7
-// gas irOptimized: 2066340
+// gas irOptimized: 2063648
 // f(uint256): 99 -> 7
-// gas irOptimized: 2070926
+// gas irOptimized: 2068206
 // f(uint256): 127 -> FAILURE
 // f(uint256): 128 -> FAILURE
