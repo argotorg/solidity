@@ -1,0 +1,14 @@
+{
+    "types": {
+        "t": {
+            "kind": "function",
+            "external": true,
+            "contains": {
+                "parameters": {"type": {"kind": "tuple", "contains": []}},
+                "contract": {"type": {"kind": "contract", "definition": {"name": "C"}}}
+            }
+        }
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.types.t.contains.contract is not supported. A Solidity function type is not tied to a particular contract.

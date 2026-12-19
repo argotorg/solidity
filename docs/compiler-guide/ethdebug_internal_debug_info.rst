@@ -83,8 +83,8 @@ Core Structures
 
 .. note::
 
-   Of the types named below, only ``langutil::DebugData`` exists in the compiler today.
-   The ``SemanticDebugScope`` family and the ``semanticDebugScope`` field on ``DebugData`` are planned additions and will arrive with the implementation pull requests.
+   The scope records and table described below are implemented in ``liblangutil``.
+   Attaching these records to ``DebugData`` and reading and writing the sidecar are separate changes.
 
 ``langutil::DebugData`` is the debug payload carried by Yul AST nodes.
 The sidecar envelope and variable records are compiler-specific.
@@ -151,8 +151,9 @@ The scope record therefore carries declaration identity, type, and initial recov
      - Identity of the source-language declaration.
        Synthetic bindings may omit it.
    * - ``declarationSourceRange``
-     - optional ``SourceLocation``
-     - Source range of the declaration.
+     - optional ethdebug ``materials::SourceRange``
+     - The declaration's byte offset and length, with a numeric source ID from ``ethdebug.compilation``.
+       Unlike ``SourceLocation``, this range identifies the source by ID rather than by name.
    * - ``typeID``
      - optional string
      - Key of the variable's document in ``ethdebug.resources.types``.

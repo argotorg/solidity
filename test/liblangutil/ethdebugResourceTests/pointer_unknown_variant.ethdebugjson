@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": [],
+            "for": {"region": "storage"}
+        }
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.for is not a pointer: expected one of location, group, list, if, define, template or templates.
