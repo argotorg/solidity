@@ -1,0 +1,11 @@
+{
+    "types": {
+        "t": {
+            "kind": "array",
+            "contains": {"type": {"kind": "bool"}},
+            "count": "0x10000000000000000000000000000000000000000000000000000000000000000"
+        }
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.types.t.count exceeds the uint256 limit for a Solidity fixed array length.

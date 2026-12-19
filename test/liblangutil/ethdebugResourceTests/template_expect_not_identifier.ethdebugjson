@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": ["1st"],
+            "for": {"location": "storage", "slot": 0}
+        }
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.expect[0] must be an identifier.

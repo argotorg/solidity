@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "string", "encoding": "utf-16le"}
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.types.t.encoding must be "utf-8". Solidity strings use UTF-8.

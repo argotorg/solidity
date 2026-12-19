@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "~bad": {
+            "expect": [],
+            "for": {"location": "storage", "slot": 0}
+        }
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.pointers.~bad is not a supported template ID. Solc requires an identifier.

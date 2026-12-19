@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": [],
+            "for": {"location": "storage", "slot": {"~sized0": 1}}
+        }
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.for.slot has the malformed resize key "~sized0".
