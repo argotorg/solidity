@@ -51,6 +51,10 @@ Struct members come from ``StructType::members(nullptr)``, which gives each memb
 
 For definition locations, ``buildSourceRange()`` resolves the source unit name through the source-index map supplied by ``CompilerStack`` and copies the range from ``SourceLocation``.
 
+The ETHDebug type reader accepts up to 256 type documents nested inline.
+This is a limit of solc's ETHDebug reader, not of the Solidity language or the ETHDebug format.
+It does not affect compiler output because the type registry always represents components by ID rather than embedding their type documents.
+
 Pointer Template Construction
 =============================
 
