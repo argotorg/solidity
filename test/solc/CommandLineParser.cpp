@@ -162,6 +162,7 @@ BOOST_AUTO_TEST_CASE(cli_mode_options)
 			"--log=yul=2,yul.ssa=0",
 			"--log", "evmasm=1",
 			"--log-file=solc.log",
+			"--no-log-timestamps",
 		};
 
 		if (inputMode == InputMode::CompilerWithASTImport)
@@ -238,6 +239,7 @@ BOOST_AUTO_TEST_CASE(cli_mode_options)
 		// The parser does not check that the prefixes match known categories.
 		expectedOptions.logging.levels = {{"", 3}, {"yul", 2}, {"yul.ssa", 0}, {"evmasm", 1}};
 		expectedOptions.logging.file = "solc.log";
+		expectedOptions.logging.timestamps = false;
 
 		CommandLineOptions parsedOptions = parseCommandLine(commandLine);
 
@@ -399,6 +401,7 @@ BOOST_AUTO_TEST_CASE(standard_json_mode_options)
 		"--log-level=1",                   // Logging is only configured on the command line
 		"--log=yul=2",
 		"--log-file=solc.log",
+		"--no-log-timestamps",
 	};
 
 	CommandLineOptions expectedOptions;
@@ -421,6 +424,7 @@ BOOST_AUTO_TEST_CASE(standard_json_mode_options)
 	expectedOptions.compiler.combinedJsonRequests->binary = true;
 	expectedOptions.logging.levels = {{"", 1}, {"yul", 2}};
 	expectedOptions.logging.file = "solc.log";
+	expectedOptions.logging.timestamps = false;
 
 	CommandLineOptions parsedOptions = parseCommandLine(commandLine);
 
@@ -791,10 +795,11 @@ BOOST_AUTO_TEST_CASE(logging_options_with_import_asm_json)
 	// --import-asm-json only accepts the options on its allow-list.
 	CommandLineOptions const parsedOptions = parseCommandLine({
 		"solc", "--experimental", "--import-asm-json", "asm.json",
-		"--log-level=1", "--log=yul=2", "--log-file=solc.log",
+		"--log-level=1", "--log=yul=2", "--log-file=solc.log", "--no-log-timestamps",
 	});
 	BOOST_CHECK((parsedOptions.logging.levels == solidity::log::Levels{{"", 1}, {"yul", 2}}));
 	BOOST_CHECK(parsedOptions.logging.file == "solc.log");
+	BOOST_CHECK(!parsedOptions.logging.timestamps);
 }
 
 BOOST_AUTO_TEST_CASE(log_file_stdout_and_stderr)

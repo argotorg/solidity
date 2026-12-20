@@ -285,6 +285,7 @@ struct CommandLineOptions
 		log::Levels levels;
 		/// "stdout" or a file path. Unset means stderr.
 		std::optional<std::string> file;
+		bool timestamps = true;
 	} logging;
 
 	bool experimental = false;
@@ -334,7 +335,7 @@ private:
 	/// @throws CommandLineValidationError in case of validation errors.
 	void parseInputPathsAndRemappings();
 
-	/// Parses --log-level, --log and --log-file.
+	/// Parses --log-level, --log, --log-file and --no-log-timestamps.
 	/// @throws CommandLineValidationError in case of validation errors.
 	void parseLoggingOptions();
 

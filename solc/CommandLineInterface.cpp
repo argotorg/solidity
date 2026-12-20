@@ -807,7 +807,10 @@ void CommandLineInterface::applyLoggingOptions()
 				"Use --log-list-categories to list them."
 			);
 
-	log::LoggerRegistry::Config config{.levels = m_options.logging.levels};
+	log::LoggerRegistry::Config config{
+		.levels = m_options.logging.levels,
+		.timestamps = m_options.logging.timestamps,
+	};
 	if (!m_options.logging.file)
 		config.output = &serr(false);
 	else if (*m_options.logging.file == "stdout")

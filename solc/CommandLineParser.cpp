@@ -72,6 +72,7 @@ static std::string const g_strLogFileStdout = "stdout";
 static std::string const g_strLogListCategories = "log-list-categories";
 static std::string const g_strMachine = "machine";
 static std::string const g_strNoCBORMetadata = "no-cbor-metadata";
+static std::string const g_strNoLogTimestamps = "no-log-timestamps";
 static std::string const g_strMetadataHash = "metadata-hash";
 static std::string const g_strMetadataLiteral = "metadata-literal";
 static std::string const g_strModelCheckerContracts = "model-checker-contracts";
@@ -679,6 +680,10 @@ General Information)").c_str(),
 			"Where to write the log lines. Default: stderr. An existing file is not overwritten."
 		)
 		(
+			g_strNoLogTimestamps.c_str(),
+			"Do not start log lines with a timestamp, e.g. to compare the logs of two runs."
+		)
+		(
 			g_strLogListCategories.c_str(),
 			"Print all known log categories and exit."
 		)
@@ -1021,6 +1026,8 @@ void CommandLineParser::parseLoggingOptions()
 		m_options.logging.levels[""] = *level;
 	}
 
+	m_options.logging.timestamps = !m_args.contains(g_strNoLogTimestamps);
+
 	if (m_args.contains(g_strLogFile))
 	{
 		std::string const logFile = m_args[g_strLogFile].as<std::string>();
@@ -1187,6 +1194,7 @@ void CommandLineParser::processArgs()
 			g_strLog,
 			g_strLogFile,
 			g_strLogLevel,
+			g_strNoLogTimestamps,
 		};
 
 		for (auto const& [optionName, optionValue]: m_args)
