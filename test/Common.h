@@ -97,6 +97,8 @@ protected:
 
 private:
 	std::string evmVersionString;
+	std::string logLevel = "0";
+	std::vector<std::string> logSpecs;
 	static std::unique_ptr<CommonOptions const> m_singleton;
 };
 

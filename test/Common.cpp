@@ -24,6 +24,7 @@
 #include <libyul/backends/evm/EVMDialect.h>
 
 #include <libsolutil/Assertions.h>
+#include <libsolutil/Logger.h>
 #include <libsolutil/StringUtils.h>
 
 #include <boost/algorithm/string.hpp>
@@ -122,7 +123,9 @@ void CommonOptions::addOptions()
 		("enforce-gas-cost-min-value", po::value(&enforceGasTestMinValue)->default_value(enforceGasTestMinValue), "Threshold value to enforce adding gas checks to a test.")
 		("abiencoderv1", po::bool_switch(&useABIEncoderV1)->default_value(useABIEncoderV1), "enables abi encoder v1")
 		("show-messages", po::bool_switch(&showMessages)->default_value(showMessages), "enables message output")
-		("show-metadata", po::bool_switch(&showMetadata)->default_value(showMetadata), "enables metadata output");
+		("show-metadata", po::bool_switch(&showMetadata)->default_value(showMetadata), "enables metadata output")
+		("log-level", po::value(&logLevel)->default_value(logLevel), "global default log level, 0 (off) to 3")
+		("log", po::value<std::vector<std::string>>(&logSpecs), "per-category log levels as <prefix>=<level>[,...], can be supplied multiple times");
 }
 
 void CommonOptions::validate() const
@@ -193,6 +196,19 @@ bool CommonOptions::parse(int argc, char const* const* argv)
 	{
 		solThrow(ConfigException, exception.what());
 	}
+
+	auto levels = log::parseLevels(boost::algorithm::join(logSpecs, ","));
+	solRequire(levels.has_value(), ConfigException, "--log: " + levels.error());
+	for (auto const& prefix: *levels | ranges::views::keys)
+		solRequire(
+			log::LoggerRegistry::singleton().matchesAnyCategory(prefix),
+			ConfigException,
+			"Log category prefix '" + prefix + "' in --log does not match any known category."
+		);
+	auto const level = log::parseLevel(logLevel);
+	solRequire(level.has_value(), ConfigException, "--log-level: " + level.error());
+	levels->emplace("", *level);
+	log::LoggerRegistry::singleton().configure({.levels = std::move(*levels)});
 
 	if (vmPaths.empty())
 	{
