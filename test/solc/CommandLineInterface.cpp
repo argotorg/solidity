@@ -158,11 +158,8 @@ BOOST_AUTO_TEST_CASE(log_list_categories)
 	BOOST_TEST(result.stderrContent == "");
 	BOOST_TEST(result.options.input.mode == InputMode::LogListCategories);
 
-	std::vector<std::string> const categories = solidity::log::LoggerRegistry::singleton().categories();
-	std::string expectedOutput;
-	for (std::string const& category: categories)
-		expectedOutput += category + "\n";
-	BOOST_TEST(result.stdoutContent == expectedOutput);
+	auto const categories = solidity::log::LoggerRegistry::singleton().categories();
+	BOOST_TEST(result.stdoutContent == joinHumanReadable(categories, "\n") + "\n");
 	BOOST_TEST(util::contains(categories, "test.cli.interface"));
 }
 

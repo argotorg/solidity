@@ -36,6 +36,7 @@
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace solidity::frontend
@@ -55,10 +56,6 @@ public:
 		m_serr(_serr),
 		m_options(_options)
 	{}
-
-	/// Resets the process-wide log::LoggerRegistry, which may refer to this object's log file.
-	/// Runs before the members are destroyed, so the registry never refers to a dead stream.
-	~CommandLineInterface();
 
 	/// Parses command-line arguments, executes the requested operation and handles validation and
 	/// execution errors.
@@ -166,6 +163,10 @@ private:
 	CommandLineOptions m_options;
 	/// Log file opened for --log-file, if it names a file. log::LoggerRegistry writes to it.
 	std::unique_ptr<std::ofstream> m_logFile;
+	/// Restores the configuration that the process-wide log::LoggerRegistry had before applyLoggingOptions(),
+	/// so that the registry does not write to this object's streams after they are gone. Declared after
+	/// m_logFile, so that it runs before the file is closed.
+	std::optional<ScopeGuard> m_restoreLogConfig;
 };
 
 }

@@ -796,19 +796,13 @@ bool CommandLineInterface::parseArguments(int _argc, char const* const* _argv)
 	return true;
 }
 
-CommandLineInterface::~CommandLineInterface()
-{
-	log::LoggerRegistry::singleton().reset();
-}
-
 void CommandLineInterface::applyLoggingOptions()
 {
-	auto& registry = log::LoggerRegistry::singleton();
-
+	log::LoggerRegistry::Config config;
 	if (!m_options.logging.file)
-		registry.setOutput(serr(false));
+		config.output = &serr(false);
 	else if (*m_options.logging.file == "stdout")
-		registry.setOutput(sout(false));
+		config.output = &sout(false);
 	else
 	{
 		boost::system::error_code fileSystemError;
@@ -821,16 +815,20 @@ void CommandLineInterface::applyLoggingOptions()
 		m_logFile = std::make_unique<std::ofstream>(*m_options.logging.file);
 		if (!m_logFile->is_open())
 			solThrow(CommandLineOutputError, "Could not open log file \"" + *m_options.logging.file + "\".");
-		registry.setOutput(*m_logFile);
+		config.output = m_logFile.get();
 	}
 
 	// Apply the global default first, then the per-category overrides in order, so that the
 	// overrides supersede --log-level and later occurrences win.
 	if (m_options.logging.globalLevel)
-		registry.setLevel("", *m_options.logging.globalLevel);
+		config.levels[""] = *m_options.logging.globalLevel;
 
 	for (auto const& [prefix, level]: m_options.logging.categoryLevels)
-		registry.setLevel(prefix, level);
+		config.levels[prefix] = level;
+
+	log::LoggerRegistry& registry = log::LoggerRegistry::singleton();
+	m_restoreLogConfig.emplace([&registry, previous = registry.config()]() { registry.configure(previous); });
+	registry.configure(std::move(config));
 }
 
 void CommandLineInterface::processInput()

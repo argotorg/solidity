@@ -21,25 +21,25 @@
  * user-relevant errors and warnings go through ErrorReporter.
  *
  * Loggers are named hierarchically with '.' separators, e.g. "yul.ssa.stacklayout". Each logger is
- * registered with LoggerRegistry by DEFINE_LOGGER during static initialisation, so DEFINE_LOGGER must
- * be used at namespace scope. Every logger starts at level 0 (off) until the CLI configures it.
+ * registered with LoggerRegistry::singleton() by DEFINE_LOGGER during static initialisation, so
+ * DEFINE_LOGGER must be used at namespace scope. Every logger starts at level 0 (off) until the
+ * CLI configures it.
  * Use the solLog1/solLog2/solLog3 macros at the call sites.
  */
 #pragma once
 
-#include <fmt/format.h>
+#include <fmt/base.h>
+
+#include <range/v3/view/map.hpp>
 
 #include <chrono>
 #include <cstdint>
-#include <functional>
+#include <expected>
+#include <iostream>
 #include <map>
 #include <memory>
-#include <ostream>
 #include <string>
 #include <string_view>
-#include <unordered_map>
-#include <utility>
-#include <vector>
 
 namespace solidity::log
 {
@@ -54,109 +54,120 @@ constexpr Level maxLevel = 3;
 /// @returns true if @a _category matches `[a-z0-9_-]+(\.[a-z0-9_-]+)*`.
 constexpr bool isValidCategory(std::string_view _category) noexcept
 {
-	bool componentEmpty = true;
-	for (char const c: _category)
-		if (c == '.')
-		{
-			if (componentEmpty)
-				return false;
-			componentEmpty = true;
-		}
-		else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-')
-			componentEmpty = false;
-		else
-			return false;
-	return !componentEmpty;
+	return
+		!_category.empty() &&
+		_category.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-.") == std::string_view::npos &&
+		!_category.starts_with('.') &&
+		!_category.ends_with('.') &&
+		!_category.contains("..");
 }
 
-/// @returns true if @a _prefix matches @a _category on whole '.'-separated components.
-/// e.g.: yul.ssa matches both `yul.ssa` and `yul.ssa.codetransform`
-/// The empty prefix matches every category.
-bool prefixMatches(std::string_view _prefix, std::string_view _category) noexcept;
+/// Level per category prefix. A prefix matches a category on whole '.'-separated components. `yul.ssa`
+/// matches `yul.ssa` and `yul.ssa.codetransform` but not `yul.ssa2`. The empty prefix matches every category.
+/// A logger has the level of the longest prefix that matches its category, or 0 (off) if none does.
+using Levels = std::map<std::string, Level>;
 
-struct LoggerHandle;
+class LoggerRegistry;
 
+/// Obtained from LoggerRegistry::get(), which keeps its level up to date.
 class Logger
 {
 public:
 	Logger(Logger const&) = delete;
-	Logger(Logger&&) = delete;
 	Logger& operator=(Logger const&) = delete;
-	Logger& operator=(Logger&&) = delete;
 
-	bool shouldLog(Level _level) const noexcept { return _level != 0 && _level <= *m_level; }
+	bool shouldLog(Level _level) const noexcept { return _level != 0 && _level <= m_level; }
 
 	template<typename... Args>
 	void log(Level _level, fmt::format_string<Args...> _format, Args&&... _args) const
 	{
-		emitFormatted(_level, fmt::format(_format, std::forward<Args>(_args)...));
+		write(_level, _format.get(), fmt::make_format_args(_args...));
 	}
 
 private:
-	friend struct LoggerHandle;
+	friend class LoggerRegistry;
 
-	Logger(Level const* _level, std::string_view _category) noexcept: m_level(_level), m_category(_category) {}
+	Logger(LoggerRegistry& _registry, std::string_view _category, Level _level):
+		m_registry(_registry),
+		m_category(_category),
+		m_level(_level)
+	{}
 
-	void emitFormatted(Level _level, std::string const& _message) const;
+	/// Writes a line prefixed with "[<seconds>s L<level> <category>] " or "[L<level> <category>] " to the output of the registry.
+	void write(Level _level, fmt::string_view _format, fmt::format_args _args) const;
 
-	/// Points to the effective level cached in the LoggerHandle owned by the registry.
-	Level const* m_level = nullptr;
-	std::string_view m_category;
+	LoggerRegistry& m_registry;
+	std::string const m_category;
+	Level m_level;
 };
 
-/// Process-wide singleton registry of loggers.
 class LoggerRegistry
 {
 public:
+	struct Config
+	{
+		Levels levels = {};
+		std::ostream* output = &std::cerr;
+		bool timestamps = true;
+
+		bool operator==(Config const&) const = default;
+	};
+
+	/// The registry which is used by `DEFINE_LOGGER` and the CLI.
 	static LoggerRegistry& singleton();
 
-	/// @returns the logger for @a _category, creating and registering it first if it doesn't exist yet.
+	LoggerRegistry() = default;
+	LoggerRegistry(LoggerRegistry const&) = delete;
+	LoggerRegistry& operator=(LoggerRegistry const&) = delete;
+
+	/// @returns the logger for @a _category.
 	Logger const& get(std::string_view _category);
 
-	/// Adds the rule (@a _prefix, @a _level), replacing any existing rule for the same prefix, then sets
-	/// every logger to the level of its longest matching rule prefix, or 0 if none matches.
-	void setLevel(std::string_view _prefix, Level _level);
+	Config const& config() const { return m_config; }
+
+	/// Replaces the configuration and updates the level of every logger.
+	void configure(Config _config);
 
 	/// @returns true if @a _prefix matches at least one registered category.
 	bool matchesAnyCategory(std::string_view _prefix) const;
 
-	/// @returns sorted registered categories
-	std::vector<std::string> categories() const;
-
-	/// Directs log output to @a _stream, which must outlive its use by the registry.
-	void setOutput(std::ostream& _stream);
-
-	void reset();
+	/// @returns a view of the registered categories in sorted order.
+	ranges::input_range auto categories() const { return m_loggers | ranges::views::keys; }
 
 private:
-	LoggerRegistry();
-	~LoggerRegistry();
-
-	Level computeEffectiveLevel(std::string_view _category) const;
-
-	/// Writes a line prefixed with "[<seconds since startup>s L<level> <category>]"
-	void write(Level _level, std::string_view _category, std::string const& _message);
-
 	friend class Logger;
 
-	std::chrono::steady_clock::time_point const m_startTime;
-	std::map<std::string, Level, std::less<>> m_rules;
-	std::unordered_map<std::string, std::unique_ptr<LoggerHandle>> m_loggers;
-	std::ostream* m_output;
+	Level levelFor(std::string_view _category) const;
+
+	std::chrono::steady_clock::time_point const m_startTime = std::chrono::steady_clock::now();
+	Config m_config;
+	std::map<std::string, std::unique_ptr<Logger>> m_loggers;
 };
+
+/// Parses a level written as a decimal number from 0 to maxLevel.
+/// @returns the level or an error message.
+std::expected<Level, std::string> parseLevel(std::string_view _level);
+
+/// Parses a comma-separated list of `<prefix>=<level>` specs, e.g., "yul=1,yul.ssa=2", where every prefix
+/// is a valid category given only once. Does not check that a prefix matches a known category.
+/// @returns the levels or an error message.
+std::expected<Levels, std::string> parseLevels(std::string_view _specs);
 
 }
 
-/// Defines a logger reference bound once to @a dottedCategory, which must be a string literal matching
-/// `[a-z0-9_-]+(\.[a-z0-9_-]+)*`.
-/// Must be used at namespace scope, so that the category is registered during static initialisation, before the CLI is parsed.
+/// Defines @a variableName as the logger for @a dottedCategory, which must be a string literal matching
+/// `[a-z0-9_-]+(\.[a-z0-9_-]+)*`. Only valid at namespace scope, so that the category is registered with
+/// `LoggerRegistry::singleton()` during static initialization.
 #define DEFINE_LOGGER(variableName, dottedCategory) \
+	namespace \
+	{ /* An error here means that DEFINE_LOGGER is not used at namespace scope. */ \
+	::solidity::log::Logger const& variableName = \
+		::solidity::log::LoggerRegistry::singleton().get(dottedCategory); \
+	} \
 	static_assert( \
 		::solidity::log::isValidCategory(dottedCategory), \
 		"Invalid logger category \"" dottedCategory "\": must match [a-z0-9_-]+(\\.[a-z0-9_-]+)*" \
-	); \
-	static ::solidity::log::Logger const& variableName = \
-		::solidity::log::LoggerRegistry::singleton().get(dottedCategory)
+	)
 
 /// Arguments are only evaluated if the logger is enabled at @a level.
 #define solLog(logger, level, ...) \

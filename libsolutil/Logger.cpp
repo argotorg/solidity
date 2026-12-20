@@ -18,37 +18,31 @@
 
 #include <libsolutil/Logger.h>
 
-#include <algorithm>
-#include <iostream>
+#include <libsolutil/StringUtils.h>
 
+#include <fmt/format.h>
+
+#include <range/v3/algorithm/any_of.hpp>
+
+#include <functional>
+#include <optional>
+#include <ranges>
+#include <utility>
+
+using namespace solidity;
 using namespace solidity::log;
 
-namespace solidity::log
+namespace
 {
 
-/// Logger owned by the registry, together with the category name and effective level it refers to.
-struct LoggerHandle
+bool prefixMatches(std::string_view _prefix, std::string_view _category)
 {
-	LoggerHandle(std::string _category, Level _level):
-		category(std::move(_category)),
-		effectiveLevel(_level),
-		logger(&effectiveLevel, category)
-	{}
-
-	std::string category;
-	Level effectiveLevel;
-	Logger logger;
-};
-
+	return _prefix.empty() || (
+		_category.starts_with(_prefix) &&
+		(_category.size() == _prefix.size() || _category[_prefix.size()] == '.')
+	);
 }
 
-bool solidity::log::prefixMatches(std::string_view _prefix, std::string_view _category) noexcept
-{
-	if (_prefix.empty())
-		return true;
-	return
-		_category.starts_with(_prefix) &&
-		(_category.size() == _prefix.size() || _category[_prefix.size()] == '.');
 }
 
 LoggerRegistry& LoggerRegistry::singleton()
@@ -57,91 +51,73 @@ LoggerRegistry& LoggerRegistry::singleton()
 	return registry;
 }
 
-LoggerRegistry::LoggerRegistry():
-	m_startTime(std::chrono::steady_clock::now()),
-	m_output(&std::cerr)
-{
-}
-
-LoggerRegistry::~LoggerRegistry() = default;
-
 Logger const& LoggerRegistry::get(std::string_view _category)
 {
-	std::string category{_category};
-	if (
-		auto const loggerHandle = m_loggers.find(category);
-		loggerHandle != m_loggers.end()
-	)
-		return loggerHandle->second->logger;
-
-	Level const effectiveLevel = computeEffectiveLevel(category);
-	auto [newLoggerHandle, _] = m_loggers.emplace(category, std::make_unique<LoggerHandle>(category, effectiveLevel));
-	return newLoggerHandle->second->logger;
+	std::unique_ptr<Logger>& logger = m_loggers[std::string(_category)];
+	if (!logger)
+		logger.reset(new Logger(*this, _category, levelFor(_category)));
+	return *logger;
 }
 
-void LoggerRegistry::setLevel(std::string_view _prefix, Level _level)
+void LoggerRegistry::configure(Config _config)
 {
-	m_rules.insert_or_assign(std::string(_prefix), _level);
-
-	for (auto& [category, loggerHandle]: m_loggers)
-		loggerHandle->effectiveLevel = computeEffectiveLevel(category);
+	m_config = std::move(_config);
+	for (auto& [category, logger]: m_loggers)
+		logger->m_level = levelFor(category);
 }
 
 bool LoggerRegistry::matchesAnyCategory(std::string_view _prefix) const
 {
-	return std::any_of(m_loggers.begin(), m_loggers.end(), [&](auto const& _logger) {
-		return prefixMatches(_prefix, _logger.first);
-	});
+	return ranges::any_of(categories(), std::bind_front(prefixMatches, _prefix));
 }
 
-std::vector<std::string> LoggerRegistry::categories() const
+Level LoggerRegistry::levelFor(std::string_view _category) const
 {
-	std::vector<std::string> result;
-	result.reserve(m_loggers.size());
-	for (auto const& [category, _]: m_loggers)
-		result.push_back(category);
-	std::sort(result.begin(), result.end());
-	return result;
+	Level level = 0;
+	// The prefixes that match a category are prefixes of each other, so the sorted map visits the
+	// longest one last.
+	for (auto const& [prefix, prefixLevel]: m_config.levels)
+		if (prefixMatches(prefix, _category))
+			level = prefixLevel;
+	return level;
 }
 
-void LoggerRegistry::setOutput(std::ostream& _stream)
+void Logger::write(Level _level, fmt::string_view _format, fmt::format_args _args) const
 {
-	m_output = &_stream;
+	LoggerRegistry::Config const& config = m_registry.m_config;
+	std::chrono::duration<double> const elapsed = std::chrono::steady_clock::now() - m_registry.m_startTime;
+	std::string const timestamp = config.timestamps ? fmt::format("{:8.3f}s ", elapsed.count()) : "";
+	*config.output << fmt::format("[{}L{} {}] ", timestamp, _level, m_category);
+	*config.output << fmt::vformat(_format, _args) << std::endl;
 }
 
-void LoggerRegistry::reset()
+std::expected<Level, std::string> log::parseLevel(std::string_view _level)
 {
-	m_rules.clear();
-	for (auto& [category, loggerHandle]: m_loggers)
-		loggerHandle->effectiveLevel = 0;
-	setOutput(std::cerr);
+	std::optional<Level> const level = solidity::util::parseArithmetic<Level>(_level);
+	if (!level || *level > maxLevel)
+		return std::unexpected(fmt::format("Invalid level '{}'. Expected a number from 0 to {}.", _level, maxLevel));
+	return *level;
 }
 
-Level LoggerRegistry::computeEffectiveLevel(std::string_view _category) const
+std::expected<Levels, std::string> log::parseLevels(std::string_view _specs)
 {
-	// Look up the category itself, then each shorter whole-component prefix, then the empty prefix.
-	std::string_view prefix = _category;
-	while (true)
+	Levels levels;
+	for (auto const part: _specs | std::views::split(','))
 	{
-		if (
-			auto const rule = m_rules.find(prefix);
-			rule != m_rules.end()
-		)
-			return rule->second;
-		if (prefix.empty())
-			return 0;
-		auto const dot = prefix.rfind('.');
-		prefix = prefix.substr(0, dot == std::string_view::npos ? 0 : dot);
+		std::string_view const spec(part.begin(), part.end());
+		size_t const separator = spec.find('=');
+		std::string_view const prefix = spec.substr(0, separator);
+		if (separator == std::string_view::npos || !isValidCategory(prefix))
+			return std::unexpected(fmt::format(
+				"Invalid log spec '{}'. "
+				"Expected <prefix>=<level> where <prefix> matches [a-z0-9_-]+(\\.[a-z0-9_-]+)*.",
+				spec
+			));
+		std::expected<Level, std::string> const level = parseLevel(spec.substr(separator + 1));
+		if (!level)
+			return std::unexpected(level.error());
+		if (!levels.emplace(prefix, *level).second)
+			return std::unexpected(fmt::format("Repeated category prefix '{}' in log specs.", prefix));
 	}
-}
-
-void LoggerRegistry::write(Level _level, std::string_view _category, std::string const& _message)
-{
-	std::chrono::duration<double> const elapsed = std::chrono::steady_clock::now() - m_startTime;
-	(*m_output) << fmt::format("[{:8.3f}s L{} {}] {}\n", elapsed.count(), unsigned{_level}, _category, _message);
-}
-
-void Logger::emitFormatted(Level _level, std::string const& _message) const
-{
-	LoggerRegistry::singleton().write(_level, m_category, _message);
+	return levels;
 }
