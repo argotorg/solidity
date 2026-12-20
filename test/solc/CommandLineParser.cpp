@@ -161,7 +161,6 @@ BOOST_AUTO_TEST_CASE(cli_mode_options)
 			"--log-level=3",
 			"--log=yul=2,yul.ssa=0",
 			"--log", "evmasm=1",
-			"--log-file=solc.log",
 			"--no-log-timestamps",
 		};
 
@@ -238,7 +237,6 @@ BOOST_AUTO_TEST_CASE(cli_mode_options)
 		};
 		// The parser does not check that the prefixes match known categories.
 		expectedOptions.logging.levels = {{"", 3}, {"yul", 2}, {"yul.ssa", 0}, {"evmasm", 1}};
-		expectedOptions.logging.file = "solc.log";
 		expectedOptions.logging.timestamps = false;
 
 		CommandLineOptions parsedOptions = parseCommandLine(commandLine);
@@ -400,7 +398,6 @@ BOOST_AUTO_TEST_CASE(standard_json_mode_options)
 		"--combined-json=abi,bin",         // Accepted but has no effect in Standard JSON mode
 		"--log-level=1",                   // Logging is only configured on the command line
 		"--log=yul=2",
-		"--log-file=solc.log",
 		"--no-log-timestamps",
 	};
 
@@ -423,7 +420,6 @@ BOOST_AUTO_TEST_CASE(standard_json_mode_options)
 	expectedOptions.compiler.combinedJsonRequests->abi = true;
 	expectedOptions.compiler.combinedJsonRequests->binary = true;
 	expectedOptions.logging.levels = {{"", 1}, {"yul", 2}};
-	expectedOptions.logging.file = "solc.log";
 	expectedOptions.logging.timestamps = false;
 
 	CommandLineOptions parsedOptions = parseCommandLine(commandLine);
@@ -795,18 +791,10 @@ BOOST_AUTO_TEST_CASE(logging_options_with_import_asm_json)
 	// --import-asm-json only accepts the options on its allow-list.
 	CommandLineOptions const parsedOptions = parseCommandLine({
 		"solc", "--experimental", "--import-asm-json", "asm.json",
-		"--log-level=1", "--log=yul=2", "--log-file=solc.log", "--no-log-timestamps",
+		"--log-level=1", "--log=yul=2", "--no-log-timestamps",
 	});
 	BOOST_CHECK((parsedOptions.logging.levels == solidity::log::Levels{{"", 1}, {"yul", 2}}));
-	BOOST_CHECK(parsedOptions.logging.file == "solc.log");
 	BOOST_CHECK(!parsedOptions.logging.timestamps);
-}
-
-BOOST_AUTO_TEST_CASE(log_file_stdout_and_stderr)
-{
-	BOOST_CHECK(parseCommandLine({"solc", "contract.sol", "--log-file=stdout"}).logging.file == "stdout");
-	// stderr is the default and is represented by the absence of a file.
-	BOOST_CHECK(!parseCommandLine({"solc", "contract.sol", "--log-file=stderr"}).logging.file.has_value());
 }
 
 BOOST_AUTO_TEST_CASE(invalid_logging_options)
@@ -827,25 +815,6 @@ BOOST_AUTO_TEST_CASE(invalid_logging_options)
 			[&](auto const& _exception) { BOOST_TEST(_exception.what() == expectedMessage); return true; }
 		);
 	}
-}
-
-BOOST_AUTO_TEST_CASE(log_file_stdout_rejected_when_stdout_is_in_use)
-{
-	std::string const expectedStdoutMessage =
-		"--log-file stdout is not supported in standard JSON mode, which uses the standard output.";
-	BOOST_CHECK_EXCEPTION(
-		parseCommandLine({"solc", "--standard-json", "--log-file=stdout"}),
-		CommandLineValidationError,
-		[&](auto const& _exception) { BOOST_TEST(_exception.what() == expectedStdoutMessage); return true; }
-	);
-
-	// Boost rejects an empty value after '=' itself, but passes an empty separate argument through.
-	std::string const expectedMessage = "Empty file name given for --log-file.";
-	BOOST_CHECK_EXCEPTION(
-		parseCommandLine({"solc", "contract.sol", "--log-file", ""}),
-		CommandLineValidationError,
-		[&](auto const& _exception) { BOOST_TEST(_exception.what() == expectedMessage); return true; }
-	);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

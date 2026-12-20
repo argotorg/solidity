@@ -807,31 +807,12 @@ void CommandLineInterface::applyLoggingOptions()
 				"Use --log-list-categories to list them."
 			);
 
-	log::LoggerRegistry::Config config{
-		.levels = m_options.logging.levels,
-		.timestamps = m_options.logging.timestamps,
-	};
-	if (!m_options.logging.file)
-		config.output = &serr(false);
-	else if (*m_options.logging.file == "stdout")
-		config.output = &sout(false);
-	else
-	{
-		boost::system::error_code fileSystemError;
-		boost::filesystem::file_type const logFileStatus = boost::filesystem::status(*m_options.logging.file, fileSystemError).type();
-		if (logFileStatus == boost::filesystem::status_error)
-			solThrow(CommandLineOutputError, "Logger cannot use file \"" + *m_options.logging.file + "\". " + fileSystemError.message());
-		if (logFileStatus != boost::filesystem::file_not_found)
-			solThrow(CommandLineOutputError, "Logger will not overwrite already existing file \"" + *m_options.logging.file + "\".");
-
-		m_logFile = std::make_unique<std::ofstream>(*m_options.logging.file);
-		if (!m_logFile->is_open())
-			solThrow(CommandLineOutputError, "Could not open log file \"" + *m_options.logging.file + "\".");
-		config.output = m_logFile.get();
-	}
-
 	m_restoreLogConfig.emplace([&registry, previous = registry.config()]() { registry.configure(previous); });
-	registry.configure(std::move(config));
+	registry.configure({
+		.levels = m_options.logging.levels,
+		.output = &serr(false),
+		.timestamps = m_options.logging.timestamps,
+	});
 }
 
 void CommandLineInterface::processInput()

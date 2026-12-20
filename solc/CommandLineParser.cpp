@@ -66,9 +66,6 @@ static std::string const g_strLink = "link";
 static std::string const g_strLSP = "lsp";
 static std::string const g_strLogLevel = "log-level";
 static std::string const g_strLog = "log";
-static std::string const g_strLogFile = "log-file";
-static std::string const g_strLogFileStderr = "stderr";
-static std::string const g_strLogFileStdout = "stdout";
 static std::string const g_strLogListCategories = "log-list-categories";
 static std::string const g_strMachine = "machine";
 static std::string const g_strNoCBORMetadata = "no-cbor-metadata";
@@ -675,11 +672,6 @@ General Information)").c_str(),
 			"Can be given multiple times, but each prefix only once.").c_str()
 		)
 		(
-			g_strLogFile.c_str(),
-			po::value<std::string>()->value_name(g_strLogFileStderr + "," + g_strLogFileStdout + ",<path>"),
-			"Where to write the log lines. Default: stderr. An existing file is not overwritten."
-		)
-		(
 			g_strNoLogTimestamps.c_str(),
 			"Do not start log lines with a timestamp, e.g. to compare the logs of two runs."
 		)
@@ -1027,21 +1019,6 @@ void CommandLineParser::parseLoggingOptions()
 	}
 
 	m_options.logging.timestamps = !m_args.contains(g_strNoLogTimestamps);
-
-	if (m_args.contains(g_strLogFile))
-	{
-		std::string const logFile = m_args[g_strLogFile].as<std::string>();
-		if (logFile.empty())
-			solThrow(CommandLineValidationError, "Empty file name given for --" + g_strLogFile + ".");
-		if (logFile == g_strLogFileStdout && m_options.input.mode == InputMode::StandardJson)
-			solThrow(
-				CommandLineValidationError,
-				"--" + g_strLogFile + " " + g_strLogFileStdout + " is not supported in " +
-				g_inputModeName.at(m_options.input.mode) + " mode, which uses the standard output."
-			);
-		if (logFile != g_strLogFileStderr)
-			m_options.logging.file = logFile;
-	}
 }
 
 void CommandLineParser::processArgs()
@@ -1192,7 +1169,6 @@ void CommandLineParser::processArgs()
 			"srcmap-runtime",
 			g_strExperimental,
 			g_strLog,
-			g_strLogFile,
 			g_strLogLevel,
 			g_strNoLogTimestamps,
 		};

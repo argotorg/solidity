@@ -33,7 +33,6 @@
 #include <libsolidity/interface/UniversalCallback.h>
 #include <libyul/YulStack.h>
 
-#include <fstream>
 #include <iostream>
 #include <memory>
 #include <optional>
@@ -87,7 +86,6 @@ public:
 private:
 	/// Configures the process-wide log::LoggerRegistry from m_options.logging.
 	/// @throws CommandLineValidationError if a --log prefix matches no known category before changing the registry.
-	/// @throws CommandLineOutputError if the log file cannot be opened.
 	void applyLoggingOptions();
 	void printLogCategories();
 	void printVersion();
@@ -163,11 +161,8 @@ private:
 	std::unique_ptr<evmasm::EVMAssemblyStack> m_evmAssemblyStack;
 	evmasm::AbstractAssemblyStack* m_assemblyStack = nullptr;
 	CommandLineOptions m_options;
-	/// Log file opened for --log-file, if it names a file. log::LoggerRegistry writes to it.
-	std::unique_ptr<std::ofstream> m_logFile;
 	/// Restores the configuration that the process-wide log::LoggerRegistry had before applyLoggingOptions(),
-	/// so that the registry does not write to this object's streams after they are gone. Declared after
-	/// m_logFile, so that it runs before the file is closed.
+	/// so that the registry does not write to this object's error stream after it is gone.
 	std::optional<ScopeGuard> m_restoreLogConfig;
 };
 
