@@ -85,6 +85,8 @@ public:
 	std::optional<std::string> const& standardJsonInput() const { return m_standardJsonInput; }
 
 private:
+	/// Configures the process-wide log::LoggerRegistry from m_options.logging.
+	/// @throws CommandLineValidationError if a --log prefix matches no known category before changing the registry.
 	/// @throws CommandLineOutputError if the log file cannot be opened.
 	void applyLoggingOptions();
 	void printLogCategories();

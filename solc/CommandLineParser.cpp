@@ -32,8 +32,6 @@
 
 #include <fmt/format.h>
 
-#include <charconv>
-
 using namespace solidity::langutil;
 using namespace solidity::yul;
 
@@ -661,7 +659,7 @@ General Information)").c_str(),
 	;
 	desc.add(outputOptions);
 
-	po::options_description loggingOptions("Logging Options (for compiler developers, output format is not stable)");
+	po::options_description loggingOptions("Logging Options (unstable, for compiler developers)");
 	loggingOptions.add_options()
 		(
 			g_strLogLevel.c_str(),
@@ -672,13 +670,13 @@ General Information)").c_str(),
 			g_strLog.c_str(),
 			po::value<std::vector<std::string>>()->value_name("<prefix>=<level>[,...]"),
 			("Per-category log level overrides. The level applies to every category matching the given "
-			"dot-separated prefix; the longest matching prefix wins. Can be given multiple times and "
-			"supersedes --" + g_strLogLevel + ".").c_str()
+			"dot-separated prefix; the longest matching prefix wins, so these supersede --" + g_strLogLevel + ". "
+			"Can be given multiple times, but each prefix only once.").c_str()
 		)
 		(
 			g_strLogFile.c_str(),
-			po::value<std::string>()->value_name(g_strLogFileStderr + "|" + g_strLogFileStdout + "|<path>"),
-			"Where log lines are written, does not accept already existing files. Default: stderr."
+			po::value<std::string>()->value_name(g_strLogFileStderr + "," + g_strLogFileStdout + ",<path>"),
+			"Where to write the log lines. Default: stderr. An existing file is not overwritten."
 		)
 		(
 			g_strLogListCategories.c_str(),
@@ -1004,48 +1002,24 @@ void CommandLineParser::parseArgs(int _argc, char const* const* _argv)
 	po::notify(m_args);
 }
 
-log::Level CommandLineParser::parseLogLevel(std::string const& _levelString, std::string const& _context)
-{
-	char const* const end = _levelString.data() + _levelString.size();
-	unsigned level = 0;
-	auto const [parsedEnd, error] = std::from_chars(_levelString.data(), end, level);
-	if (error != std::errc{} || parsedEnd != end || level > log::maxLevel)
-		solThrow(
-			CommandLineValidationError,
-			fmt::format("Invalid log level '{}' {}. Expected a number from 0 to {}.", _levelString, _context, unsigned{log::maxLevel})
-		);
-	return static_cast<log::Level>(level);
-}
-
 void CommandLineParser::parseLoggingOptions()
 {
-	if (m_args.contains(g_strLogLevel))
-		m_options.logging.globalLevel = parseLogLevel(m_args[g_strLogLevel].as<std::string>(), "for --" + g_strLogLevel);
-
 	if (m_args.contains(g_strLog))
-		for (std::string const& specs: m_args[g_strLog].as<std::vector<std::string>>())
-		{
-			std::vector<std::string> splitSpecs;
-			for (std::string const& spec: boost::split(splitSpecs, specs, boost::is_any_of(",")))
-			{
-				auto const separator = spec.find('=');
-				if (separator == std::string::npos)
-					solThrow(
-						CommandLineValidationError,
-						"Invalid log spec '" + spec + "' for --" + g_strLog + ". Expected <prefix>=<level>."
-					);
+	{
+		// Joined so that a prefix repeated in a later occurrence is rejected too.
+		auto levels = log::parseLevels(util::joinHumanReadable(m_args[g_strLog].as<std::vector<std::string>>(), ","));
+		if (!levels)
+			solThrow(CommandLineValidationError, "--" + g_strLog + ": " + levels.error());
+		m_options.logging.levels = std::move(*levels);
+	}
 
-				std::string const prefix = spec.substr(0, separator);
-				log::Level const level = parseLogLevel(spec.substr(separator + 1), "in --" + g_strLog + " spec '" + spec + "'");
-				if (!log::LoggerRegistry::singleton().matchesAnyCategory(prefix))
-					solThrow(
-						CommandLineValidationError,
-						"Log category prefix '" + prefix + "' in --" + g_strLog + " does not match any known category. "
-						"Use --" + g_strLogListCategories + " to list them."
-					);
-				m_options.logging.categoryLevels.emplace_back(prefix, level);
-			}
-		}
+	if (m_args.contains(g_strLogLevel))
+	{
+		auto const level = log::parseLevel(m_args[g_strLogLevel].as<std::string>());
+		if (!level)
+			solThrow(CommandLineValidationError, "--" + g_strLogLevel + ": " + level.error());
+		m_options.logging.levels[""] = *level;
+	}
 
 	if (m_args.contains(g_strLogFile))
 	{

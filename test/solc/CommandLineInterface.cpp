@@ -41,6 +41,7 @@
 #include <map>
 #include <ostream>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -163,6 +164,40 @@ BOOST_AUTO_TEST_CASE(log_list_categories)
 	BOOST_TEST(util::contains(categories, "test.cli.interface"));
 }
 
+BOOST_AUTO_TEST_CASE(log_unknown_category_prefix)
+{
+	OptionsReaderAndMessages result = runCLI(
+		{"solc", "--no-color", "--standard-json", "--log=test.cli.doesnotexist=1"},
+		"{}"
+	);
+	BOOST_TEST(!result.success);
+	BOOST_TEST(result.stdoutContent == "");
+	BOOST_TEST(
+		result.stderrContent ==
+		"Error: Log category prefix 'test.cli.doesnotexist' in --log does not match any known category. "
+		"Use --log-list-categories to list them.\n"
+	);
+}
+
+BOOST_AUTO_TEST_CASE(log_configuration_is_restored)
+{
+	// soltest runs the CLI in-process, so it must not leave its logging configuration behind.
+	solidity::log::LoggerRegistry& registry = solidity::log::LoggerRegistry::singleton();
+	solidity::log::LoggerRegistry::Config const originalConfig = registry.config();
+	ScopeGuard const restoreConfig([&]() { registry.configure(originalConfig); });
+
+	std::ostringstream output;
+	solidity::log::LoggerRegistry::Config const config{.levels = {{"test", 2}}, .output = &output, .timestamps = false};
+	registry.configure(config);
+
+	OptionsReaderAndMessages result = runCLI(
+		{"solc", "--standard-json", "--log-level=1", "--log=test.cli.interface=3"},
+		R"({"language": "Solidity", "sources": {"a.sol": {"content": "contract C {}"}}})"
+	);
+	BOOST_TEST(result.success);
+	BOOST_TEST((registry.config() == config));
+}
+
 BOOST_AUTO_TEST_CASE(log_file)
 {
 	TemporaryDirectory tempDir(TEST_CASE_NAME);
@@ -176,10 +211,7 @@ BOOST_AUTO_TEST_CASE(log_file)
 	);
 	BOOST_TEST(result.success);
 	BOOST_TEST(result.stderrContent == "");
-	BOOST_TEST(result.options.logging.categoryLevels.size() == 1);
 	BOOST_TEST(boost::filesystem::exists(logPath));
-	// The CLI resets the process-wide registry on destruction.
-	BOOST_TEST(!cliTestLogger.shouldLog(1));
 }
 
 BOOST_AUTO_TEST_CASE(log_file_cannot_be_opened)

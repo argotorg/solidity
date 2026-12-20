@@ -798,7 +798,16 @@ bool CommandLineInterface::parseArguments(int _argc, char const* const* _argv)
 
 void CommandLineInterface::applyLoggingOptions()
 {
-	log::LoggerRegistry::Config config;
+	log::LoggerRegistry& registry = log::LoggerRegistry::singleton();
+	for (std::string const& prefix: m_options.logging.levels | ranges::views::keys)
+		if (!prefix.empty() && !registry.matchesAnyCategory(prefix))
+			solThrow(
+				CommandLineValidationError,
+				"Log category prefix '" + prefix + "' in --log does not match any known category. "
+				"Use --log-list-categories to list them."
+			);
+
+	log::LoggerRegistry::Config config{.levels = m_options.logging.levels};
 	if (!m_options.logging.file)
 		config.output = &serr(false);
 	else if (*m_options.logging.file == "stdout")
@@ -818,15 +827,6 @@ void CommandLineInterface::applyLoggingOptions()
 		config.output = m_logFile.get();
 	}
 
-	// Apply the global default first, then the per-category overrides in order, so that the
-	// overrides supersede --log-level and later occurrences win.
-	if (m_options.logging.globalLevel)
-		config.levels[""] = *m_options.logging.globalLevel;
-
-	for (auto const& [prefix, level]: m_options.logging.categoryLevels)
-		config.levels[prefix] = level;
-
-	log::LoggerRegistry& registry = log::LoggerRegistry::singleton();
 	m_restoreLogConfig.emplace([&registry, previous = registry.config()]() { registry.configure(previous); });
 	registry.configure(std::move(config));
 }
