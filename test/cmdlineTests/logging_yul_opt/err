@@ -1,0 +1,7 @@
+[L2 yul.opt] Running FunctionHoister
+[L2 yul.opt] Running FunctionGrouper
+[L2 yul.opt] Running BlockFlattener
+[L2 yul.opt] Running ForLoopInitRewriter
+[L2 yul.opt] Running UnusedPruner
+[L2 yul.opt] Running FunctionGrouper
+[L2 yul.opt] Running FunctionGrouper
