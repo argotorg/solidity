@@ -43,11 +43,13 @@ contract Test {
         return keccak256(code) == keccak256(type(S).runtimeCode);
     }
 }
-// ====
-// compileViaYul: true
 // ----
-// test() -> false
+// test() -> true
 // gas irOptimized: 76594
-// gas irOptimized code: 88200
+// gas irOptimized code: 88600
+// gas legacy: 76897
+// gas legacy code: 90800
+// gas legacyOptimized: 76578
+// gas legacyOptimized code: 90200
 // gas ssaCFGOptimized: 76633
-// gas ssaCFGOptimized code: 88400
+// gas ssaCFGOptimized code: 88800

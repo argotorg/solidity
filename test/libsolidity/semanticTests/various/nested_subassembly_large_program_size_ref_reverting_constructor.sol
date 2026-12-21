@@ -37,8 +37,5 @@ contract Test {
         return uint256(bytes32(address(new C(42)).code)) == 42;
     }
 }
-// ====
-// compileViaSSACFG: false
-// compileViaYul: true
 // ----
-// test() -> false
+// test() -> true
