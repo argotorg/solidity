@@ -51,8 +51,6 @@ public:
 	/// return it.
 	void markUsed(YulName _name) { m_usedNames.insert(_name); }
 
-	std::set<YulName> const& usedNames() { return m_usedNames; }
-
 private:
 	/// Returns true if `_name` is either used or is a restricted identifier.
 	bool illegalName(YulName _name);
