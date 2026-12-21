@@ -67,7 +67,7 @@
     return(memoryguard(128), 32)
 }
 // ====
-// EVMVersion: <=osaka
+// reachableStackDepth: 16
 // ----
 // object "object"
 // ===== SSA CFG =====

@@ -50,7 +50,7 @@ code {
 }
 }
 // ====
-// EVMVersion: <=osaka
+// reachableStackDepth: 16
 // ----
 // object "C"
 // ===== SSA CFG =====
