@@ -18,8 +18,8 @@
 
 /// Property test for the shape of the IR that Yul optimizer steps leave behind.
 ///
-/// We generate a program, run a random sequence of optimizer steps on it, followed by one of the steps
-/// in shapeChecks (with the steps these need run first), and checks the shape that step promises.
+/// Runs a random sequence of optimizer steps on a generated program, then one of the steps in shapeChecks (with
+/// the steps these need run first), and checks the shape that step promises.
 ///
 /// The checks deliberately do not call the analyses the steps are built on (TerminationFinder,
 /// ControlFlowSideEffectsCollector, CallGraphGenerator, assignedVariableNames), so that a bug there is not checked
@@ -526,58 +526,49 @@ private:
 	std::optional<YulName> m_caller;
 };
 
-struct FunctionsGrouped
+std::optional<std::string> functionsNotGrouped(Block const& _ast)
 {
-	static std::optional<std::string> firstViolation(Block const& _ast)
-	{
-		auto const isFunction = [](Statement const& _statement) {
-			return std::holds_alternative<FunctionDefinition>(_statement);
-		};
-		if (
-			!_ast.statements.empty() &&
-			std::holds_alternative<Block>(_ast.statements.front()) &&
-			ranges::all_of(_ast.statements | ranges::views::drop(1), isFunction)
-		)
-			return std::nullopt;
-		return "the outermost block is not a block followed by function definitions only";
-	}
-};
-
-struct FunctionsCalled
-{
-	static std::optional<std::string> firstViolation(Block const& _ast)
-	{
-		Calls const calls = CallCollector::callsIn(_ast);
-		std::set<YulName> called = calls.ofFunction | ranges::views::values | ranges::views::join | ranges::to<std::set>;
-		called.insert(calls.ofOutermostCode.begin(), calls.ofOutermostCode.end());
-		for (YulName const& function: calls.ofFunction | ranges::views::keys)
-			if (!called.contains(function))
-				return fmt::format("function {} is never called", function.str());
+	auto const isFunction = [](Statement const& _statement) {
+		return std::holds_alternative<FunctionDefinition>(_statement);
+	};
+	if (
+		!_ast.statements.empty() &&
+		std::holds_alternative<Block>(_ast.statements.front()) &&
+		ranges::all_of(_ast.statements | ranges::views::drop(1), isFunction)
+	)
 		return std::nullopt;
-	}
-};
+	return "the outermost block is not a block followed by function definitions only";
+}
 
-struct FunctionsReachable
+std::optional<std::string> uncalledFunction(Block const& _ast)
 {
-	static std::optional<std::string> firstViolation(Block const& _ast)
+	Calls const calls = CallCollector::callsIn(_ast);
+	std::set<YulName> called = calls.ofFunction | ranges::views::values | ranges::views::join | ranges::to<std::set>;
+	called.insert(calls.ofOutermostCode.begin(), calls.ofOutermostCode.end());
+	for (YulName const& function: calls.ofFunction | ranges::views::keys)
+		if (!called.contains(function))
+			return fmt::format("function {} is never called", function.str());
+	return std::nullopt;
+}
+
+std::optional<std::string> unreachableFunction(Block const& _ast)
+{
+	Calls const calls = CallCollector::callsIn(_ast);
+	std::set<YulName> reached = calls.ofOutermostCode;
+	std::vector<YulName> toVisit(reached.begin(), reached.end());
+	while (!toVisit.empty())
 	{
-		Calls const calls = CallCollector::callsIn(_ast);
-		std::set<YulName> reached = calls.ofOutermostCode;
-		std::vector<YulName> toVisit(reached.begin(), reached.end());
-		while (!toVisit.empty())
-		{
-			YulName const caller = toVisit.back();
-			toVisit.pop_back();
-			for (YulName const& callee: calls.ofFunction.at(caller))
-				if (reached.insert(callee).second)
-					toVisit.push_back(callee);
-		}
-		for (YulName const& function: calls.ofFunction | ranges::views::keys)
-			if (!reached.contains(function))
-				return fmt::format("function {} is not reachable from the outermost code", function.str());
-		return std::nullopt;
+		YulName const caller = toVisit.back();
+		toVisit.pop_back();
+		for (YulName const& callee: calls.ofFunction.at(caller))
+			if (reached.insert(callee).second)
+				toVisit.push_back(callee);
 	}
-};
+	for (YulName const& function: calls.ofFunction | ranges::views::keys)
+		if (!reached.contains(function))
+			return fmt::format("function {} is not reachable from the outermost code", function.str());
+	return std::nullopt;
+}
 
 using ShapeCheck = std::function<std::optional<std::string>(Dialect const&, Block const&)>;
 
@@ -596,7 +587,7 @@ using ShapeCheck = std::function<std::optional<std::string>(Dialect const&, Bloc
 ///   - UnusedPruner (u): every function is called somewhere
 std::map<char, ShapeCheck> const shapeChecks{
 	{'h', [](Dialect const&, Block const& _ast) { return FunctionsInOutermostBlock{}.firstViolation(_ast); }},
-	{'g', [](Dialect const&, Block const& _ast) { return FunctionsGrouped::firstViolation(_ast); }},
+	{'g', [](Dialect const&, Block const& _ast) { return functionsNotGrouped(_ast); }},
 	{'o', [](Dialect const&, Block const& _ast) { return NoLoopInitializers{}.firstViolation(_ast); }},
 	{'x', [](Dialect const& _dialect, Block const& _ast) { return OperandsAreVariables{_dialect}.firstViolation(_ast); }},
 	{'a', [](Dialect const& _dialect, Block const& _ast) {
@@ -605,8 +596,8 @@ std::map<char, ShapeCheck> const shapeChecks{
 		return ReassignedVariablesOnlyReadToCopy{_ast}.firstViolation(_ast);
 	}},
 	{'D', [](Dialect const& _dialect, Block const& _ast) { return NoCodeAfterUnconditionalExit{_dialect, _ast}.firstViolation(_ast); }},
-	{'l', [](Dialect const&, Block const& _ast) { return FunctionsReachable::firstViolation(_ast); }},
-	{'u', [](Dialect const&, Block const& _ast) { return FunctionsCalled::firstViolation(_ast); }},
+	{'l', [](Dialect const&, Block const& _ast) { return unreachableFunction(_ast); }},
+	{'u', [](Dialect const&, Block const& _ast) { return uncalledFunction(_ast); }},
 };
 
 /// Runs @a _steps and then @a _checkedStep on @a _source, with the steps these need before them, and asserts
@@ -646,6 +637,7 @@ void checkShape(std::string const& _source, std::string const& _steps, char cons
 	);
 }
 
+std::size_t constexpr maxRandomSteps = 12;
 std::uint8_t constexpr numCycleFunctions = 3;
 
 /// Calls between the functions c0, c1, ..., which the test adds to a generated program
@@ -661,7 +653,7 @@ std::string withCallCycles(std::string const& _program, CallCycles const& _cycle
 	std::vector<std::string> bodies(numCycleFunctions);
 	for (auto const& [caller, callee]: _cycles.callerAndCallee)
 		bodies[caller] += fmt::format("c{}() ", callee);
-	// Before the program, which ends in a `return` that would make the calls dead code
+	// Before the program, which ends in a `return` or `revert` that would make the calls dead code
 	std::string source = "{\n";
 	for (std::uint8_t const callee: _cycles.calledFromOutermostCode)
 		source += fmt::format("c{}()\n", callee);
@@ -688,7 +680,7 @@ auto inputDomain()
 			fuzztest::VectorOf(fuzztest::PairOf(cycleFunction, cycleFunction)).WithMaxSize(6),
 			fuzztest::VectorOf(cycleFunction).WithMaxSize(2)
 		),
-		stepsDomain(),
+		stepsDomain(maxRandomSteps),
 		fuzztest::ElementOf(shapeChecks | ranges::views::keys | ranges::to<std::vector>)
 	);
 }
