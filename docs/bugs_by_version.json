@@ -1650,6 +1650,7 @@
     },
     "0.6.12": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -1841,6 +1842,7 @@
     },
     "0.7.0": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -1861,6 +1863,7 @@
     },
     "0.7.1": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -1882,6 +1885,7 @@
     },
     "0.7.2": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -1904,6 +1908,7 @@
     },
     "0.7.3": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -1925,6 +1930,7 @@
     },
     "0.7.4": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -1945,6 +1951,7 @@
     },
     "0.7.5": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -1965,6 +1972,7 @@
     },
     "0.7.6": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -1985,6 +1993,7 @@
     },
     "0.8.0": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2005,6 +2014,7 @@
     },
     "0.8.1": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2025,6 +2035,7 @@
     },
     "0.8.10": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2043,6 +2054,7 @@
     },
     "0.8.11": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2062,6 +2074,7 @@
     },
     "0.8.12": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2081,6 +2094,7 @@
     },
     "0.8.13": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2103,6 +2117,7 @@
     },
     "0.8.14": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2123,6 +2138,7 @@
     },
     "0.8.15": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2141,6 +2157,7 @@
     },
     "0.8.16": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2158,6 +2175,7 @@
     },
     "0.8.17": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2174,6 +2192,7 @@
     },
     "0.8.18": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2190,6 +2209,7 @@
     },
     "0.8.19": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2207,6 +2227,7 @@
     },
     "0.8.2": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2227,6 +2248,7 @@
     },
     "0.8.20": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2244,6 +2266,7 @@
     },
     "0.8.21": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2259,6 +2282,7 @@
     },
     "0.8.22": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2274,6 +2298,7 @@
     },
     "0.8.23": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2288,6 +2313,7 @@
     },
     "0.8.24": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2302,6 +2328,7 @@
     },
     "0.8.25": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2316,6 +2343,7 @@
     },
     "0.8.26": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2331,6 +2359,7 @@
     },
     "0.8.27": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2346,6 +2375,7 @@
     },
     "0.8.28": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2362,6 +2392,7 @@
     },
     "0.8.29": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2379,6 +2410,7 @@
     },
     "0.8.3": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2398,6 +2430,7 @@
     },
     "0.8.30": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2415,6 +2448,7 @@
     },
     "0.8.31": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2432,6 +2466,7 @@
     },
     "0.8.32": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2448,6 +2483,7 @@
     },
     "0.8.33": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2464,6 +2500,7 @@
     },
     "0.8.34": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2479,6 +2516,7 @@
     },
     "0.8.35": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2494,6 +2532,7 @@
     },
     "0.8.36": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2507,6 +2546,7 @@
     },
     "0.8.37": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2517,6 +2557,7 @@
     },
     "0.8.38": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
@@ -2526,6 +2567,7 @@
     },
     "0.8.39": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap",
             "ABIDecodeStaticArrayMemoryAliasing"
         ],
@@ -2533,6 +2575,7 @@
     },
     "0.8.4": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2551,6 +2594,7 @@
     },
     "0.8.5": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2570,6 +2614,7 @@
     },
     "0.8.6": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2589,6 +2634,7 @@
     },
     "0.8.7": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2608,6 +2654,7 @@
     },
     "0.8.8": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2628,6 +2675,7 @@
     },
     "0.8.9": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "ABIDecodeStaticArrayMemoryAliasing",
             "OverlappingRecursiveStorageStructCopyCorruption",
             "MemoryByteArrayElementDeleteClearsWholeWord",
@@ -2646,6 +2694,7 @@
     },
     "0.9.0": {
         "bugs": [
+            "NestedSubassemblyOffsetTruncation",
             "UnusedStoreEliminatorStaleOverlap"
         ],
         "released": "2026-12-08"
