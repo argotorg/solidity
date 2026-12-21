@@ -32,10 +32,9 @@ using namespace solidity;
 using namespace solidity::yul;
 using namespace solidity::util;
 
-NameDispenser::NameDispenser(Dialect const& _dialect, Block const& _ast, std::set<YulName> _reservedNames):
+NameDispenser::NameDispenser(Dialect const& _dialect, Block const& _ast, std::set<YulName> const& _reservedNames):
 	NameDispenser(_dialect, NameCollector(_ast).names() + _reservedNames)
 {
-	m_reservedNames = std::move(_reservedNames);
 }
 
 NameDispenser::NameDispenser(Dialect const& _dialect, std::set<YulName> _usedNames):
@@ -59,10 +58,4 @@ YulName NameDispenser::newName(YulName _nameHint)
 bool NameDispenser::illegalName(YulName _name)
 {
 	return isRestrictedIdentifier(m_dialect, _name.str()) || m_usedNames.contains(_name);
-}
-
-void NameDispenser::reset(Block const& _ast)
-{
-	m_usedNames = NameCollector(_ast).names() + m_reservedNames;
-	m_counter = 0;
 }
