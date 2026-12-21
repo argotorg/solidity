@@ -64,6 +64,9 @@ enum AssemblyItemType
 
 enum class Precision { Precise , Approximate };
 
+/// Byte counts assumed for the pushed value of a jump tag (tag) and a data reference (dataRef).
+struct AddressLengths { size_t tag = 0; size_t dataRef = 0; };
+
 class Assembly;
 class AssemblyItem;
 using AssemblyItems = std::vector<AssemblyItem>;
@@ -235,13 +238,14 @@ public:
 		std::map<std::string, unsigned> const& _sourceIndicesMap
 	);
 
-	/// @returns an upper bound for the number of bytes required by this item, assuming that
-	/// the value of a jump tag takes @a _addressLength bytes.
+	/// @returns an upper bound for the number of bytes this item needs, counting a jump tag as
+	/// @a _addressLengths.tag bytes and a data reference (PushData/PushSub) as _addressLengths.dataRef
+	/// (which can be larger, since it may point past the code).
 	/// @param _evmVersion the EVM version
 	/// @param _precision Whether to return a precise count (which involves
 	///                   counting immutable references which are only set after
 	///                   a call to `assemble()`) or an approx. count.
-	size_t bytesRequired(size_t _addressLength, langutil::EVMVersion _evmVersion, Precision _precision = Precision::Precise) const;
+	size_t bytesRequired(AddressLengths _addressLengths, langutil::EVMVersion _evmVersion, Precision _precision = Precision::Precise) const;
 	size_t arguments() const;
 	size_t returnValues() const;
 	size_t deposit() const { return returnValues() - arguments(); }
@@ -322,7 +326,7 @@ inline size_t bytesRequired(AssemblyItems const& _items, size_t _addressLength, 
 {
 	size_t size = 0;
 	for (AssemblyItem const& item: _items)
-		size += item.bytesRequired(_addressLength, _evmVersion, _precision);
+		size += item.bytesRequired({.tag = _addressLength, .dataRef = _addressLength}, _evmVersion, _precision);
 	return size;
 }
 
