@@ -45,7 +45,7 @@ class NameSimplifier: public ASTModifier
 {
 public:
 	static constexpr char const* name{"NameSimplifier"};
-	static void run(OptimiserStepContext& _context, Block& _ast)
+	static void run(OptimiserStepContext const& _context, Block& _ast)
 	{
 		NameSimplifier{_context, _ast}(_ast);
 	}
@@ -57,7 +57,7 @@ public:
 	void operator()(FunctionDefinition& _funDef) override;
 
 private:
-	NameSimplifier(OptimiserStepContext& _context, Block const& _ast);
+	NameSimplifier(OptimiserStepContext const& _context, Block const& _ast);
 
 	/// Tries to rename a list of variables.
 	void renameVariables(std::vector<NameWithDebugData>& _variables);
@@ -65,7 +65,9 @@ private:
 	void findSimplification(YulName const& _name);
 	void translate(YulName& _name);
 
-	OptimiserStepContext& m_context;
+	Dialect const& m_dialect;
+	/// Names declared in the AST, reserved names and the new names chosen so far.
+	std::set<YulName> m_usedNames;
 	std::map<YulName, YulName> m_translations;
 };
 

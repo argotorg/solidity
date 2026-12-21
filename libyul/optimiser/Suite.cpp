@@ -200,8 +200,6 @@ void OptimiserSuite::run(
 			}
 		}
 	}
-
-	dispenser.reset(astRoot);
 	{
 		PROFILER_PROBE("NameSimplifier", probe);
 		NameSimplifier::run(suite.m_context, astRoot);

@@ -17,11 +17,10 @@
 
 #include <libyul/optimiser/NameSimplifier.h>
 #include <libyul/optimiser/NameCollector.h>
+#include <libyul/optimiser/OptimizerUtilities.h>
 #include <libyul/AST.h>
 #include <libyul/Dialect.h>
 #include <libyul/YulName.h>
-#include <libyul/optimiser/NameDispenser.h>
-#include <libyul/optimiser/OptimizerUtilities.h>
 
 #include <libsolutil/CommonData.h>
 
@@ -29,13 +28,15 @@
 
 using namespace solidity::yul;
 
-NameSimplifier::NameSimplifier(OptimiserStepContext& _context, Block const& _ast):
-	m_context(_context)
+NameSimplifier::NameSimplifier(OptimiserStepContext const& _context, Block const& _ast):
+	m_dialect(_context.dialect)
 {
+	auto const declaredNames = NameCollector(_ast).names();
+	 m_usedNames = declaredNames + _context.reservedIdentifiers;
 	for (YulName name: _context.reservedIdentifiers)
 		m_translations[name] = name;
 
-	for (YulName const& name: NameCollector(_ast).names())
+	for (YulName const& name: declaredNames)
 		findSimplification(name);
 }
 
@@ -105,14 +106,18 @@ void NameSimplifier::findSimplification(YulName const& _name)
 	for (auto const& [pattern, substitute]: replacements)
 	{
 		std::string candidate = regex_replace(name, pattern, substitute);
-		if (!candidate.empty() && !m_context.dispenser.illegalName(YulName(candidate)))
+		if (
+			!candidate.empty() &&
+			!m_usedNames.contains(YulName(candidate)) &&
+			!isRestrictedIdentifier(m_dialect, candidate)
+		)
 			name = candidate;
 	}
 
 	if (name != _name.str())
 	{
 		YulName newName{name};
-		m_context.dispenser.markUsed(newName);
+		m_usedNames.insert(newName);
 		m_translations[_name] = std::move(newName);
 	}
 }
