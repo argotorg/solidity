@@ -24,6 +24,8 @@
 
 #include <libyul/YulName.h>
 
+#include <libsolutil/UnorderedContainers.h>
+
 #include <set>
 
 namespace solidity::yul
@@ -56,7 +58,7 @@ private:
 	bool illegalName(YulName _name);
 
 	Dialect const& m_dialect;
-	std::set<YulName> m_usedNames;
+	util::unordered_flat_set<YulName> m_usedNames;
 	size_t m_counter = 0;
 };
 

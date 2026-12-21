@@ -39,7 +39,7 @@ NameDispenser::NameDispenser(Dialect const& _dialect, Block const& _ast, std::se
 
 NameDispenser::NameDispenser(Dialect const& _dialect, std::set<YulName> _usedNames):
 	m_dialect(_dialect),
-	m_usedNames(std::move(_usedNames))
+	m_usedNames(_usedNames.begin(), _usedNames.end())
 {
 }
 
