@@ -174,7 +174,13 @@ public:
 	{
 		*m_astRoot = std::get<yul::Block>(Disambiguator(m_dialect, *m_analysisInfo)(*m_astRoot));
 		m_analysisInfo.reset();
-		m_nameDispenser.reset(*m_astRoot);
+		m_nameDispenser = std::make_unique<NameDispenser>(m_dialect, *m_astRoot, m_reservedIdentifiers);
+		m_context = std::make_unique<OptimiserStepContext>(
+			m_dialect,
+			*m_nameDispenser,
+			m_reservedIdentifiers,
+			OptimiserSettings::standard().expectedExecutionsPerDeployment
+		);
 	}
 
 	enum class Output { Optimized, WithFactChecks };
@@ -183,13 +189,13 @@ public:
 	{
 		parse(_source);
 		disambiguate();
-		OptimiserSuite{m_context}.runSequence(_steps, *m_astRoot);
+		OptimiserSuite{*m_context}.runSequence(_steps, *m_astRoot);
 		if (_output == Output::WithFactChecks)
 		{
 			// Works on a copy, so that an interactive session continues with the uninstrumented code.
 			yul::Block instrumented = std::get<yul::Block>(ASTCopier{}(*m_astRoot));
 			// The FunctionHoister and ForLoopInitRewriter establish what instrumentWithFactChecks requires.
-			OptimiserSuite{m_context}.runSequence("ho", instrumented);
+			OptimiserSuite{*m_context}.runSequence("ho", instrumented);
 			std::cerr << "facts: " << yul::test::instrumentWithFactChecks(m_dialect, instrumented).size() << std::endl;
 			std::cout << AsmPrinter{m_dialect}(instrumented) << std::endl;
 		}
@@ -225,7 +231,7 @@ public:
 					case '#':
 						return;
 					case ',':
-						VarNameCleaner::run(m_context, *m_astRoot);
+						VarNameCleaner::run(*m_context, *m_astRoot);
 						// VarNameCleaner destroys the unique names guarantee of the disambiguator.
 						disambiguated = false;
 						break;
@@ -237,7 +243,7 @@ public:
 						break;
 					}
 					default:
-						OptimiserSuite{m_context}.runSequence(
+						OptimiserSuite{*m_context}.runSequence(
 							std::string_view(&option, 1),
 							*m_astRoot
 						);
@@ -259,13 +265,13 @@ private:
 	Dialect const& m_dialect{EVMDialect::strictAssemblyForEVMObjects(EVMVersion{})};
 	std::unique_ptr<AsmAnalysisInfo> m_analysisInfo;
 	std::set<YulName> const m_reservedIdentifiers = {};
-	NameDispenser m_nameDispenser{m_dialect, m_reservedIdentifiers};
-	OptimiserStepContext m_context{
+	std::unique_ptr<NameDispenser> m_nameDispenser = std::make_unique<NameDispenser>(m_dialect, m_reservedIdentifiers);
+	std::unique_ptr<OptimiserStepContext> m_context = std::make_unique<OptimiserStepContext>(
 		m_dialect,
-		m_nameDispenser,
+		*m_nameDispenser,
 		m_reservedIdentifiers,
-		solidity::frontend::OptimiserSettings::standard().expectedExecutionsPerDeployment
-	};
+		OptimiserSettings::standard().expectedExecutionsPerDeployment
+	);
 };
 
 int main(int argc, char** argv)
