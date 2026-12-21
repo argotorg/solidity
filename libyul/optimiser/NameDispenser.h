@@ -53,10 +53,10 @@ public:
 
 	std::set<YulName> const& usedNames() { return m_usedNames; }
 
+private:
 	/// Returns true if `_name` is either used or is a restricted identifier.
 	bool illegalName(YulName _name);
 
-private:
 	Dialect const& m_dialect;
 	std::set<YulName> m_usedNames;
 	size_t m_counter = 0;

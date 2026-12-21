@@ -57,5 +57,5 @@ YulName NameDispenser::newName(YulName _nameHint)
 
 bool NameDispenser::illegalName(YulName _name)
 {
-	return isRestrictedIdentifier(m_dialect, _name.str()) || m_usedNames.contains(_name);
+	return m_usedNames.contains(_name) || isRestrictedIdentifier(m_dialect, _name.str());
 }
