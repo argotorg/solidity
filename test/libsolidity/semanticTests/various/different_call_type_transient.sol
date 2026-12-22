@@ -46,7 +46,7 @@ contract Test {
 // testDelegate() -> 7, 0
 // testCall() -> 0, 8
 // testStatic() -> false
-// gas irOptimized: 96900692
-// gas legacy: 96901136
-// gas legacyOptimized: 96900725
-// gas ssaCFGOptimized: 96900648
+// gas irOptimized: 16258302
+// gas legacy: 16258746
+// gas legacyOptimized: 16258335
+// gas ssaCFGOptimized: 16258258

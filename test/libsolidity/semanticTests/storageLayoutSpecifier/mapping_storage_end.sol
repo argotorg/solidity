@@ -13,12 +13,12 @@ contract C layout at 2**256 - 2 {
 }
 // ----
 // init() ->
-// gas irOptimized: 22266197
-// gas legacy: 22447245
-// gas legacyOptimized: 22310238
-// gas ssaCFGOptimized: 22260196
+// gas irOptimized: 11143697
+// gas legacy: 11234245
+// gas legacyOptimized: 11165738
+// gas ssaCFGOptimized: 11140696
 // validate() ->
-// gas irOptimized: 2279178
-// gas legacy: 2456223
-// gas legacyOptimized: 2327216
-// gas ssaCFGOptimized: 2276178
+// gas irOptimized: 1150178
+// gas legacy: 1238723
+// gas legacyOptimized: 1174216
+// gas ssaCFGOptimized: 1148678
