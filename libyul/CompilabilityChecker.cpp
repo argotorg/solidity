@@ -32,7 +32,8 @@ using namespace solidity::util;
 
 CompilabilityChecker::CompilabilityChecker(
 	Object const& _object,
-	bool _optimizeStackAllocation
+	bool _optimizeStackAllocation,
+	std::optional<size_t> _reachableStackDepth
 )
 {
 	yulAssert(_object.hasCode());
@@ -49,7 +50,10 @@ CompilabilityChecker::CompilabilityChecker(
 			_object.code()->root(),
 			*evmDialect,
 			builtinContext,
-			_optimizeStackAllocation
+			_optimizeStackAllocation,
+			{},
+			CodeTransform::UseNamedLabels::Never,
+			_reachableStackDepth
 		);
 		transform(_object.code()->root());
 

@@ -8,7 +8,7 @@
     }
 }
 // ====
-// EVMVersion: <=osaka
+// reachableStackDepth: 16
 // ----
 // step: stackLimitEvader
 //

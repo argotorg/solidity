@@ -91,7 +91,7 @@
     }
 }
 // ====
-// EVMVersion: <amsterdam
+// reachableStackDepth: 16
 // ----
 // step: stackLimitEvader
 //

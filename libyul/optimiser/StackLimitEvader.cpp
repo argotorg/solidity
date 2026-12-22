@@ -195,7 +195,8 @@ void StackLimitEvader::run(
 void StackLimitEvader::run(
 	OptimiserStepContext& _context,
 	Block& _astRoot,
-	std::map<YulName, std::vector<YulName>> const& _unreachableVariables
+	std::map<YulName, std::vector<YulName>> const& _unreachableVariables,
+	std::optional<size_t> _reachableStackDepth
 )
 {
 	auto const* evmDialect = dynamic_cast<EVMDialect const*>(&_context.dialect);
@@ -239,7 +240,7 @@ void StackLimitEvader::run(
 		.callGraph = callGraph.functionCalls,
 		.callCycles = callCycles,
 		.functionDefinitions = functionDefinitions,
-		.reachableStackDepth = evmDialect->reachableStackDepth()
+		.reachableStackDepth = _reachableStackDepth.value_or(evmDialect->reachableStackDepth())
 	};
 	uint64_t requiredSlots = memoryOffsetAllocator.run();
 	yulAssert(requiredSlots < (uint64_t(1) << 32) - 1, "");
