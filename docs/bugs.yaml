@@ -1,3 +1,27 @@
+- uid: SOL-2026-11
+  name: NestedSubassemblyOffsetTruncation
+  summary: >-
+    In contracts compiled via IR, using ``type(C).runtimeCode`` could cause offsets and sizes embedded in the bytecode to be truncated, making the contract read wrong data or code.
+  description: >-
+    The bytecode of a contract may embed the bytecode of other contracts it creates or refers to, called subassemblies, as well as constant data.
+    Offsets at which they are placed and the total size of the bytecode are pushed onto the stack using push instructions of the same width.
+    The assembler selects this width before the final layout is known, based on an estimate of the bytecode size.
+    The estimate included only direct subassemblies.
+    The IR-based code generator, however, can also refer to nested ones.
+    In Solidity, the only way to do this is ``type(C).runtimeCode``, which refers to the runtime code of ``C`` nested in its creation code.
+    Such a subassembly is appended to the bytecode separately, but its size was not taken into account.
+    If this additional code made the bytecode exceed 255 or 65535 bytes while the estimate did not, the offsets and the size that needed an extra byte had their most significant byte silently dropped.
+    As a result, the affected contract could use wrong values of constants, read constructor arguments from the wrong location, or use wrong code when creating another contract or evaluating ``type(C).creationCode`` or ``type(C).runtimeCode``.
+    The bug could be triggered regardless of optimizer settings, but only when the size of the bytecode was in a specific range just above one of the two limits, whose width depends on the size of the nested subassemblies.
+    Using only ``new C()`` or ``type(C).creationCode`` does not trigger the bug because both refer to the creation code of ``C``, which is a direct subassembly.
+    Pure Yul code referencing nested objects, e.g. with ``dataoffset("A.B")``, was affected as well.
+    The evmasm pipeline never refers to nested subassemblies in this way and was not affected.
+  introduced: 0.6.12
+  fixed: 0.9.1
+  severity: very low
+  conditions:
+    viaIR: true
+
 - uid: SOL-2026-10
   name: UnusedStoreEliminatorStaleOverlap
   summary: >-

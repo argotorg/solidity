@@ -1,6 +1,7 @@
 ### 0.9.1 (unreleased)
 
 Important Bugfixes:
+* Assembler: Fix offsets of subassemblies and data being truncated in bytecode generated from Yul (including via IR) when nested subassemblies are referenced and the bytecode crosses a size that needs an extra byte to encode offsets.
 * Yul Optimizer: Fix `UnusedStoreEliminator` incorrectly removing `mstore` or `sstore` instructions when handling reassigned variables or variables declared inside a loop.
 
 Language Features:
