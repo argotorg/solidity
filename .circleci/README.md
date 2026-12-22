@@ -11,7 +11,7 @@ The images are pushed to the GitHub Container Registry:
 
     ghcr.io/argotorg/solidity-buildpack-deps
 
-Each image is tagged as `<variant>-<version>` (e.g. `ubuntu2604-1`, `ubuntu2604.clang-1`, `ubuntu2604.arm-1`, `emscripten-28`),
+Each image is tagged as `<variant>-<version>` (e.g. `ubuntu2604-1`, `ubuntu2604.clang-1`, `ubuntu2604.arm-1`, `emscripten-29`),
 where the variant is the suffix of the Dockerfile name and the version is the value of `LABEL version` in that Dockerfile.
 The available tags are listed at https://github.com/argotorg/solidity/pkgs/container/solidity-buildpack-deps
 

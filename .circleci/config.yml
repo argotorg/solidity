@@ -22,8 +22,8 @@ parameters:
   emscripten-docker-image:
     type: string
     # NOTE: Please remember to update the `scripts/build_emscripten.sh` whenever the hash of this image changes.
-    # ghcr.io/argotorg/solidity-buildpack-deps:emscripten-28
-    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:f9ae0968000ca367ad2c3743a1e6b72c9f3bf32ad42960dab4ee1686d67dc259"
+    # ghcr.io/argotorg/solidity-buildpack-deps:emscripten-29
+    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:7e43a04609392822db885a0c794cbb04429c250befbb523c0c4ed812164cf8eb"
   evm-version:
     type: string
     default: osaka
