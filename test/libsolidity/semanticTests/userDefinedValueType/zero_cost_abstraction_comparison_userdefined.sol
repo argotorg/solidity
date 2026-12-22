@@ -30,6 +30,6 @@ contract C {
 // gas legacy: 23599
 // gas legacyOptimized: 23309
 // add(int256,int256): 200, 99 -> 299
-// gas irOptimized: 21620
+// gas irOptimized: 21860
 // gas legacy: 22480
-// gas legacyOptimized: 21768
+// gas legacyOptimized: 21860

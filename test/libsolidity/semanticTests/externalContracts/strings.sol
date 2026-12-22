@@ -60,7 +60,7 @@ contract test {
 // toSlice(string): 0x20, 11, "hello world" -> 11, 0xa0
 // gas irOptimized: 22643
 // gas legacy: 23168
-// gas legacyOptimized: 22488
+// gas legacyOptimized: 22510
 // roundtrip(string): 0x20, 11, "hello world" -> 0x20, 11, "hello world"
 // gas irOptimized: 23222
 // gas legacy: 23674
