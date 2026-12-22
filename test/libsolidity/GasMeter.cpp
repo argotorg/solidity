@@ -104,7 +104,12 @@ public:
 	}
 };
 
-BOOST_FIXTURE_TEST_SUITE(GasMeterTests, GasMeterTestFramework)
+// The gas meter does not support the Amsterdam gas schedule (state gas, EIP-8037) yet.
+BOOST_FIXTURE_TEST_SUITE(
+	GasMeterTests,
+	GasMeterTestFramework,
+	*boost::unit_test::precondition(maxEVMVersionCheck(EVMVersion::osaka()))
+)
 
 BOOST_AUTO_TEST_CASE(simple_contract)
 {
