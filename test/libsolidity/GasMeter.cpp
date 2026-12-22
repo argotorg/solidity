@@ -86,9 +86,22 @@ public:
 			*m_compiler.runtimeAssemblyItems(m_compiler.lastContractName()),
 			_sig
 		);
+		for (bytes const& arguments: _argumentVariants)
+			gas = std::max(gas, calldataFloor(hash.asBytes() + arguments));
 		BOOST_REQUIRE(!gas.isInfinite);
 		BOOST_CHECK_LE(m_gasUsed, gas.value);
 		BOOST_CHECK_LE(gas.value - _tolerance, m_gasUsed);
+	}
+
+	/// @returns the least gas a call with the given data can use (EIP-7623).
+	static GasMeter::GasConsumption calldataFloor(bytes const& _data)
+	{
+		if (solidity::test::CommonOptions::get().evmVersion() < EVMVersion::prague())
+			return u256(0);
+		u256 tokens = 0;
+		for (uint8_t i: _data)
+			tokens += i != 0 ? 4 : 1;
+		return GasCosts::txGas + 10 * tokens;
 	}
 
 	static GasMeter::GasConsumption gasForTransaction(bytes const& _data, bool _isCreation)
