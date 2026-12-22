@@ -28,8 +28,7 @@ set(sources
     TestCaseReader.h
     TestCaseTest.cpp
 )
-# EVMHost is not used any more.
-detect_stray_source_files("${sources};EVMHost.cpp;EVMHost.h" ".")
+detect_stray_source_files("${sources}" ".")
 
 set(contracts_sources
     contracts/AuctionRegistrar.cpp
