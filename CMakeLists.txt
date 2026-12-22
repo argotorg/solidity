@@ -22,11 +22,6 @@ endif()
 
 include(EthToolchains)
 
-# Set cmake_policies
-include(EthPolicy)
-eth_policy()
-
-# project name and version should be set after cmake_policy CMP0048
 set(PROJECT_VERSION "0.9.1")
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
 project(solidity VERSION ${PROJECT_VERSION} LANGUAGES C CXX)
