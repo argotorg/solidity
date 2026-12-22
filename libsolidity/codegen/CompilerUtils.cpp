@@ -33,6 +33,8 @@
 #include <libsolutil/Whiskers.h>
 #include <libsolutil/StackTooDeepString.h>
 
+#include <limits>
+
 using namespace solidity;
 using namespace solidity::evmasm;
 using namespace solidity::frontend;
@@ -934,6 +936,10 @@ void CompilerUtils::convertType(
 			}
 			unsigned sourceSize = sourceType->sizeOnStack();
 			unsigned targetSize = targetType ? targetType->sizeOnStack() : 0;
+			solAssert(sourceSize <= depth);
+			solAssert(targetSize <= std::numeric_limits<unsigned>::max() - (depth - sourceSize));
+			// Distance from the top of the stack to the component's place after the conversion.
+			unsigned targetDepth = depth - sourceSize + targetSize;
 			if (!targetType || *sourceType != *targetType || _cleanupNeeded)
 			{
 				if (targetType)
@@ -944,15 +950,22 @@ void CompilerUtils::convertType(
 				}
 				if (sourceSize > 0 || targetSize > 0)
 				{
+					// The swap below reaches deeper than the copy above if the component grows.
+					assertThrow(
+						std::min(sourceSize, targetSize) == 0 ||
+						targetDepth <= m_context.reachableStackDepth(),
+						StackTooDeepError,
+						util::stackTooDeepString
+					);
 					// Move it back into its place.
 					for (unsigned j = 0; j < std::min(sourceSize, targetSize); ++j)
 						m_context <<
-							AssemblyItem::swap(depth + targetSize - sourceSize) <<
+							AssemblyItem::swap(targetDepth) <<
 							Instruction::POP;
 					// Value shrank
 					for (unsigned j = targetSize; j < sourceSize; ++j)
 					{
-						moveToStackTop(depth + targetSize - sourceSize, 1);
+						moveToStackTop(targetDepth, 1);
 						m_context << Instruction::POP;
 					}
 					// Value grew

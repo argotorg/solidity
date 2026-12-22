@@ -36,6 +36,7 @@
 
 #include <boost/rational.hpp>
 
+#include <limits>
 #include <map>
 #include <memory>
 #include <optional>
@@ -342,6 +343,7 @@ public:
 					sizeOnStack += std::get<1>(slot)->sizeOnStack();
 				else
 					++sizeOnStack;
+			solAssert(sizeOnStack <= std::numeric_limits<unsigned>::max());
 			m_stackSize = sizeOnStack;
 		}
 		return static_cast<unsigned>(*m_stackSize);
