@@ -8,13 +8,13 @@ contract Test {
 }
 // ----
 // constructor(): 7, 0x40, 78, "abcdefghijklmnopqrstuvwxyzabcdef", "ghijklmnopqrstuvwxyzabcdefghijkl", "mnopqrstuvwxyz" ->
-// gas irOptimized: 181223
+// gas irOptimized: 181295
 // gas irOptimized code: 72800
-// gas legacy: 195484
+// gas legacy: 195612
 // gas legacy code: 109400
-// gas legacyOptimized: 181853
+// gas legacyOptimized: 181927
 // gas legacyOptimized code: 71400
-// gas ssaCFGOptimized: 180833
+// gas ssaCFGOptimized: 180903
 // gas ssaCFGOptimized code: 71200
 // m_x() -> 7
 // m_s() -> 0x20, 78, "abcdefghijklmnopqrstuvwxyzabcdef", "ghijklmnopqrstuvwxyzabcdefghijkl", "mnopqrstuvwxyz"

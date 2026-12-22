@@ -60,6 +60,6 @@ contract C {
 // ====
 // ----
 // constructor()
-// gas legacy: 66967
+// gas legacy: 66997
 // gas legacy code: 57600
 // f(): true, true -> true, true

@@ -41,10 +41,10 @@ contract C {
 // compileViaYul: true
 // ----
 // constructor() ->
-// gas irOptimized: 72967
+// gas irOptimized: 73077
 // gas irOptimized code: 288800
 // gas legacy: 83499
 // gas legacy code: 408800
-// gas ssaCFGOptimized: 67039
+// gas ssaCFGOptimized: 67097
 // gas ssaCFGOptimized code: 153600
 // f() -> -1, 1

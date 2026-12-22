@@ -12,7 +12,7 @@ contract C {
 // EVMVersion: >=cancun
 // ----
 // constructor() ->
-// gas legacy: 59027
+// gas legacy: 59051
 // gas legacy code: 70400
 // account: 0 -> 0x1212121212121212121212121212120000000012
 // balance: 0x1212121212121212121212121212120000000012 -> 1267650600228229401496703205376

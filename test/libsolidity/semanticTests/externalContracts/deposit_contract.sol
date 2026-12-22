@@ -176,13 +176,13 @@ contract DepositContract is IDepositContract, ERC165 {
 }
 // ----
 // constructor()
-// gas irOptimized: 809184
+// gas irOptimized: 809372
 // gas irOptimized code: 553400
-// gas legacy: 920228
+// gas legacy: 920724
 // gas legacy code: 1438800
-// gas legacyOptimized: 848699
+// gas legacyOptimized: 848997
 // gas legacyOptimized code: 878200
-// gas ssaCFGOptimized: 808294
+// gas ssaCFGOptimized: 808482
 // gas ssaCFGOptimized code: 555000
 // supportsInterface(bytes4): 0x0 -> 0
 // supportsInterface(bytes4): 0xffffffff00000000000000000000000000000000000000000000000000000000 -> false # defined to be false by ERC-165 #

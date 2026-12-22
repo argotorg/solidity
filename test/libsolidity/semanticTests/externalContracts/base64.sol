@@ -33,13 +33,13 @@ contract test {
 // EVMVersion: >=constantinople
 // ----
 // constructor()
-// gas irOptimized: 78376
+// gas irOptimized: 78476
 // gas irOptimized code: 313400
-// gas legacy: 102214
+// gas legacy: 102414
 // gas legacy code: 629800
-// gas legacyOptimized: 87926
+// gas legacyOptimized: 88064
 // gas legacyOptimized code: 429800
-// gas ssaCFGOptimized: 78666
+// gas ssaCFGOptimized: 78768
 // gas ssaCFGOptimized code: 316800
 // encode_inline_asm(bytes): 0x20, 0 -> 0x20, 0
 // encode_inline_asm(bytes): 0x20, 1, "f" -> 0x20, 4, "Zg=="

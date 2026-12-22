@@ -33,13 +33,13 @@ contract test {
 }
 // ----
 // constructor()
-// gas irOptimized: 77606
+// gas irOptimized: 77704
 // gas irOptimized code: 305200
-// gas legacy: 92110
+// gas legacy: 92276
 // gas legacy code: 523600
-// gas legacyOptimized: 82667
+// gas legacyOptimized: 82785
 // gas legacyOptimized code: 369200
-// gas ssaCFGOptimized: 77326
+// gas ssaCFGOptimized: 77424
 // gas ssaCFGOptimized code: 305000
 // prb_pi() -> 3141592656369545286
 // gas irOptimized: 55004

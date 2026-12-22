@@ -65,7 +65,7 @@ contract C {
 // compileViaYul: false
 // ----
 // constructor() ->
-// gas legacy: 92268
+// gas legacy: 92422
 // gas legacy code: 483000
-// gas legacyOptimized: 75022
+// gas legacyOptimized: 75110
 // gas legacyOptimized code: 270000

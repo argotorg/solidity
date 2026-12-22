@@ -12,13 +12,13 @@ contract D is C {
 }
 // ----
 // constructor(): 2, 0 ->
-// gas irOptimized: 101175
+// gas irOptimized: 101193
 // gas irOptimized code: 15200
-// gas legacy: 105192
+// gas legacy: 105226
 // gas legacy code: 32000
-// gas legacyOptimized: 101503
+// gas legacyOptimized: 101523
 // gas legacyOptimized code: 17000
-// gas ssaCFGOptimized: 101081
+// gas ssaCFGOptimized: 101099
 // gas ssaCFGOptimized code: 13800
 // i() -> 2
 // k() -> 1
