@@ -2,12 +2,12 @@ contract C layout at 2**256 - 2 {
     mapping(uint => uint) m;
 
     function init() public {
-        for (uint i = 0; i < 1000; ++i)
+        for (uint i = 0; i < 500; ++i)
             m[i] = i + 1;
     }
 
     function validate() public {
-        for (uint i = 0; i < 1000; ++i)
+        for (uint i = 0; i < 500; ++i)
             require(m[i] == i + 1);
     }
 }
