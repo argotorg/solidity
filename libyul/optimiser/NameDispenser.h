@@ -49,10 +49,6 @@ public:
 	/// @returns a currently unused name that should be similar to _nameHint.
 	YulName newName(YulName _nameHint);
 
-	/// Mark @a _name as used, i.e. the dispenser's newName function will not
-	/// return it.
-	void markUsed(YulName _name) { m_usedNames.insert(_name); }
-
 private:
 	/// Returns true if `_name` is either used or is a restricted identifier.
 	bool illegalName(YulName _name);
