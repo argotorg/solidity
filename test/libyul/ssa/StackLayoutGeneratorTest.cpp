@@ -28,7 +28,7 @@
 
 #include <libyul/backends/evm/ssa/transform/OptimizationPipeline.h>
 
-#include <libyul/Common.h>
+#include <test/libyul/Common.h>
 #include <libyul/YulStack.h>
 
 #include <fmt/ranges.h>

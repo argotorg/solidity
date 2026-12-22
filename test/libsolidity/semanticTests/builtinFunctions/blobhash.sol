@@ -6,7 +6,7 @@ contract C {
         return blobhash(1);
     }
     function h() public view returns(bytes32) {
-        // NOTE: blobhash(2) should return 0 since EVMHost has only two blob hashes injected in the block the transaction is being executed.
+        // NOTE: blobhash(2) should return 0 since the transaction has only two blob hashes.
         return blobhash(2);
     }
 }

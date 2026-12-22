@@ -22,7 +22,7 @@
 
 #include <test/libyul/Common.h>
 
-#include <libsolidity/util/SoltestErrors.h>
+#include <test/libsolidity/util/SoltestErrors.h>
 
 #include <libyul/optimiser/Disambiguator.h>
 #include <libyul/optimiser/ExpressionInliner.h>
