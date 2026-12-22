@@ -49,13 +49,13 @@ contract test {
 }
 // ----
 // constructor()
-// gas irOptimized: 94949
+// gas irOptimized: 95113
 // gas irOptimized code: 515800
-// gas legacy: 126346
+// gas legacy: 126640
 // gas legacy code: 932600
-// gas legacyOptimized: 102639
+// gas legacyOptimized: 102833
 // gas legacyOptimized code: 612400
-// gas ssaCFGOptimized: 93494
+// gas ssaCFGOptimized: 93652
 // gas ssaCFGOptimized code: 498600
 // toSlice(string): 0x20, 11, "hello world" -> 11, 0xa0
 // gas irOptimized: 22643

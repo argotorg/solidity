@@ -18,13 +18,13 @@ contract C is B layout at 7 {
 }
 // ----
 // constructor(): 1, 2, 3
-// gas irOptimized: 103548
+// gas irOptimized: 103576
 // gas irOptimized code: 22200
-// gas legacy: 114749
+// gas legacy: 114819
 // gas legacy code: 71400
-// gas legacyOptimized: 106296
+// gas legacyOptimized: 106334
 // gas legacyOptimized code: 31400
-// gas ssaCFGOptimized: 103465
+// gas ssaCFGOptimized: 103493
 // gas ssaCFGOptimized code: 21000
 // x() -> 2
 // y() -> 4

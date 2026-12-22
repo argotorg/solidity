@@ -39,13 +39,13 @@ contract Main {
 }
 // ----
 // constructor(), 22 wei ->
-// gas irOptimized: 142755
+// gas irOptimized: 142807
 // gas irOptimized code: 104200
-// gas legacy: 156599
+// gas legacy: 156709
 // gas legacy code: 236400
-// gas legacyOptimized: 143592
+// gas legacyOptimized: 143648
 // gas legacyOptimized code: 118000
-// gas ssaCFGOptimized: 141525
+// gas ssaCFGOptimized: 141573
 // gas ssaCFGOptimized code: 91200
 // getFlag() -> true
 // getName() -> "abc"

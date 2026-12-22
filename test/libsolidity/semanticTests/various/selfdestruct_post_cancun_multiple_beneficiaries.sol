@@ -35,13 +35,13 @@ contract D {
 // EVMVersion: >=cancun
 // ----
 // constructor(), 2 ether ->
-// gas irOptimized: 107373
+// gas irOptimized: 107413
 // gas irOptimized code: 110000
-// gas legacy: 120439
+// gas legacy: 120531
 // gas legacy code: 253800
-// gas legacyOptimized: 109015
+// gas legacyOptimized: 109063
 // gas legacyOptimized code: 130800
-// gas ssaCFGOptimized: 106500
+// gas ssaCFGOptimized: 106538
 // gas ssaCFGOptimized code: 100000
 // balance: 0x1111111111111111111111111111111111111111 -> 0
 // balance: 0x2222222222222222222222222222222222222222 -> 0

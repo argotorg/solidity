@@ -12,13 +12,13 @@ contract C {
 }
 // ----
 // constructor()
-// gas irOptimized: 79868
+// gas irOptimized: 79878
 // gas irOptimized code: 22000
-// gas legacy: 83571
+// gas legacy: 83597
 // gas legacy code: 68600
-// gas legacyOptimized: 80338
+// gas legacyOptimized: 80350
 // gas legacyOptimized code: 26400
-// gas ssaCFGOptimized: 79791
+// gas ssaCFGOptimized: 79801
 // gas ssaCFGOptimized code: 20800
 // genesisHash() -> 0x3737373737373737373737373737373737373737373737373737373737373737
 // currentHash() -> 0

@@ -8,13 +8,13 @@ contract C {
 }
 // ----
 // constructor(): 1, 2, 3 ->
-// gas irOptimized: 124975
+// gas irOptimized: 124999
 // gas irOptimized code: 14600
-// gas legacy: 142553
+// gas legacy: 142641
 // gas legacy code: 46200
-// gas legacyOptimized: 126306
+// gas legacyOptimized: 126336
 // gas legacyOptimized code: 23400
-// gas ssaCFGOptimized: 124681
+// gas ssaCFGOptimized: 124705
 // gas ssaCFGOptimized code: 13000
 // a(uint256): 0 -> 1
 // a(uint256): 1 -> 2
