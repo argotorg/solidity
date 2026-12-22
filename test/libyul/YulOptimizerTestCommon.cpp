@@ -43,7 +43,6 @@
 #include <libyul/optimiser/LoadResolver.h>
 #include <libyul/optimiser/LoopInvariantCodeMotion.h>
 #include <libyul/optimiser/StackLimitEvader.h>
-#include <libyul/optimiser/NameDisplacer.h>
 #include <libyul/optimiser/Rematerialiser.h>
 #include <libyul/optimiser/ExpressionSimplifier.h>
 #include <libyul/optimiser/UnusedFunctionParameterPruner.h>
@@ -89,15 +88,6 @@ YulOptimizerTestCommon::YulOptimizerTestCommon(
 
 	m_namedSteps = {
 		{"disambiguator", [&]() { return disambiguate(); }},
-		{"nameDisplacer", [&]() {
-			auto block = disambiguate();
-			updateContext(block);
-			NameDisplacer{
-				*m_nameDispenser,
-				{"illegal1"_yulname, "illegal2"_yulname, "illegal3"_yulname, "illegal4"_yulname, "illegal5"_yulname}
-			}(block);
-			return block;
-		}},
 		{"blockFlattener", [&]() {
 			auto block = disambiguate();
 			updateContext(block);
