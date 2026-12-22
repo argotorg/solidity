@@ -21,11 +21,11 @@ contract A {
 // ----
 // different_salt() -> true
 // same_salt() -> true
-// gas irOptimized: 98438294
+// gas irOptimized: 16515866
 // gas irOptimized code: 600
-// gas legacy: 98437509
+// gas legacy: 16515081
 // gas legacy code: 1600
-// gas legacyOptimized: 98437367
+// gas legacyOptimized: 16514939
 // gas legacyOptimized code: 1600
-// gas ssaCFGOptimized: 98438300
+// gas ssaCFGOptimized: 16515872
 // gas ssaCFGOptimized code: 600

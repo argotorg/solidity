@@ -110,7 +110,7 @@ contract D {
 // test_balance_after_selfdestruct() ->
 // exists() -> true
 // deploy_create2() -> FAILURE
-// gas irOptimized: 96903653
-// gas legacy: 96903658
-// gas legacyOptimized: 96903639
-// gas ssaCFGOptimized: 96903643
+// gas irOptimized: 16261263
+// gas legacy: 16261268
+// gas legacyOptimized: 16261249
+// gas ssaCFGOptimized: 16261253

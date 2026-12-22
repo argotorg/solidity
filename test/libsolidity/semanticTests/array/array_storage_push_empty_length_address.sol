@@ -31,5 +31,5 @@ contract C {
 // gas legacyOptimized: 1393660
 // gas ssaCFGOptimized: 1908123
 // set_get_length(uint256): 0xFFFFF -> FAILURE # Out-of-gas #
-// gas irOptimized: 100000000
-// gas legacyOptimized: 100000000
+// gas irOptimized: 16777216
+// gas legacyOptimized: 16777216

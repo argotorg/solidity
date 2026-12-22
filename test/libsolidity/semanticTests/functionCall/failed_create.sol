@@ -30,10 +30,10 @@ contract C {
 // f(uint256): 20 -> FAILURE
 // x() -> 1
 // stack(uint256): 1023 -> FAILURE
-// gas irOptimized: 296778
-// gas legacy: 527207
-// gas legacyOptimized: 353607
-// gas ssaCFGOptimized: 295701
+// gas irOptimized: 235814
+// gas legacy: 403919
+// gas legacyOptimized: 277814
+// gas ssaCFGOptimized: 234963
 // x() -> 1
 // stack(uint256): 10 ->
 // x() -> 2
