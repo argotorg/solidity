@@ -22,6 +22,7 @@ Bugfixes:
 * Yul IR Code Generation: Clear dirty upper bits in storage array indices to prevent accessing the wrong element or reverting on a valid index.
 
 Build System:
+* Update minimum version requirement of CMake to 3.28.
 * Update minimum version requirements of GCC and Clang to 13.4 and 19.1.7, respectively.
 
 

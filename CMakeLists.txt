@@ -1,4 +1,8 @@
-cmake_minimum_required(VERSION 3.21.3)
+cmake_minimum_required(VERSION 3.28)
+
+# CMake 3.28 scans C++20 sources for modules by default. We do not use them and the scanning causes
+# broken rebuilds with the Visual Studio generator.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
