@@ -57,9 +57,9 @@ contract test {
 // gas ssaCFGOptimized: 164457
 // gas ssaCFGOptimized code: 1497200
 // div(uint256,uint256): 3141592653589793238, 88714123 -> 35412542528203691288251815328
-// gas irOptimized: 21909
+// gas irOptimized: 22160
 // gas legacy: 22475
-// gas legacyOptimized: 21998
+// gas legacyOptimized: 22160
 // exp(uint256): 3141592653589793238 -> 23140692632779268978
 // gas irOptimized: 24331
 // gas legacy: 25026
@@ -81,9 +81,9 @@ contract test {
 // gas legacy: 30900
 // gas legacyOptimized: 27994
 // mul(uint256,uint256): 3141592653589793238, 88714123 -> 278703637
-// gas irOptimized: 21985
+// gas irOptimized: 22160
 // gas legacy: 22581
-// gas legacyOptimized: 22089
+// gas legacyOptimized: 22160
 // pow(uint256,uint256): 3141592653589793238, 5 -> 306019684785281453040
 // gas irOptimized: 22313
 // gas legacy: 23196
