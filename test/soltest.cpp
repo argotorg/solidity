@@ -40,7 +40,6 @@
 
 #include <test/InteractiveTests.h>
 #include <test/Common.h>
-#include <test/EVMHost.h>
 
 #include <boost/algorithm/string.hpp>
 #include <boost/algorithm/string/predicate.hpp>
@@ -135,7 +134,6 @@ int registerTests(
 	TestCase::Config config{
 		fullpath.string(),
 		solidity::test::CommonOptions::get().evmVersion(),
-		solidity::test::CommonOptions::get().vmPaths,
 		solidity::test::CommonOptions::get().enforceGasTest,
 		solidity::test::CommonOptions::get().enforceGasTestMinValue,
 	};

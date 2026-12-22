@@ -1,7 +1,7 @@
 {
     sstore(0, blobhash(0))
     sstore(1, blobhash(1))
-    sstore(2, blobhash(2)) // should store 0 since EVMHost has only two blob hashes injected in the block the transaction is being executed.
+    sstore(2, blobhash(2)) // should store 0 since there are only two blob hashes.
 }
 // ====
 // EVMVersion: >=cancun
