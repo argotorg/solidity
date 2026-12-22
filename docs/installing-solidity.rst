@@ -338,6 +338,11 @@ The following are dependencies for all builds of Solidity:
 .. _z3: https://github.com/Z3Prover/z3
 
 .. note::
+    The tests are built by default. This requires an Internet connection, because
+    `evmone <https://github.com/ipsilon/evmone>`_ and its dependencies are downloaded during the build.
+    If you only need the compiler, pass the ``-DTESTS=OFF`` option to CMake.
+
+.. note::
     Solidity versions prior to 0.5.10 can fail to correctly link against Boost versions 1.70+.
     A possible workaround is to temporarily rename ``<Boost install path>/lib/cmake/Boost-1.70.0``
     prior to running the cmake command to configure Solidity.
