@@ -33,7 +33,7 @@
 # Using $(em-config CACHE)/sysroot/usr seems to work, though, and still has cmake find the
 # dependencies automatically.
 FROM emscripten/emsdk:3.1.54 AS base
-LABEL version="28"
+LABEL version="29"
 
 ADD emscripten.jam /usr/src
 RUN <<-EOF
@@ -47,6 +47,17 @@ RUN <<-EOF
 		python3-pip \
 		sudo && \
 	pip3 install requests
+EOF
+
+# Install CMake (the version in the base image is too old)
+RUN <<-EOF
+	set -ex
+	cd /usr/src
+	wget -q 'https://github.com/Kitware/CMake/releases/download/v3.28.6/cmake-3.28.6-linux-x86_64.tar.gz' -O cmake.tar.gz
+	echo "931e3c0d546ee03ca72bb147ccd9b49e3b6252f765f66bf21b9d165519940458  cmake.tar.gz" | sha256sum --check
+	tar -xzf cmake.tar.gz -C /usr/local --strip-components=1
+	rm cmake.tar.gz
+	cmake --version
 EOF
 
 # Install Z3
