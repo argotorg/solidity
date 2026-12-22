@@ -97,6 +97,9 @@ public:
 		GasMeter::GasConsumption gas = _isCreation ? GasCosts::txCreateGas : GasCosts::txGas;
 		for (auto i: _data)
 			gas += i != 0 ? GasCosts::txDataNonZeroGas(evmVersion) : GasCosts::txDataZeroGas;
+		// EIP-3860: init code costs 2 gas per word since Shanghai.
+		if (_isCreation && evmVersion >= EVMVersion::shanghai())
+			gas += u256(2) * ((_data.size() + 31) / 32);
 		return gas;
 	}
 };
