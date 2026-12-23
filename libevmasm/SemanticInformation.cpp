@@ -211,6 +211,7 @@ bool SemanticInformation::breaksCSEAnalysisBlock(AssemblyItem const& _item, bool
 	case PushData:
 	case PushLibraryAddress:
 	case PushImmutable:
+	case evmasm::Exchange:
 		return false;
 	case evmasm::Operation:
 	case evmasm::SwapN:

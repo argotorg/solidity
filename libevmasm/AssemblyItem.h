@@ -58,6 +58,7 @@ enum AssemblyItemType
 	AssignImmutable, ///< Assigns the current value on the stack to an immutable variable. Only valid during creation code.
 	SwapN, ///< SWAPN with immediate argument.
 	DupN, ///< DUPN with immediate argument.
+	Exchange, ///< EXCHANGE with immediate argument.
 
 	VerbatimBytecode, ///< Contains data that is inserted into the bytecode code section without modification.
 };
@@ -83,6 +84,7 @@ public:
 	{
 		solAssert(_i != Instruction::SWAPN, "Construct via AssemblyItem::swap");
 		solAssert(_i != Instruction::DUPN, "Construct via AssemblyItem::dup");
+		solAssert(_i != Instruction::EXCHANGE, "Construct via AssemblyItem::exchange");
 	}
 	AssemblyItem(AssemblyItemType _type, u256 _data = 0, langutil::DebugData::ConstPtr _debugData = langutil::DebugData::create()):
 		m_type(_type),
@@ -90,11 +92,13 @@ public:
 	{
 		solAssert(m_type != SwapN, "Construct via AssemblyItem::swap");
 		solAssert(m_type != DupN, "Construct via AssemblyItem::dup");
+		solAssert(m_type != Exchange, "Construct via AssemblyItem::exchange");
 		if (m_type == Operation)
 		{
 			m_instruction = Instruction(uint8_t(_data));
 			solAssert(m_instruction != Instruction::SWAPN, "Construct via AssemblyItem::swap");
 			solAssert(m_instruction != Instruction::DUPN, "Construct via AssemblyItem::dup");
+			solAssert(m_instruction != Instruction::EXCHANGE, "Construct via AssemblyItem::exchange");
 		}
 		else
 			m_data = std::make_shared<u256>(std::move(_data));
@@ -127,6 +131,14 @@ public:
 			return AssemblyItem(dupInstruction(static_cast<unsigned>(_depth)), std::move(_debugData));
 		solAssert(isValidDupSwapNDepth(_depth), "Invalid DUPN depth.");
 		return AssemblyItem(DupN, Instruction::DUPN, _depth, std::move(_debugData));
+	}
+	/// @returns an EXCHANGE item swapping the values @a _n and @a _m slots below the top of the stack.
+	/// Equivalent to `SWAP<n> SWAP<m> SWAP<n>`.
+	/// Only depths with 1 <= n < m and n + m <= 30 can be encoded, see EIP-8024.
+	static AssemblyItem exchange(size_t _n, size_t _m, langutil::DebugData::ConstPtr _debugData = langutil::DebugData::create())
+	{
+		solAssert(isValidExchangeDepths(_n, _m), "Invalid EXCHANGE depths.");
+		return AssemblyItem(Exchange, Instruction::EXCHANGE, (_n << 8) | _m, std::move(_debugData));
 	}
 
 	AssemblyItem(AssemblyItem const&) = default;
@@ -167,7 +179,8 @@ public:
 		bool const shouldHaveInstruction =
 			m_type == Operation ||
 			m_type == SwapN ||
-			m_type == DupN;
+			m_type == DupN ||
+			m_type == Exchange;
 		solAssert(shouldHaveInstruction == m_instruction.has_value());
 		return shouldHaveInstruction;
 	}
@@ -182,6 +195,13 @@ public:
 	{
 		solAssert(m_type == SwapN || m_type == DupN);
 		return static_cast<size_t>(data());
+	}
+	/// @returns the stack depths (n, m) of the two values swapped by an EXCHANGE item, where n < m.
+	std::pair<size_t, size_t> exchangeDepths() const
+	{
+		solAssert(m_type == Exchange);
+		size_t const depths = static_cast<size_t>(data());
+		return {depths >> 8, depths & 0xff};
 	}
 
 	/// @returns true if the type and data of the items are equal.
@@ -288,7 +308,7 @@ public:
 	void setImmutableOccurrences(size_t _n) const { m_immutableOccurrences = _n; }
 
 private:
-	/// Used by swap() and dup() to create SWAPN and DUPN items.
+	/// Used by swap(), dup() and exchange() to create SWAPN, DUPN and EXCHANGE items.
 	AssemblyItem(AssemblyItemType _type, Instruction _instruction, u256 _data, langutil::DebugData::ConstPtr _debugData):
 		m_type(_type),
 		m_instruction(_instruction),
@@ -297,7 +317,8 @@ private:
 	{
 		solAssert(
 			(m_type == SwapN && _instruction == Instruction::SWAPN) ||
-			(m_type == DupN && _instruction == Instruction::DUPN)
+			(m_type == DupN && _instruction == Instruction::DUPN) ||
+			(m_type == Exchange && _instruction == Instruction::EXCHANGE)
 		);
 	}
 

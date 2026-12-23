@@ -238,6 +238,17 @@ BOOST_AUTO_TEST_CASE(exchange_immediate_round_trip)
 	BOOST_CHECK_EQUAL(numValidDepths, 210);
 }
 
+BOOST_AUTO_TEST_CASE(exchange_encoding_spec_vectors)
+{
+	// Test vectors from EIP-8024.
+	Assembly assembly{EVMVersion::amsterdam(), false, {}};
+	assembly.append(AssemblyItem::exchange(2, 3));
+	assembly.append(AssemblyItem::exchange(1, 19));
+	assembly.append(AssemblyItem::exchange(14, 16));
+	assembly.append(AssemblyItem::exchange(14, 15));
+	BOOST_CHECK_EQUAL(assembly.assemble().toHex(), "e89de82fe850e851");
+}
+
 BOOST_AUTO_TEST_CASE(exchange_disassembly_spec_vectors)
 {
 	// Test vectors from EIP-8024.
@@ -251,6 +262,34 @@ BOOST_AUTO_TEST_CASE(exchange_disassembly_spec_vectors)
 	// The EVM reads code beyond its end as zeros.
 	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e8"), EVMVersion::amsterdam()), "EXCHANGE 9 16 ");
 	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e8"), EVMVersion::osaka()), "0xE8 ");
+}
+
+BOOST_AUTO_TEST_CASE(exchange_item)
+{
+	AssemblyItem const item = AssemblyItem::exchange(3, 20);
+	BOOST_CHECK_EQUAL(item.type(), Exchange);
+	BOOST_CHECK(item == Instruction::EXCHANGE);
+	BOOST_CHECK_EQUAL(item.exchangeDepths().first, 3);
+	BOOST_CHECK_EQUAL(item.exchangeDepths().second, 20);
+	BOOST_CHECK_EQUAL(item.arguments(), 21);
+	BOOST_CHECK_EQUAL(item.returnValues(), 21);
+	BOOST_CHECK_EQUAL(item.deposit(), 0);
+	BOOST_CHECK(item != AssemblyItem::exchange(3, 21));
+	BOOST_CHECK(item != AssemblyItem::exchange(4, 20));
+
+	for (auto const& [n, m]: std::vector<std::pair<size_t, size_t>>{{0, 1}, {2, 2}, {3, 2}, {15, 16}, {1, 30}, {14, 17}})
+		BOOST_CHECK_THROW(AssemblyItem::exchange(n, m), InternalCompilerError);
+
+	// EXCHANGE items can only be created via AssemblyItem::exchange().
+	BOOST_CHECK_THROW(AssemblyItem{Instruction::EXCHANGE}, InternalCompilerError);
+	BOOST_CHECK_THROW((AssemblyItem{Operation, static_cast<uint8_t>(Instruction::EXCHANGE)}), InternalCompilerError);
+	BOOST_CHECK_THROW((AssemblyItem{Exchange, 0x0102}), InternalCompilerError);
+}
+
+BOOST_AUTO_TEST_CASE(exchange_rejected_before_amsterdam)
+{
+	Assembly assembly{EVMVersion::osaka(), false, {}};
+	BOOST_CHECK_THROW(assembly.append(AssemblyItem::exchange(1, 2)), InternalCompilerError);
 }
 
 BOOST_AUTO_TEST_CASE(all_assembly_items)
@@ -784,6 +823,7 @@ BOOST_AUTO_TEST_CASE(can_be_functional)
 	BOOST_CHECK(!AssemblyItem(UndefinedItem).canBeFunctional());
 	BOOST_CHECK(!AssemblyItem::swap(17).canBeFunctional());
 	BOOST_CHECK(!AssemblyItem::dup(17).canBeFunctional());
+	BOOST_CHECK(!AssemblyItem::exchange(1, 2).canBeFunctional());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

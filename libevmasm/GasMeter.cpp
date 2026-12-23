@@ -61,6 +61,7 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 	case Operation:
 	case SwapN:
 	case DupN:
+	case Exchange:
 	{
 		ExpressionClasses& classes = m_state->expressionClasses();
 		switch (_item.instruction())

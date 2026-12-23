@@ -147,6 +147,15 @@ KnownState::StoreOperation KnownState::feedItem(AssemblyItem const& _item, bool 
 				m_stackHeight - 1 - (static_cast<int>(SemanticInformation::getSwapNumber(_item)) - 1),
 				_item.debugData()
 			);
+		else if (_item.type() == Exchange)
+		{
+			auto const [n, m] = _item.exchangeDepths();
+			swapStackElements(
+				m_stackHeight - static_cast<int>(n),
+				m_stackHeight - static_cast<int>(m),
+				_item.debugData()
+			);
+		}
 		else if (instruction != Instruction::POP)
 		{
 			std::vector<Id> arguments(static_cast<size_t>(info.args));

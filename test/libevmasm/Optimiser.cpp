@@ -556,6 +556,24 @@ BOOST_AUTO_TEST_CASE(cse_dupn_swapn)
 	checkCSE(exchange, exchange, KnownState(), EVMVersion::amsterdam());
 }
 
+BOOST_AUTO_TEST_CASE(cse_exchange)
+{
+	// CSE understands the effect of EXCHANGE but expresses it using swaps.
+	checkCSE(
+		{AssemblyItem::exchange(2, 5), AssemblyItem::exchange(2, 5)},
+		{},
+		KnownState(),
+		EVMVersion::amsterdam()
+	);
+	for (auto const& [n, m]: std::vector<std::pair<size_t, size_t>>{{1, 2}, {2, 5}, {1, 20}})
+		checkCSE(
+			{AssemblyItem::exchange(n, m), AssemblyItem::swap(n), AssemblyItem::swap(m), AssemblyItem::swap(n)},
+			{},
+			KnownState(),
+			EVMVersion::amsterdam()
+		);
+}
+
 BOOST_AUTO_TEST_CASE(cse_generates_dupn)
 {
 	// x20 + x20, where x20 is the 20th stack slot.
