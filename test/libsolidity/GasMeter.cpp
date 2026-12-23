@@ -22,6 +22,7 @@
  */
 
 #include <test/libsolidity/SolidityExecutionFramework.h>
+#include <libevmasm/Assembly.h>
 #include <libevmasm/GasMeter.h>
 #include <libevmasm/KnownState.h>
 #include <libevmasm/PathGasMeter.h>
@@ -117,7 +118,7 @@ public:
 	}
 };
 
-// The gas meter does not support the Amsterdam gas schedule (state gas, EIP-8037) yet.
+// The gas meter does not support state gas (EIP-8037) yet. See StateAccessGasMeterTests for the costs supported in Amsterdam.
 BOOST_FIXTURE_TEST_SUITE(
 	GasMeterTests,
 	GasMeterTestFramework,
@@ -460,6 +461,77 @@ BOOST_AUTO_TEST_CASE(
 	testRunTimeGas("overlap_right()", {encodeArgs()});
 	testRunTimeGas("overlap_left()", {encodeArgs()});
 	testRunTimeGas("overlap_full()", {encodeArgs()});
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+BOOST_FIXTURE_TEST_SUITE(
+	StateAccessGasMeterTests,
+	GasMeterTestFramework,
+	*boost::unit_test::precondition(minEVMVersionCheck(EVMVersion::amsterdam()))
+)
+
+BOOST_AUTO_TEST_CASE(eip8038_costs)
+{
+	// Compares the estimated cost of single instructions with the cost charged by the VM, which is measured using GAS.
+	// GAS does not include the state gas (EIP-8037), because the transaction gas above the EIP-7825 cap covers it.
+	// The gas meter does not support state gas yet, so the state creation cost it uses instead has to be subtracted.
+	auto const check = [&](Instruction _instruction, std::vector<u256> const& _arguments, u256 const& _notMeasured = 0)
+	{
+		// The first argument is on the top of the stack.
+		AssemblyItems items;
+		for (auto argument = _arguments.rbegin(); argument != _arguments.rend(); ++argument)
+			items.emplace_back(*argument);
+		items.emplace_back(_instruction);
+		if (instructionInfo(_instruction, m_evmVersion).ret > 0)
+			items.emplace_back(Instruction::POP);
+		items.emplace_back(Instruction::GAS);
+
+		evmasm::GasMeter meter(std::make_shared<KnownState>(), m_evmVersion);
+		GasMeter::GasConsumption estimate;
+		for (AssemblyItem const& item: items)
+			estimate += meter.estimateMax(item, false /* _includeExternalCosts */);
+
+		// Run it as init code that returns the measured gas as the deployed code.
+		Assembly assembly{m_evmVersion, true, {}};
+		assembly.append(Instruction::GAS);
+		for (AssemblyItem const& item: items)
+			assembly.append(item);
+		for (AssemblyItem const& item: AssemblyItems{
+			Instruction::SWAP1, Instruction::SUB, u256(0), Instruction::MSTORE, u256(32), u256(0), Instruction::RETURN
+		})
+			assembly.append(item);
+		sendMessage(assembly.assemble().bytecode, {}, true /* _isCreation */, 1 /* _value */);
+
+		BOOST_TEST_CONTEXT(instructionInfo(_instruction, m_evmVersion).name)
+		{
+			BOOST_REQUIRE(m_transactionSuccessful);
+			BOOST_REQUIRE_EQUAL(m_output.size(), 32);
+			BOOST_REQUIRE(!estimate.isInfinite);
+			BOOST_CHECK_EQUAL(estimate.value - _notMeasured, fromBigEndian<u256>(m_output));
+		}
+	};
+
+	u256 const newAccount = 0x123456;
+
+	check(Instruction::SLOAD, {0});
+	check(Instruction::SSTORE, {0, 1}, GasCosts::sstoreSetGas);
+
+	check(Instruction::BALANCE, {newAccount});
+	check(Instruction::EXTCODEHASH, {newAccount});
+	check(Instruction::EXTCODESIZE, {newAccount});
+	check(Instruction::EXTCODECOPY, {newAccount, 0, 0, 0});
+
+	check(Instruction::STATICCALL, {0, newAccount, 0, 0, 0, 0});
+	check(Instruction::DELEGATECALL, {0, newAccount, 0, 0, 0, 0});
+	check(Instruction::CALLCODE, {0, newAccount, 0, 0, 0, 0, 0});
+	check(Instruction::CALL, {0, newAccount, 0, 0, 0, 0, 0}, GasCosts::callNewAccountGas);
+	// The called account has no code, so the whole stipend is returned.
+	check(Instruction::CALLCODE, {0, newAccount, 1, 0, 0, 0, 0}, GasCosts::callStipend);
+	check(Instruction::CALL, {0, newAccount, 1, 0, 0, 0, 0}, GasCosts::callNewAccountGas + GasCosts::callStipend);
+
+	check(Instruction::CREATE, {0, 0, 0}, GasCosts::callNewAccountGas);
+	check(Instruction::CREATE2, {0, 0, 0, 0}, GasCosts::callNewAccountGas);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

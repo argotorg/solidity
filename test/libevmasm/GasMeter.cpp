@@ -28,12 +28,38 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <range/v3/view/reverse.hpp>
+
 #include <memory>
+#include <vector>
 
 using namespace solidity::langutil;
 
 namespace solidity::evmasm::test
 {
+
+namespace
+{
+
+/// @returns the estimated cost of @a _instruction, excluding external costs, after pushing @a _arguments
+/// on the stack. The first argument ends up on the top of the stack.
+u256 instructionGas(Instruction _instruction, std::vector<u256> const& _arguments, EVMVersion _evmVersion)
+{
+	// KnownState only stores pointers to the items, so they have to outlive the meter.
+	AssemblyItems items;
+	for (u256 const& argument: _arguments | ranges::views::reverse)
+		items.emplace_back(argument);
+	items.emplace_back(_instruction);
+
+	evmasm::GasMeter meter(std::make_shared<KnownState>(), _evmVersion);
+	evmasm::GasMeter::GasConsumption gas;
+	for (AssemblyItem const& item: items)
+		gas = meter.estimateMax(item, false /* _includeExternalCosts */);
+	BOOST_REQUIRE(!gas.isInfinite);
+	return gas.value;
+}
+
+}
 
 BOOST_AUTO_TEST_SUITE(GasMeter)
 
@@ -61,6 +87,57 @@ BOOST_AUTO_TEST_CASE(dupn_swapn_gas)
 		BOOST_CHECK(!gas.isInfinite);
 		BOOST_CHECK_EQUAL(gas.value, 3);
 	}
+}
+
+BOOST_AUTO_TEST_CASE(state_access_gas)
+{
+	auto const check = [](Instruction _instruction, std::vector<u256> const& _arguments, u256 _osaka, u256 _amsterdam)
+	{
+		BOOST_TEST_CONTEXT(instructionInfo(_instruction, EVMVersion::amsterdam()).name)
+		{
+			BOOST_CHECK_EQUAL(instructionGas(_instruction, _arguments, EVMVersion::osaka()), _osaka);
+			// Repriced by EIP-8038.
+			BOOST_CHECK_EQUAL(instructionGas(_instruction, _arguments, EVMVersion::amsterdam()), _amsterdam);
+			BOOST_CHECK_EQUAL(instructionGas(_instruction, _arguments, EVMVersion::future()), _amsterdam);
+		}
+	};
+
+	check(Instruction::SLOAD, {0}, 2100, 2100);
+	// New slot: 2100 (access) + 10000 (write) + 20000 (state creation)
+	check(Instruction::SSTORE, {0, 1}, 22100, 32100);
+	// Cleared slot: 2100 (access) + 10000 (write)
+	check(Instruction::SSTORE, {0, 0}, 5000, 12100);
+
+	check(Instruction::BALANCE, {0x30}, 2600, 3000);
+	check(Instruction::EXTCODEHASH, {0x30}, 2600, 3000);
+	// 3000 (access) + 100 (second read)
+	check(Instruction::EXTCODESIZE, {0x30}, 2600, 3100);
+	check(Instruction::EXTCODECOPY, {0x30, 0, 0, 0}, 2600, 3100);
+
+	check(Instruction::STATICCALL, {0, 0x30, 0, 0, 0, 0}, 2600, 3000);
+	check(Instruction::DELEGATECALL, {0, 0x30, 0, 0, 0, 0}, 2600, 3000);
+	check(Instruction::CALLCODE, {0, 0x30, 0, 0, 0, 0, 0}, 2600, 3000);
+	// 3000 (access) + 9000 (write) + 2300 (stipend)
+	check(Instruction::CALLCODE, {0, 0x30, 1, 0, 0, 0, 0}, 11600, 14300);
+	// CALL additionally always includes 25000 (state creation)
+	check(Instruction::CALL, {0, 0x30, 0, 0, 0, 0, 0}, 27600, 28000);
+	check(Instruction::CALL, {0, 0x30, 1, 0, 0, 0, 0}, 36600, 39300);
+
+	// 3000 (access) + 9000 (write) + 25000 (state creation)
+	check(Instruction::CREATE, {0, 0, 0}, 32000, 37000);
+	check(Instruction::CREATE2, {0, 0, 0, 0}, 32000, 37000);
+	// 5000 (base) + 3000 (access) + 9000 (write) + 25000 (state creation)
+	check(Instruction::SELFDESTRUCT, {0x30}, 27600, 42000);
+}
+
+BOOST_AUTO_TEST_CASE(state_access_refund_and_access_list_costs)
+{
+	BOOST_CHECK_EQUAL(GasCosts::sstoreClearsSchedule(EVMVersion::osaka()), 4800);
+	BOOST_CHECK_EQUAL(GasCosts::sstoreClearsSchedule(EVMVersion::amsterdam()), 11616);
+	BOOST_CHECK_EQUAL(GasCosts::accessListAddressCost(EVMVersion::osaka()), 2400);
+	BOOST_CHECK_EQUAL(GasCosts::accessListAddressCost(EVMVersion::amsterdam()), 2900);
+	BOOST_CHECK_EQUAL(GasCosts::accessListStorageKeyCost(EVMVersion::osaka()), 1900);
+	BOOST_CHECK_EQUAL(GasCosts::accessListStorageKeyCost(EVMVersion::amsterdam()), 2000);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
