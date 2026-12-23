@@ -1,4 +1,8 @@
-cmake_minimum_required(VERSION 3.21.3)
+cmake_minimum_required(VERSION 3.28)
+
+# CMake 3.28 scans C++20 sources for modules by default. We do not use them and the scanning causes
+# broken rebuilds with the Visual Studio generator.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -18,11 +22,6 @@ endif()
 
 include(EthToolchains)
 
-# Set cmake_policies
-include(EthPolicy)
-eth_policy()
-
-# project name and version should be set after cmake_policy CMP0048
 set(PROJECT_VERSION "0.9.1")
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
 project(solidity VERSION ${PROJECT_VERSION} LANGUAGES C CXX)
