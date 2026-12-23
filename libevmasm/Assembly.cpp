@@ -953,6 +953,11 @@ std::map<u256, u256> const& Assembly::optimiseInternal(
 		}
 	}
 
+	// This has to run after the loop above: CSE replaces a block only if that reduces the number of items, but it
+	// can only generate swaps. Fusing them earlier could make it reject replacements that are beneficial.
+	if (_settings.runPeephole && m_evmVersion.hasExchange())
+		fuseSwaps(m_items);
+
 	if (_settings.runConstantOptimiser)
 		ConstantOptimisationMethod::optimiseConstants(
 			isCreation(),

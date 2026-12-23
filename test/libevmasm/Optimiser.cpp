@@ -574,6 +574,43 @@ BOOST_AUTO_TEST_CASE(cse_exchange)
 		);
 }
 
+BOOST_AUTO_TEST_CASE(fuse_swaps)
+{
+	auto const check = [](AssemblyItems _items, AssemblyItems const& _expectation)
+	{
+		fuseSwaps(_items);
+		BOOST_CHECK_EQUAL_COLLECTIONS(_items.begin(), _items.end(), _expectation.begin(), _expectation.end());
+	};
+	auto const checkUnchanged = [&](AssemblyItems const& _items) { check(_items, _items); };
+
+	check({}, {});
+	// The order of the two depths does not matter.
+	check({Instruction::SWAP2, Instruction::SWAP3, Instruction::SWAP2}, {AssemblyItem::exchange(2, 3)});
+	check({Instruction::SWAP3, Instruction::SWAP2, Instruction::SWAP3}, {AssemblyItem::exchange(2, 3)});
+	// SWAPN
+	check({Instruction::SWAP1, AssemblyItem::swap(29), Instruction::SWAP1}, {AssemblyItem::exchange(1, 29)});
+	check({AssemblyItem::swap(17), Instruction::SWAP13, AssemblyItem::swap(17)}, {AssemblyItem::exchange(13, 17)});
+	// Surrounding items are preserved.
+	check(
+		{Instruction::ADD, Instruction::SWAP4, Instruction::SWAP1, Instruction::SWAP4, Instruction::SWAP1, Instruction::POP},
+		{Instruction::ADD, AssemblyItem::exchange(1, 4), Instruction::SWAP1, Instruction::POP}
+	);
+	check(
+		{Instruction::SWAP5, Instruction::SWAP1, Instruction::SWAP2, Instruction::SWAP1},
+		{Instruction::SWAP5, AssemblyItem::exchange(1, 2)}
+	);
+
+	// Depths that cannot be encoded.
+	checkUnchanged({Instruction::SWAP15, Instruction::SWAP16, Instruction::SWAP15});
+	checkUnchanged({Instruction::SWAP1, AssemblyItem::swap(30), Instruction::SWAP1});
+	// Not an exchange.
+	checkUnchanged({Instruction::SWAP1, Instruction::SWAP1, Instruction::SWAP1});
+	checkUnchanged({Instruction::SWAP1, Instruction::SWAP2, Instruction::SWAP3});
+	checkUnchanged({Instruction::SWAP1, Instruction::SWAP2});
+	checkUnchanged({Instruction::SWAP1, Instruction::DUP2, Instruction::SWAP1});
+	checkUnchanged({Instruction::SWAP1, AssemblyItem(Tag, 1), Instruction::SWAP2, Instruction::SWAP1});
+}
+
 BOOST_AUTO_TEST_CASE(cse_generates_dupn)
 {
 	// x20 + x20, where x20 is the 20th stack slot.
