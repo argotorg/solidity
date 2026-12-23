@@ -109,8 +109,7 @@ Prerequisites
 -------------
 
 For running all compiler tests you may want to optionally install a few
-dependencies (`evmone <https://github.com/ipsilon/evmone/releases>`_,
-`z3 <https://github.com/Z3Prover/z3>`_, `Eldarica <https://github.com/uuverifiers/eldarica/>`_).
+dependencies (`z3 <https://github.com/Z3Prover/z3>`_, `Eldarica <https://github.com/uuverifiers/eldarica/>`_).
 
 On macOS systems, some of the testing scripts expect GNU coreutils to be installed.
 This can be easiest accomplished using Homebrew: ``brew install coreutils``.
@@ -134,19 +133,9 @@ including those bundled into the `Boost C++ Test Framework <https://www.boost.or
 application ``soltest`` (or its wrapper ``scripts/soltest.sh``), as well as command-line tests and
 compilation tests.
 
-The test system automatically tries to discover the location of
-the `evmone <https://github.com/ipsilon/evmone/releases>`_ for running the semantic tests.
-
-The ``evmone`` library must be located in the ``deps`` or ``deps/lib`` directory relative to the
-current working directory, to its parent or its parent's parent. Alternatively, an explicit location
-for the ``evmone`` shared object can be specified via the ``ETH_EVMONE`` environment variable.
-
-``evmone`` is needed mainly for running semantic and gas tests.
-If you do not have it installed, you can skip these tests by passing the ``--no-semantic-tests``
-flag to ``scripts/soltest.sh``.
-
-The ``evmone`` library should end with the file name
-extension ``.so`` on Linux, ``.dll`` on Windows systems and ``.dylib`` on macOS.
+The semantic and gas tests are executed with `evmone <https://github.com/ipsilon/evmone>`_, which is
+downloaded and built together with the tests.
+You can skip these tests by passing the ``--no-semantic-tests`` flag to ``scripts/soltest.sh``.
 
 For running SMT tests, the ``z3`` executable must be present in ``PATH``.
 A few SMT tests use ``Eldarica`` instead of ``z3``.

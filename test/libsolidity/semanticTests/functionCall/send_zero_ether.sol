@@ -15,10 +15,10 @@ contract Main {
 }
 // ----
 // constructor(), 20 wei ->
-// gas irOptimized: 56138
+// gas irOptimized: 56150
 // gas irOptimized code: 35200
-// gas legacy: 57555
+// gas legacy: 57573
 // gas legacy code: 53000
-// gas legacyOptimized: 56463
+// gas legacyOptimized: 56477
 // gas legacyOptimized code: 39600
 // s() -> true

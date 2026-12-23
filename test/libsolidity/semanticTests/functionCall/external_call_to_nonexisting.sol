@@ -22,13 +22,13 @@ contract C {
 }
 // ----
 // constructor(), 1 ether ->
-// gas irOptimized: 88861
+// gas irOptimized: 88915
 // gas irOptimized code: 164200
-// gas legacy: 102721
+// gas legacy: 102831
 // gas legacy code: 334400
-// gas legacyOptimized: 91499
+// gas legacyOptimized: 91563
 // gas legacyOptimized code: 196400
-// gas ssaCFGOptimized: 86438
+// gas ssaCFGOptimized: 86484
 // gas ssaCFGOptimized code: 136600
 // f(uint256): 0 -> FAILURE
 // f(uint256): 1 -> FAILURE

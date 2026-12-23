@@ -104,9 +104,12 @@ BOOST_AUTO_TEST_CASE(string_storage)
 			CHECK_DEPLOY_GAS(0, 109237, evmVersion);
 		else if (evmVersion < EVMVersion::shanghai())
 			CHECK_DEPLOY_GAS(0, 97693, evmVersion);
-		// Shanghai is cheaper due to `push0`
+		// Shanghai is cheaper due to `push0`, even though it charges for the init code
+		else if (evmVersion < EVMVersion::amsterdam())
+			CHECK_DEPLOY_GAS(0, 97083, evmVersion);
+		// Amsterdam charges much more for creating new state (EIP-8037)
 		else
-			CHECK_DEPLOY_GAS(0, 97067, evmVersion);
+			CHECK_DEPLOY_GAS(0, 520385, evmVersion);
 	}
 	else
 	{
@@ -114,9 +117,12 @@ BOOST_AUTO_TEST_CASE(string_storage)
 			CHECK_DEPLOY_GAS(139009, 123969, evmVersion);
 		else if (evmVersion < EVMVersion::shanghai())
 			CHECK_DEPLOY_GAS(123357, 110969, evmVersion);
-		// Shanghai is cheaper due to `push0`
+		// Shanghai is cheaper due to `push0`, even though it charges for the init code
+		else if (evmVersion < EVMVersion::amsterdam())
+			CHECK_DEPLOY_GAS(121511, 110969, evmVersion);
+		// Amsterdam charges much more for creating new state (EIP-8037)
 		else
-			CHECK_DEPLOY_GAS(121489, 110969, evmVersion);
+			CHECK_DEPLOY_GAS(697781, 0, evmVersion);
 	}
 
 	callContractFunction("f()");
@@ -124,15 +130,19 @@ BOOST_AUTO_TEST_CASE(string_storage)
 	{
 		if (evmVersion < EVMVersion::istanbul())
 			CHECK_GAS(0, 21526, 20);
-		else
+		else if (evmVersion < EVMVersion::amsterdam())
 			CHECK_GAS(0, 21318, 20);
+		else
+			CHECK_GAS(0, 15317, 20);
 	}
 	else
 	{
 		if (evmVersion < EVMVersion::istanbul())
 			CHECK_GAS(21736, 21559, 20);
-		else
+		else if (evmVersion < EVMVersion::amsterdam())
 			CHECK_GAS(21528, 21351, 20);
+		else
+			CHECK_GAS(15521, 0, 20);
 	}
 }
 

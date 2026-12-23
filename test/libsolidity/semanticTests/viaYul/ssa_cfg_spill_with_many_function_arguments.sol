@@ -63,9 +63,9 @@ contract C {
 // compileViaYul: true
 // ----
 // constructor(): 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34 ->
-// gas irOptimized: 818404
+// gas irOptimized: 818506
 // gas irOptimized code: 17800
-// gas ssaCFGOptimized: 820874
+// gas ssaCFGOptimized: 820984
 // gas ssaCFGOptimized code: 16400
 // f() -> 1
 // g(uint256): 0 -> 34

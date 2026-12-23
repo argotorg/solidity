@@ -59,11 +59,10 @@ std::ostream& solidity::frontend::test::operator<<(std::ostream& _output, Requir
 SemanticTest::SemanticTest(
 	std::string const& _filename,
 	langutil::EVMVersion _evmVersion,
-	std::vector<boost::filesystem::path> const& _vmPaths,
 	bool _enforceGasCost,
 	u256 _enforceGasCostMinValue
 ):
-	SolidityExecutionFramework(_evmVersion, _vmPaths, false),
+	SolidityExecutionFramework(_evmVersion, false),
 	EVMVersionRestrictedTestCase(_filename),
 	m_sources(m_reader.sources()),
 	m_lineOffset(m_reader.lineNumber()),
@@ -357,7 +356,7 @@ TestCase::TestResult SemanticTest::runTest(
 	m_gasCostFailure = false;
 	m_isSSACFGRun = _isSSACFGRun;
 
-	selectVM(evmc_capabilities::EVMC_CAPABILITY_EVM1);
+	selectVM();
 
 	reset();
 
@@ -588,7 +587,7 @@ bool SemanticTest::checkGasCostExpectation(TestFunctionCall& io_test, bool _comp
 
 	bool uninteresting =
 		m_gasUsed < m_enforceGasCostMinValue || // gas used less than threshold for enforcing feature
-		m_gasUsed >= InitialGas || // test has used up all available gas (test will fail anyway)
+		m_gasUsed >= transactionGasLimit() || // test has used up all available gas (test will fail anyway)
 		setting == "ir" ||
 		setting == "ssaCFG" ||
 		io_test.call().kind == FunctionCall::Kind::Builtin; // isoltest builtin e.g. `smokeTest` or `storageEmpty`

@@ -1,11 +1,20 @@
+# evmone cannot be built as a universal binary, so build the tests only for the host architecture.
+if(APPLE AND CMAKE_OSX_ARCHITECTURES MATCHES ";")
+    set(CMAKE_OSX_ARCHITECTURES ${CMAKE_HOST_SYSTEM_PROCESSOR})
+endif()
+
+include(EvmoneDependency)
+
 set(sources
     soltest.cpp
     Common.cpp
     Common.h
     CommonSyntaxTest.cpp
     CommonSyntaxTest.h
-    EVMHost.cpp
-    EVMHost.h
+    EVMState.cpp
+    EVMState.h
+    EVMTransactionDriver.cpp
+    EVMTransactionDriver.h
     ExecutionFramework.cpp
     ExecutionFramework.h
     FilesystemUtils.cpp
@@ -88,6 +97,7 @@ set(libsolidity_sources
     libsolidity/EthdebugResources.cpp
     libsolidity/EthdebugTest.cpp
     libsolidity/EthdebugTest.h
+    libsolidity/EVMTransactionDriverTest.cpp
     libsolidity/GasCosts.cpp
     libsolidity/GasMeter.cpp
     libsolidity/GasTest.cpp
@@ -240,7 +250,7 @@ add_executable(soltest ${sources}
     ${solcli_sources}
     ${yul_phaser_sources}
 )
-target_link_libraries(soltest PRIVATE solcli libsolc yul solidity smtutil solutil phaser Boost::boost yulInterpreter evmasm Boost::filesystem Boost::program_options Boost::unit_test_framework evmc)
+target_link_libraries(soltest PRIVATE solcli libsolc yul solidity smtutil solutil phaser Boost::boost yulInterpreter evmasm Boost::filesystem Boost::program_options Boost::unit_test_framework evmone evmone::state)
 
 
 # Special compilation flag for Visual Studio (version 2019 at least affected)
@@ -256,7 +266,6 @@ if (NOT Boost_USE_STATIC_LIBS)
 endif()
 
 add_subdirectory(tools)
-add_subdirectory(evmc)
 
 if (PROPERTY_BASED_TESTS)
     add_subdirectory(fuzztest)

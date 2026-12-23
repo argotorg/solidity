@@ -36,20 +36,20 @@ contract D {
 // gas legacy: 76495
 // gas legacy code: 25600
 // fview() -> FAILURE
-// gas irOptimized: 98427553
+// gas irOptimized: 16505125
 // gas irOptimized code: 11000
-// gas legacy: 98413173
+// gas legacy: 16490745
 // gas legacy code: 25600
-// gas legacyOptimized: 98425379
+// gas legacyOptimized: 16502951
 // gas legacyOptimized code: 13200
-// gas ssaCFGOptimized: 98428925
+// gas ssaCFGOptimized: 16506497
 // gas ssaCFGOptimized code: 9600
 // fpure() -> FAILURE
-// gas irOptimized: 98427554
+// gas irOptimized: 16505126
 // gas irOptimized code: 11000
-// gas legacy: 98413173
+// gas legacy: 16490745
 // gas legacy code: 25600
-// gas legacyOptimized: 98425379
+// gas legacyOptimized: 16502951
 // gas legacyOptimized code: 13200
-// gas ssaCFGOptimized: 98428926
+// gas ssaCFGOptimized: 16506498
 // gas ssaCFGOptimized code: 9600

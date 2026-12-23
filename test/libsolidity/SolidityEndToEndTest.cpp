@@ -25,7 +25,6 @@
 #include <test/libsolidity/SolidityExecutionFramework.h>
 
 #include <test/Common.h>
-#include <test/EVMHost.h>
 
 #include <liblangutil/Exceptions.h>
 #include <liblangutil/EVMVersion.h>

@@ -99,11 +99,3 @@ wget "https://github.com/Z3Prover/z3/releases/download/z3-${z3_version}/${z3_arc
 validate_checksum /tmp/z3.zip 2b2c6e23ff5488722bc93002e04c6d6f60d621af9d345f2e05a8691b40280e53
 sudo unzip -j /tmp/z3.zip "${z3_archive_name}/bin/z3" -d /usr/local/bin
 rm -f /tmp/z3.zip
-
-# evmone
-evmone_version="0.22.0"
-evmone_package="evmone-${evmone_version}-darwin-arm64.tar.gz"
-wget "https://github.com/ipsilon/evmone/releases/download/v${evmone_version}/${evmone_package}"
-validate_checksum "$evmone_package" 3ff5633e49ae3726dc094c7c9819440c11d04c8036bc27f45a4385120951599c
-sudo tar xzpf "$evmone_package" -C /usr/local
-rm "$evmone_package"

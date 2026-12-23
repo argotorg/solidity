@@ -18,7 +18,6 @@
 
 #include <test/Common.h>
 
-#include <test/EVMHost.h>
 #include <test/libsolidity/util/SoltestErrors.h>
 
 #include <libyul/backends/evm/EVMDialect.h>
@@ -72,30 +71,6 @@ boost::filesystem::path testPath()
 	return {};
 }
 
-std::optional<fs::path> findInDefaultPath(std::string const& lib_name)
-{
-	auto const searchPath =
-	{
-		fs::current_path() / "deps",
-		fs::current_path() / "deps" / "lib",
-		fs::current_path() / ".." / "deps",
-		fs::current_path() / ".." / "deps" / "lib",
-		fs::current_path() / ".." / ".." / "deps",
-		fs::current_path() / ".." / ".." / "deps" / "lib",
-		fs::current_path(),
-#ifdef __APPLE__
-		fs::current_path().root_path() / fs::path("usr") / "local" / "lib",
-#endif
-	};
-	for (auto const& basePath: searchPath)
-	{
-		fs::path p = basePath / lib_name;
-		if (fs::exists(p))
-			return p;
-	}
-	return std::nullopt;
-}
-
 }
 
 CommonOptions::CommonOptions(std::string _caption):
@@ -112,7 +87,6 @@ void CommonOptions::addOptions()
 	options.add_options()
 		("evm-version", po::value(&evmVersionString), "which EVM version to use")
 		("testpath", po::value<fs::path>(&this->testPath)->default_value(solidity::test::testPath()), "path to test files")
-		("vm", po::value<std::vector<fs::path>>(&vmPaths), "path to evmc library, can be supplied multiple times.")
 		("batches", po::value<size_t>(&this->batches)->default_value(1), "set number of batches to split the tests into")
 		("selected-batch", po::value<size_t>(&this->selectedBatch)->default_value(0), "zero-based number of batch to execute")
 		("no-semantic-tests", po::bool_switch(&disableSemanticTests)->default_value(disableSemanticTests), "disable semantic tests")
@@ -188,16 +162,6 @@ bool CommonOptions::parse(int argc, char const* const* argv)
 	catch (po::error const& exception)
 	{
 		solThrow(ConfigException, exception.what());
-	}
-
-	if (vmPaths.empty())
-	{
-		if (auto envPath = getenv("ETH_EVMONE"))
-			vmPaths.emplace_back(envPath);
-		else if (auto repoPath = findInDefaultPath(evmoneFilename))
-			vmPaths.emplace_back(*repoPath);
-		else
-			vmPaths.emplace_back(evmoneFilename);
 	}
 
 	return true;
@@ -292,20 +256,15 @@ boost::unit_test::precondition::predicate_t minEVMVersionCheck(langutil::EVMVers
 	};
 }
 
-bool loadVMs(CommonOptions const& _options)
+boost::unit_test::precondition::predicate_t maxEVMVersionCheck(langutil::EVMVersion _maxEVMVersion)
 {
-	if (_options.disableSemanticTests)
-		return true;
+	return [_maxEVMVersion](boost::unit_test::test_unit_id) {
+		return test::CommonOptions::get().evmVersion() <= _maxEVMVersion;
+	};
+}
 
-	bool evmSupported = solidity::test::EVMHost::checkVmPaths(_options.vmPaths);
-	if (!_options.disableSemanticTests && !evmSupported)
-	{
-		std::cerr << "Unable to find " << solidity::test::evmoneFilename;
-		std::cerr << ". Please disable semantics tests with --no-semantic-tests or provide a path using --vm <path>." << std::endl;
-		std::cerr << "You can download it at" << std::endl;
-		std::cerr << solidity::test::evmoneDownloadLink << std::endl;
-		return false;
-	}
+bool loadVMs(CommonOptions const&)
+{
 	return true;
 }
 

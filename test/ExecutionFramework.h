@@ -24,7 +24,7 @@
 #pragma once
 
 #include <test/Common.h>
-#include <test/EVMHost.h>
+#include <test/EVMTransactionDriver.h>
 
 #include <libsolidity/interface/OptimiserSettings.h>
 #include <libsolidity/interface/DebugSettings.h>
@@ -56,7 +56,7 @@ class ExecutionFramework
 
 public:
 	ExecutionFramework();
-	ExecutionFramework(langutil::EVMVersion _evmVersion, std::vector<boost::filesystem::path> const& _vmPaths);
+	explicit ExecutionFramework(langutil::EVMVersion _evmVersion);
 	virtual ~ExecutionFramework() = default;
 
 	virtual bytes const& compileAndRunWithoutCheck(
@@ -271,10 +271,25 @@ private:
 		return encode(_cppFunction(_arguments...));
 	}
 
+	/// Builds an evmone::state::Transaction from m_sender: shared by sendMessage() and sendEther().
+	evmone::state::Transaction buildStateTransaction(
+		std::optional<evmone::Address> const& _to,
+		bytes const& _data,
+		u256 const& _value
+	) const;
+
+	/// Runs @a _tx without charging its sender for the gas. The amount of gas used depends on the
+	/// compilation pipeline and the optimizer, so the tests could not expect any specific balance.
+	/// It also lets accounts without any balance send transactions.
+	evmone::state::TransactionReceipt runFreeOfCharge(evmone::state::Transaction const& _tx);
+
 protected:
 	u256 const InitialGas = 100000000;
 
-	void selectVM(evmc_capabilities _cap = evmc_capabilities::EVMC_CAPABILITY_EVM1);
+	/// @returns the gas limit of the transactions sent by sendMessage() and sendEther().
+	u256 transactionGasLimit() const;
+
+	void selectVM();
 	void reset();
 
 	void sendMessage(bytes const& _bytecode, bytes const& _argument, bool _isCreation, u256 const& _value = 0);
@@ -295,9 +310,10 @@ protected:
 	solidity::frontend::RevertStrings m_revertStrings = solidity::frontend::RevertStrings::Default;
 	solidity::frontend::OptimiserSettings m_optimiserSettings = solidity::frontend::OptimiserSettings::minimal();
 	bool m_showMessages = false;
-	std::unique_ptr<EVMHost> m_evmcHost;
-
-	std::vector<boost::filesystem::path> m_vmPaths;
+	/// Runs every transaction of this framework through evmone::state::transition().
+	std::unique_ptr<EVMTransactionDriver> m_stateDriver;
+	/// The most recent m_stateDriver->run() result, for numLogs()/logData()/etc.
+	evmone::state::TransactionReceipt m_lastStateReceipt;
 
 	bool m_transactionSuccessful = true;
 	util::h160 m_sender = account(0);
