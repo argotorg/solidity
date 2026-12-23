@@ -18,6 +18,7 @@ Compiler Features:
 * Yul Optimizer: Shorten the default step sequence of the experimental SSA CFG pipeline, which reduces gas usage and compilation time.
 
 Bugfixes:
+* Code Generator: Revert instead of silently skipping the copy when a static storage array of recursive structs is assigned to a dynamic array nested inside it at the same storage slot.
 * Yul IR Code Generation: Fix missing dirty bits cleanup for unchecked signed integer division.
 * Yul IR Code Generation: Clear dirty upper bits in storage array indices to prevent accessing the wrong element or reverting on a valid index.
 
