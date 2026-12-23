@@ -54,6 +54,22 @@ std::string solidity::evmasm::disassemble(bytes const& _mem, langutil::EVMVersio
 				continue;
 			}
 
+			if (instr == Instruction::EXCHANGE)
+			{
+				// Same rules as for DUPN and SWAPN above, except that the range of disallowed immediates is larger.
+				uint8_t const immediate = std::next(it) < _mem.end() ? *std::next(it) : 0;
+				if (isValidExchangeImmediate(immediate))
+				{
+					if (std::next(it) < _mem.end())
+						++it;
+					auto const [n, m] = decodeExchangeImmediate(immediate);
+					ret << info.name << " " << std::dec << n << " " << m << _delimiter;
+				}
+				else
+					ret << "INVALID_" << info.name << _delimiter;
+				continue;
+			}
+
 			u256 data{};
 
 			// fill the data with the additional data bytes from the instruction stream

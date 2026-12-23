@@ -31,6 +31,8 @@ object "C" {
         }
     }
 }
+// ====
+// reachableStackDepth: 16
 // ----
 // object "C"
 // ===== SSA CFG =====

@@ -54,4 +54,8 @@ private:
 	langutil::EVMVersion const m_evmVersion;
 };
 
+/// Replaces each sequence `SWAP<a> SWAP<b> SWAP<a>` in @a _items by an equivalent EXCHANGE,
+/// if the depths can be encoded. Must only be used for EVM versions that support EXCHANGE.
+void fuseSwaps(AssemblyItems& _items);
+
 }

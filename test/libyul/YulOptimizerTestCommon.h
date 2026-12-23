@@ -23,6 +23,7 @@
 
 #include <libyul/YulName.h>
 
+#include <optional>
 #include <set>
 #include <memory>
 
@@ -38,9 +39,12 @@ namespace solidity::yul::test
 class YulOptimizerTestCommon
 {
 public:
+	/// @param _reachableStackDepth overrides the reachable stack depth given by the EVM version.
+	/// Only affects the stackLimitEvader step.
 	explicit YulOptimizerTestCommon(
 		std::shared_ptr<Object const> _obj,
-		TargetCodeTransform _targetCodeTransform
+		TargetCodeTransform _targetCodeTransform,
+		std::optional<size_t> _reachableStackDepth = std::nullopt
 	);
 	/// Sets optimiser step to be run to @param
 	/// _optimiserStep.
@@ -64,6 +68,7 @@ private:
 
 	std::string m_optimizerStep;
 	TargetCodeTransform m_targetCodeTransform;
+	std::optional<size_t> m_reachableStackDepth;
 
 	std::set<YulName> m_reservedIdentifiers;
 	std::unique_ptr<NameDispenser> m_nameDispenser;

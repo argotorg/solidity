@@ -32,6 +32,8 @@
     sstore(x09, x12)
     sstore(x10, x11)
 }
+// ====
+// EVMVersion: <=osaka
 // ----
 // object "object"
 //     ; spilled: {v33, v35, v39}

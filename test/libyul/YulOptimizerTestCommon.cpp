@@ -79,9 +79,11 @@ using namespace solidity::frontend;
 
 YulOptimizerTestCommon::YulOptimizerTestCommon(
 	std::shared_ptr<Object const> _obj,
-	TargetCodeTransform _targetCodeTransform
+	TargetCodeTransform _targetCodeTransform,
+	std::optional<size_t> _reachableStackDepth
 ):
 	m_targetCodeTransform(_targetCodeTransform),
+	m_reachableStackDepth(_reachableStackDepth),
 	m_object(_obj),
 	m_optimizedObject(std::make_shared<Object>(*_obj))
 {
@@ -466,9 +468,10 @@ YulOptimizerTestCommon::YulOptimizerTestCommon(
 			object.setCode(std::make_shared<AST>(*m_object->dialect(), std::get<Block>(ASTCopier{}(block))));
 			auto const unreachables = CompilabilityChecker{
 				object,
-				true
+				true,
+				m_reachableStackDepth
 			}.unreachableVariables;
-			StackLimitEvader::run(*m_context, block, unreachables);
+			StackLimitEvader::run(*m_context, block, unreachables, m_reachableStackDepth);
 			return block;
 		}},
 		{"fakeStackLimitEvader", [&]() {
@@ -529,7 +532,7 @@ bool YulOptimizerTestCommon::runStep()
 		for (auto const& [ix, subNode]: m_object->subObjects | ranges::views::enumerate)
 			if (auto const subObject = std::dynamic_pointer_cast<Object const>(subNode))
 			{
-				YulOptimizerTestCommon subTest(subObject, m_targetCodeTransform);
+				YulOptimizerTestCommon subTest(subObject, m_targetCodeTransform, m_reachableStackDepth);
 				subTest.setStep(m_optimizerStep);
 				subTest.run();
 				auto const optimizedSubObject = std::dynamic_pointer_cast<Object>(m_optimizedObject->subObjects[ix]);

@@ -1,0 +1,47 @@
+{
+    "contracts": {
+        "A": {
+            "": {
+                "evm": {
+                    "assembly": "    /* \"<stdin>\":0:10   */
+  exchange(1, 2)
+  exchange(1, 29)
+  pop
+",
+                    "bytecode": {
+                        "object": "<BYTECODE REMOVED>",
+                        "opcodes":"<OPCODES REMOVED>",
+                        "sourceMap":"<SOURCEMAP REMOVED>"
+                    },
+                    "legacyAssembly": {
+                        ".code": [
+                            {
+                                "begin": 0,
+                                "end": 10,
+                                "name": "EXCHANGE",
+                                "source": 0,
+                                "value": "1 2"
+                            },
+                            {
+                                "begin": 0,
+                                "end": 10,
+                                "name": "EXCHANGE",
+                                "source": 0,
+                                "value": "1 29"
+                            },
+                            {
+                                "begin": 0,
+                                "end": 10,
+                                "name": "POP",
+                                "source": 0
+                            }
+                        ],
+                        "sourceList": [
+                            "<stdin>"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

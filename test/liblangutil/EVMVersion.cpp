@@ -52,6 +52,7 @@ BOOST_AUTO_TEST_CASE(has_opcode)
 		{Instruction::SLOTNUM, EVMVersion::amsterdam()},
 		{Instruction::DUPN, EVMVersion::amsterdam()},
 		{Instruction::SWAPN, EVMVersion::amsterdam()},
+		{Instruction::EXCHANGE, EVMVersion::amsterdam()},
 	};
 
 	for (EVMVersion const& version: EVMVersion::allVersions())

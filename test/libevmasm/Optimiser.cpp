@@ -65,14 +65,18 @@ namespace
 		return state;
 	}
 
-	AssemblyItems CSE(AssemblyItems const& _input, evmasm::KnownState const& _state = evmasm::KnownState())
+	AssemblyItems CSE(
+		AssemblyItems const& _input,
+		evmasm::KnownState const& _state = evmasm::KnownState(),
+		EVMVersion _evmVersion = CommonOptions::get().evmVersion()
+	)
 	{
 		AssemblyItems input = addDummyLocations(_input);
 
 		bool usesMsize = ranges::any_of(_input, [](AssemblyItem const& _i) {
 			return _i == AssemblyItem{Instruction::MSIZE} || _i.type() == VerbatimBytecode;
 		});
-		evmasm::CommonSubexpressionEliminator cse(_state, CommonOptions::get().evmVersion());
+		evmasm::CommonSubexpressionEliminator cse(_state, _evmVersion);
 		BOOST_REQUIRE(cse.feedItems(input.begin(), input.end(), usesMsize) == input.end());
 		AssemblyItems output = cse.getOptimizedItems();
 
@@ -86,10 +90,11 @@ namespace
 	void checkCSE(
 		AssemblyItems const& _input,
 		AssemblyItems const& _expectation,
-		KnownState const& _state = evmasm::KnownState()
+		KnownState const& _state = evmasm::KnownState(),
+		EVMVersion _evmVersion = CommonOptions::get().evmVersion()
 	)
 	{
-		AssemblyItems output = CSE(_input, _state);
+		AssemblyItems output = CSE(_input, _state, _evmVersion);
 		BOOST_CHECK_EQUAL_COLLECTIONS(_expectation.begin(), _expectation.end(), output.begin(), output.end());
 	}
 
@@ -539,6 +544,80 @@ BOOST_AUTO_TEST_CASE(cse_deep_stack)
 		Instruction::POP,
 		Instruction::POP,
 	});
+}
+
+BOOST_AUTO_TEST_CASE(cse_dupn_swapn)
+{
+	// Stack manipulation beyond depth 16 is resolved by CSE just like for DUP1-16/SWAP1-16.
+	checkCSE({AssemblyItem::swap(20), AssemblyItem::swap(20)}, {}, KnownState(), EVMVersion::amsterdam());
+	checkCSE({AssemblyItem::dup(20), Instruction::POP}, {}, KnownState(), EVMVersion::amsterdam());
+	// Exchanges slots 20 and 21 and cannot be shortened. Swaps of different depths must not cancel out.
+	AssemblyItems const exchange{AssemblyItem::swap(20), AssemblyItem::swap(21), AssemblyItem::swap(20)};
+	checkCSE(exchange, exchange, KnownState(), EVMVersion::amsterdam());
+}
+
+BOOST_AUTO_TEST_CASE(cse_exchange)
+{
+	// CSE understands the effect of EXCHANGE but expresses it using swaps.
+	checkCSE(
+		{AssemblyItem::exchange(2, 5), AssemblyItem::exchange(2, 5)},
+		{},
+		KnownState(),
+		EVMVersion::amsterdam()
+	);
+	for (auto const& [n, m]: std::vector<std::pair<size_t, size_t>>{{1, 2}, {2, 5}, {1, 20}})
+		checkCSE(
+			{AssemblyItem::exchange(n, m), AssemblyItem::swap(n), AssemblyItem::swap(m), AssemblyItem::swap(n)},
+			{},
+			KnownState(),
+			EVMVersion::amsterdam()
+		);
+}
+
+BOOST_AUTO_TEST_CASE(fuse_swaps)
+{
+	auto const check = [](AssemblyItems _items, AssemblyItems const& _expectation)
+	{
+		fuseSwaps(_items);
+		BOOST_CHECK_EQUAL_COLLECTIONS(_items.begin(), _items.end(), _expectation.begin(), _expectation.end());
+	};
+	auto const checkUnchanged = [&](AssemblyItems const& _items) { check(_items, _items); };
+
+	check({}, {});
+	// The order of the two depths does not matter.
+	check({Instruction::SWAP2, Instruction::SWAP3, Instruction::SWAP2}, {AssemblyItem::exchange(2, 3)});
+	check({Instruction::SWAP3, Instruction::SWAP2, Instruction::SWAP3}, {AssemblyItem::exchange(2, 3)});
+	// SWAPN
+	check({Instruction::SWAP1, AssemblyItem::swap(29), Instruction::SWAP1}, {AssemblyItem::exchange(1, 29)});
+	check({AssemblyItem::swap(17), Instruction::SWAP13, AssemblyItem::swap(17)}, {AssemblyItem::exchange(13, 17)});
+	// Surrounding items are preserved.
+	check(
+		{Instruction::ADD, Instruction::SWAP4, Instruction::SWAP1, Instruction::SWAP4, Instruction::SWAP1, Instruction::POP},
+		{Instruction::ADD, AssemblyItem::exchange(1, 4), Instruction::SWAP1, Instruction::POP}
+	);
+	check(
+		{Instruction::SWAP5, Instruction::SWAP1, Instruction::SWAP2, Instruction::SWAP1},
+		{Instruction::SWAP5, AssemblyItem::exchange(1, 2)}
+	);
+
+	// Depths that cannot be encoded.
+	checkUnchanged({Instruction::SWAP15, Instruction::SWAP16, Instruction::SWAP15});
+	checkUnchanged({Instruction::SWAP1, AssemblyItem::swap(30), Instruction::SWAP1});
+	// Not an exchange.
+	checkUnchanged({Instruction::SWAP1, Instruction::SWAP1, Instruction::SWAP1});
+	checkUnchanged({Instruction::SWAP1, Instruction::SWAP2, Instruction::SWAP3});
+	checkUnchanged({Instruction::SWAP1, Instruction::SWAP2});
+	checkUnchanged({Instruction::SWAP1, Instruction::DUP2, Instruction::SWAP1});
+	checkUnchanged({Instruction::SWAP1, AssemblyItem(Tag, 1), Instruction::SWAP2, Instruction::SWAP1});
+}
+
+BOOST_AUTO_TEST_CASE(cse_generates_dupn)
+{
+	// x20 + x20, where x20 is the 20th stack slot.
+	AssemblyItems const input{AssemblyItem::dup(20), AssemblyItem::dup(21), Instruction::ADD};
+	checkCSE(input, {AssemblyItem::dup(20), Instruction::DUP1, Instruction::ADD}, KnownState(), EVMVersion::amsterdam());
+	// Before Amsterdam the slot cannot be reached.
+	BOOST_CHECK_THROW(CSE(input, KnownState(), EVMVersion::osaka()), StackTooDeepException);
 }
 
 BOOST_AUTO_TEST_CASE(cse_jumpi_no_jump)

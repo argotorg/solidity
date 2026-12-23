@@ -211,6 +211,7 @@ bool SemanticInformation::breaksCSEAnalysisBlock(AssemblyItem const& _item, bool
 	case PushData:
 	case PushLibraryAddress:
 	case PushImmutable:
+	case evmasm::Exchange:
 		return false;
 	case evmasm::Operation:
 	case evmasm::SwapN:
@@ -388,7 +389,7 @@ bool SemanticInformation::isDeterministic(AssemblyItem const& _item)
 bool SemanticInformation::movable(Instruction _instruction)
 {
 	// These are not really functional.
-	if (isDupInstruction(_instruction) || isSwapInstruction(_instruction))
+	if (isDupInstruction(_instruction) || isSwapInstruction(_instruction) || _instruction == Instruction::EXCHANGE)
 		return false;
 	InstructionInfo info = instructionInfo(_instruction, langutil::EVMVersion());
 	if (info.sideEffects)
@@ -417,6 +418,7 @@ bool SemanticInformation::canBeRemoved(Instruction _instruction)
 {
 	// These are not really functional.
 	assertThrow(!isDupInstruction(_instruction) && !isSwapInstruction(_instruction), AssemblyException, "");
+	assertThrow(_instruction != Instruction::EXCHANGE, AssemblyException, "");
 
 	return !instructionInfo(_instruction, langutil::EVMVersion()).sideEffects;
 }

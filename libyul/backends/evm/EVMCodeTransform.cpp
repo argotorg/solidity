@@ -53,6 +53,7 @@ CodeTransform::CodeTransform(
 	bool _allowStackOpt,
 	EVMDialect const& _dialect,
 	BuiltinContext& _builtinContext,
+	size_t _reachableStackDepth,
 	ExternalIdentifierAccess::CodeGenerator _identifierAccessCodeGen,
 	UseNamedLabels _useNamedLabelsForFunctions,
 	std::shared_ptr<Context> _context,
@@ -63,6 +64,7 @@ CodeTransform::CodeTransform(
 	m_info(_analysisInfo),
 	m_dialect(_dialect),
 	m_builtinContext(_builtinContext),
+	m_reachableStackDepth(_reachableStackDepth),
 	m_allowStackOpt(_allowStackOpt),
 	m_useNamedLabelsForFunctions(_useNamedLabelsForFunctions),
 	m_identifierAccessCodeGen(std::move(_identifierAccessCodeGen)),
@@ -179,7 +181,7 @@ void CodeTransform::operator()(VariableDeclaration const& _varDecl)
 			bool foundUnusedSlot = false;
 			for (auto it = m_unusedStackSlots.begin(); it != m_unusedStackSlots.end(); ++it)
 			{
-				if (m_assembly.stackHeight() - *it > static_cast<int>(m_dialect.reachableStackDepth() + 1))
+				if (m_assembly.stackHeight() - *it > static_cast<int>(m_reachableStackDepth + 1))
 					continue;
 				foundUnusedSlot = true;
 				auto slot = static_cast<size_t>(*it);
@@ -388,6 +390,7 @@ void CodeTransform::operator()(FunctionDefinition const& _function)
 		m_allowStackOpt,
 		m_dialect,
 		m_builtinContext,
+		m_reachableStackDepth,
 		m_identifierAccessCodeGen,
 		m_useNamedLabelsForFunctions,
 		m_context,
@@ -454,10 +457,9 @@ void CodeTransform::operator()(FunctionDefinition const& _function)
 				&std::get<Scope::Variable>(virtualFunctionScope->identifiers.at(returnVariable.name))
 			)) = static_cast<int>(n);
 
-		size_t const reachableStackDepth = m_dialect.reachableStackDepth();
-		if (stackLayout.size() > reachableStackDepth + 1)
+		if (stackLayout.size() > m_reachableStackDepth + 1)
 		{
-			size_t const unreachableSlots = stackLayout.size() - (reachableStackDepth + 1);
+			size_t const unreachableSlots = stackLayout.size() - (m_reachableStackDepth + 1);
 			StackTooDeepError error(
 				_function.name,
 				YulName{},
@@ -779,7 +781,7 @@ size_t CodeTransform::variableHeightDiff(Scope::Variable const& _var, YulName _v
 	yulAssert(m_context->variableStackHeights.count(&_var), "");
 	size_t heightDiff = static_cast<size_t>(m_assembly.stackHeight()) - m_context->variableStackHeights[&_var];
 	yulAssert(heightDiff > (_forSwap ? 1 : 0), "Negative stack difference for variable.");
-	size_t limit = m_dialect.reachableStackDepth() + (_forSwap ? 1 : 0);
+	size_t limit = m_reachableStackDepth + (_forSwap ? 1 : 0);
 	if (heightDiff > limit)
 	{
 		m_stackErrors.emplace_back(

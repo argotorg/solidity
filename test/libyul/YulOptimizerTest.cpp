@@ -59,6 +59,10 @@ YulOptimizerTest::YulOptimizerTest(std::string const& _filename):
 	auto dialectName = m_reader.stringSetting("dialect", "evm");
 	soltestAssert(dialectName == "evm"); // We only have one dialect now
 	m_viaSSACFG = m_reader.boolSetting("viaSSACFG", false);
+	// The other steps do not support the setting, so it is reported as unknown there.
+	// If it is not given, the step determines the depth from the EVM version on its own.
+	if (m_optimizerStep == "stackLimitEvader" && m_reader.settings().contains("reachableStackDepth"))
+		m_reachableStackDepth = m_reader.sizetSetting("reachableStackDepth", 0);
 
 	m_expectation = m_reader.simpleExpectations();
 }
@@ -71,7 +75,8 @@ TestCase::TestResult YulOptimizerTest::run(std::ostream& _stream, std::string co
 
 	YulOptimizerTestCommon tester(
 		m_object,
-		m_viaSSACFG ? TargetCodeTransform::SSACFG : TargetCodeTransform::Classic
+		m_viaSSACFG ? TargetCodeTransform::SSACFG : TargetCodeTransform::Classic,
+		m_reachableStackDepth
 	);
 	tester.setStep(m_optimizerStep);
 

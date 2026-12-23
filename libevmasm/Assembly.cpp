@@ -111,6 +111,7 @@ AssemblyItem const& Assembly::append(AssemblyItem _i)
 	// AssemblyItem::swap()/dup() choose them by depth alone, so they must not reach an assembly
 	// for an EVM version without EIP-8024.
 	solAssert(m_evmVersion.hasDupSwapN() || (_i.type() != SwapN && _i.type() != DupN));
+	solAssert(m_evmVersion.hasExchange() || _i.type() != Exchange);
 
 	assertThrow(m_deposit >= 0, AssemblyException, "Stack underflow.");
 	m_deposit += static_cast<int>(_i.deposit());
@@ -274,6 +275,31 @@ AssemblyItem Assembly::createAssemblyItemFromJSON(Json const& _json, std::vector
 				result = AssemblyItem::swap(*depth);
 			else
 				result = AssemblyItem::dup(*depth);
+		}
+		else if (name == "EXCHANGE")
+		{
+			solRequire(
+				m_evmVersion.hasExchange(),
+				AssemblyImportException,
+				"Instruction '" + name + "' is only available starting from the \"amsterdam\" EVM version."
+			);
+			requireValueDefinedForInstruction(name, value);
+
+			// The value consists of the two depths separated by a single space.
+			size_t const separator = value.find(' ');
+			std::optional<uint8_t> n;
+			std::optional<uint8_t> m;
+			if (separator != std::string::npos)
+			{
+				n = parseArithmetic<uint8_t>(value.substr(0, separator));
+				m = parseArithmetic<uint8_t>(value.substr(separator + 1));
+			}
+			solRequire(
+				n.has_value() && m.has_value() && isValidExchangeDepths(*n, *m),
+				AssemblyImportException,
+				"Invalid depths for instruction '" + name + "'."
+			);
+			result = AssemblyItem::exchange(*n, *m);
 		}
 		else
 		{
@@ -927,6 +953,11 @@ std::map<u256, u256> const& Assembly::optimiseInternal(
 		}
 	}
 
+	// This has to run after the loop above: CSE replaces a block only if that reduces the number of items, but it
+	// can only generate swaps. Fusing them earlier could make it reject replacements that are beneficial.
+	if (_settings.runPeephole && m_evmVersion.hasExchange())
+		fuseSwaps(m_items);
+
 	if (_settings.runConstantOptimiser)
 		ConstantOptimisationMethod::optimiseConstants(
 			isCreation(),
@@ -1139,6 +1170,14 @@ LinkerObject const& Assembly::assembleLegacy() const
 			ret.bytecode.push_back(static_cast<uint8_t>(item.instruction()));
 			ret.bytecode.push_back(encodeDupSwapNImmediate(item.depth()));
 			break;
+		case Exchange:
+		{
+			solAssert(m_evmVersion.hasExchange());
+			auto const [n, m] = item.exchangeDepths();
+			ret.bytecode.push_back(static_cast<uint8_t>(item.instruction()));
+			ret.bytecode.push_back(encodeExchangeImmediate(n, m));
+			break;
+		}
 		case Push:
 			ret.bytecode += assemblePush(item);
 			break;

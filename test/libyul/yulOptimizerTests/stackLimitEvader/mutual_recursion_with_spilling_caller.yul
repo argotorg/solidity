@@ -90,6 +90,8 @@
         sstore(mul(1,5), b1)
     }
 }
+// ====
+// reachableStackDepth: 16
 // ----
 // step: stackLimitEvader
 //

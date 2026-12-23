@@ -85,6 +85,13 @@ Json PlainAssemblyParser::parseAssembly(size_t _nestingLevel)
 				expectNoMoreArguments();
 				codeJSON.push_back({{"name", name}, {"value", depth}});
 			}
+			else if (name == "EXCHANGE")
+			{
+				std::string const n{expectArgument()};
+				std::string const m{expectArgument()};
+				expectNoMoreArguments();
+				codeJSON.push_back({{"name", name}, {"value", n + " " + m}});
+			}
 			else
 			{
 				expectNoMoreArguments();

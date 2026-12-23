@@ -494,6 +494,7 @@ u256 EVMInstructionInterpreter::eval(
 	case Instruction::SWAP16:
 	case Instruction::DUPN:
 	case Instruction::SWAPN:
+	case Instruction::EXCHANGE:
 		yulAssert(false, "Impossible in strict assembly.");
 	}
 

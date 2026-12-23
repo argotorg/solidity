@@ -55,7 +55,7 @@ BOOST_AUTO_TEST_CASE(dupn_swapn_gas)
 	BOOST_CHECK_THROW(evmasm::GasMeter::swapGas(17, EVMVersion::osaka()), InternalCompilerError);
 
 	evmasm::GasMeter meter(std::make_shared<KnownState>(), amsterdam);
-	for (AssemblyItem const& item: {AssemblyItem::dup(17), AssemblyItem::swap(17), AssemblyItem::dup(235), AssemblyItem::swap(235)})
+	for (AssemblyItem const& item: {AssemblyItem::dup(17), AssemblyItem::swap(17), AssemblyItem::dup(235), AssemblyItem::swap(235), AssemblyItem::exchange(1, 29)})
 	{
 		evmasm::GasMeter::GasConsumption const gas = meter.estimateMax(item);
 		BOOST_CHECK(!gas.isInfinite);

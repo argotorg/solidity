@@ -49,6 +49,8 @@ code {
     }
 }
 }
+// ====
+// reachableStackDepth: 16
 // ----
 // object "C"
 // ===== SSA CFG =====

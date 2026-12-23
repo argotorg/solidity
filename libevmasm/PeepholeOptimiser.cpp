@@ -25,6 +25,8 @@
 #include <libevmasm/AssemblyItem.h>
 #include <libevmasm/SemanticInformation.h>
 
+#include <algorithm>
+
 using namespace solidity;
 using namespace solidity::evmasm;
 
@@ -654,4 +656,36 @@ bool PeepholeOptimiser::optimise()
 	}
 	else
 		return false;
+}
+
+void solidity::evmasm::fuseSwaps(AssemblyItems& _items)
+{
+	AssemblyItems fusedItems;
+	fusedItems.reserve(_items.size());
+	for (size_t i = 0; i < _items.size(); ++i)
+	{
+		AssemblyItem const& item = _items[i];
+		if (
+			i + 2 < _items.size() &&
+			SemanticInformation::isSwapInstruction(item) &&
+			SemanticInformation::isSwapInstruction(_items[i + 1]) &&
+			item == _items[i + 2]
+		)
+		{
+			size_t const outerDepth = SemanticInformation::getSwapNumber(item);
+			size_t const innerDepth = SemanticInformation::getSwapNumber(_items[i + 1]);
+			size_t const n = std::min(outerDepth, innerDepth);
+			size_t const m = std::max(outerDepth, innerDepth);
+			if (isValidExchangeDepths(n, m))
+			{
+				AssemblyItem exchange = AssemblyItem::exchange(n, m, item.debugData());
+				exchange.m_modifierDepth = item.m_modifierDepth;
+				fusedItems.emplace_back(std::move(exchange));
+				i += 2;
+				continue;
+			}
+		}
+		fusedItems.emplace_back(item);
+	}
+	_items = std::move(fusedItems);
 }

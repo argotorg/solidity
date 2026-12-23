@@ -54,6 +54,8 @@ bool EVMVersion::hasOpcode(Instruction _opcode) const
 	case Instruction::DUPN:
 	case Instruction::SWAPN:
 		return hasDupSwapN();
+	case Instruction::EXCHANGE:
+		return hasExchange();
 	default:
 		return true;
 	}

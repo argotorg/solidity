@@ -24,6 +24,8 @@
 #include <libyul/optimiser/OptimiserStep.h>
 #include <libyul/backends/evm/StackLayoutGenerator.h>
 
+#include <optional>
+
 namespace solidity::yul
 {
 
@@ -59,10 +61,13 @@ public:
 	/// Abort and do nothing, if no ``memoryguard`` call or several ``memoryguard`` calls
 	/// with non-matching arguments are found, or if any of the @a _unreachableVariables
 	/// are contained in a recursive function.
+	/// @a _reachableStackDepth overrides the reachable stack depth given by the EVM version of the dialect
+	/// and has to match the one used to determine @a _unreachableVariables.
 	static void run(
 		OptimiserStepContext& _context,
 		Block& _astRoot,
-		std::map<YulName, std::vector<YulName>> const& _unreachableVariables
+		std::map<YulName, std::vector<YulName>> const& _unreachableVariables,
+		std::optional<size_t> _reachableStackDepth = std::nullopt
 	);
 	/// @a _stackTooDeepErrors can be determined by the StackLayoutGenerator.
 	/// Can only be run on the EVM dialect with objects.

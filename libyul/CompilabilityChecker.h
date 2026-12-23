@@ -27,6 +27,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 
 namespace solidity::yul
 {
@@ -41,12 +42,16 @@ namespace solidity::yul
  * functions are not nested. Otherwise, it might miss reporting some functions.
  *
  * Only checks the code of the object itself, does not descend into sub-objects.
+ *
+ * The stack depth up to which variables are reachable is determined by the EVM version of the dialect,
+ * unless overridden by @a _reachableStackDepth.
  */
 struct CompilabilityChecker
 {
 	CompilabilityChecker(
 		Object const& _object,
-		bool _optimizeStackAllocation
+		bool _optimizeStackAllocation,
+		std::optional<size_t> _reachableStackDepth = std::nullopt
 	);
 	std::map<YulName, std::vector<YulName>> unreachableVariables;
 	std::map<YulName, int> stackDeficit;

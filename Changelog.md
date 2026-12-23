@@ -5,9 +5,11 @@ Important Bugfixes:
 * Yul Optimizer: Fix `UnusedStoreEliminator` incorrectly removing `mstore` or `sstore` instructions when handling reassigned variables or variables declared inside a loop.
 
 Language Features:
-* Yul: `dupn` and `swapn` are reserved identifiers when compiling for the Amsterdam EVM version.
+* Yul: `dupn`, `exchange` and `swapn` are reserved identifiers when compiling for the Amsterdam EVM version.
 
 Compiler Features:
+* Assembler: Support `EXCHANGE` and use it to replace equivalent sequences of three swaps when compiling for the Amsterdam EVM version ([EIP-8024](https://eips.ethereum.org/EIPS/eip-8024)).
+* Code Generator: Use `DUPN` and `SWAPN` when compiling for the Amsterdam EVM version ([EIP-8024](https://eips.ethereum.org/EIPS/eip-8024)).
 * Commandline Interface: Emit a deprecation warning for the `--gas` option.
 * Commandline Interface: Emit a deprecation warning for the `--machine` option.
 * Commandline Interface: Emit a deprecation warning for the `--yul-dialect` option.

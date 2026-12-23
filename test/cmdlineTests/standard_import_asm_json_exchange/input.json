@@ -1,0 +1,49 @@
+{
+    "language": "EVMAssembly",
+    "sources": {
+        "A": {
+            "assemblyJson": {
+                ".code": [
+                    {
+                        "begin": 0,
+                        "end": 10,
+                        "source": 0,
+                        "name": "EXCHANGE",
+                        "value": "1 2"
+                    },
+                    {
+                        "begin": 0,
+                        "end": 10,
+                        "source": 0,
+                        "name": "EXCHANGE",
+                        "value": "1 29"
+                    },
+                    {
+                        "begin": 0,
+                        "end": 10,
+                        "source": 0,
+                        "name": "POP"
+                    }
+                ],
+                "sourceList": [
+                    "<stdin>"
+                ]
+            }
+        }
+    },
+    "settings": {
+        "experimental": true,
+        "evmVersion": "amsterdam",
+        "outputSelection": {
+            "*": {
+                "": [
+                    "evm.bytecode.object",
+                    "evm.bytecode.opcodes",
+                    "evm.bytecode.sourceMap",
+                    "evm.assembly",
+                    "evm.legacyAssembly"
+                ]
+            }
+        }
+    }
+}

@@ -172,6 +172,7 @@ std::map<std::string, Instruction, std::less<>> const solidity::evmasm::c_instru
 	{ "LOG4", Instruction::LOG4 },
 	{ "SWAPN", Instruction::SWAPN },
 	{ "DUPN", Instruction::DUPN },
+	{ "EXCHANGE", Instruction::EXCHANGE },
 	{ "CREATE", Instruction::CREATE },
 	{ "CALL", Instruction::CALL },
 	{ "CALLCODE", Instruction::CALLCODE },
@@ -330,6 +331,7 @@ static std::map<Instruction, InstructionInfo> const c_instructionInfo =
 	{Instruction::LOG4,           {"LOG4",            0,  6,   0,  true,       Tier::Special}},
 	{Instruction::SWAPN,          {"SWAPN",           1,  0,   0,  false,      Tier::VeryLow}}, // `args` and `ret` values depend on depth.
 	{Instruction::DUPN,           {"DUPN",            1,  0,   0,  false,      Tier::VeryLow}}, // `args` and `ret` values depend on depth.
+	{Instruction::EXCHANGE,       {"EXCHANGE",        1,  0,   0,  false,      Tier::VeryLow}}, // `args` and `ret` values depend on depths.
 	{Instruction::CREATE,         {"CREATE",          0,  3,   1,  true,       Tier::Special}},
 	{Instruction::CALL,           {"CALL",            0,  7,   1,  true,       Tier::Special}},
 	{Instruction::CALLCODE,       {"CALLCODE",        0,  7,   1,  true,       Tier::Special}},

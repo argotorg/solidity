@@ -108,6 +108,11 @@ std::pair<std::string, std::string> AssemblyItem::nameAndData(langutil::EVMVersi
 		return {"SWAPN", util::toString(data())};
 	case DupN:
 		return {"DUPN", util::toString(data())};
+	case Exchange:
+	{
+		auto const [n, m] = exchangeDepths();
+		return {"EXCHANGE", std::to_string(n) + " " + std::to_string(m)};
+	}
 	case UndefinedItem:
 		solAssert(false);
 	}
@@ -171,6 +176,7 @@ size_t AssemblyItem::bytesRequired(size_t _addressLength, langutil::EVMVersion _
 		return std::get<2>(*m_verbatimBytecode).size();
 	case SwapN:
 	case DupN:
+	case Exchange:
 		return 1 + 1; // Instruction + one byte of immediate data, see EIP-8024.
 	case UndefinedItem:
 		solAssert(false);
@@ -186,6 +192,9 @@ size_t AssemblyItem::arguments() const
 		return depth();
 	if (type() == SwapN)
 		return depth() + 1;
+	// EXCHANGE accesses all stack slots down to the deeper one of its two depths.
+	if (type() == Exchange)
+		return exchangeDepths().second + 1;
 	if (hasInstruction())
 	{
 		// The latest EVMVersion is used here, since the InstructionInfo is assumed to be
@@ -221,6 +230,8 @@ size_t AssemblyItem::returnValues() const
 	case DupN:
 	case SwapN:
 		return static_cast<size_t>(data()) + 1;
+	case Exchange:
+		return exchangeDepths().second + 1;
 	case Tag:
 		return 0;
 	case VerbatimBytecode:
@@ -257,6 +268,7 @@ bool AssemblyItem::canBeFunctional() const
 	case UndefinedItem:
 	case SwapN:
 	case DupN:
+	case Exchange:
 		break;
 	}
 	return false;
@@ -358,6 +370,12 @@ std::string AssemblyItem::toAssemblyText(Assembly const& _assembly) const
 	case DupN:
 		text = "dupn(" + std::to_string(depth()) + ")";
 		break;
+	case Exchange:
+	{
+		auto const [n, m] = exchangeDepths();
+		text = "exchange(" + std::to_string(n) + ", " + std::to_string(m) + ")";
+		break;
+	}
 	}
 	if (m_jumpType == JumpType::IntoFunction || m_jumpType == JumpType::OutOfFunction)
 	{
@@ -384,6 +402,12 @@ std::ostream& solidity::evmasm::operator<<(std::ostream& _out, AssemblyItem cons
 	case DupN:
 		_out << " " << instructionInfo(_item.instruction(), EVMVersion()).name << " " << std::dec << _item.data();
 		break;
+	case Exchange:
+	{
+		auto const [n, m] = _item.exchangeDepths();
+		_out << " EXCHANGE " << std::dec << n << " " << m;
+		break;
+	}
 	case Push:
 		_out << " PUSH " << std::hex << _item.data() <<  std::dec;
 		break;
