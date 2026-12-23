@@ -22,7 +22,7 @@
     }
 }
 // ====
-// EVMVersion: >=shanghai
+// EVMVersion: >=shanghai,<amsterdam
 // ----
 // step: fullSuite
 //

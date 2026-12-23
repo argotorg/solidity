@@ -23,7 +23,6 @@
 #include <test/Common.h>
 #include <test/tools/IsolTestOptions.h>
 #include <test/InteractiveTests.h>
-#include <test/EVMHost.h>
 
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/filesystem.hpp>
@@ -158,7 +157,6 @@ TestTool::Result TestTool::process()
 			m_test = m_testCaseCreator(TestCase::Config{
 				m_path.string(),
 				m_options.evmVersion(),
-				m_options.vmPaths,
 				m_options.enforceGasTest,
 				m_options.enforceGasTestMinValue
 			});

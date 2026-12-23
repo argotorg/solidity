@@ -23,8 +23,6 @@
 #include <liblangutil/Exceptions.h>
 #include <libsolutil/Numeric.h>
 
-#include <test/evmc/evmc.h>
-
 #include <boost/filesystem/path.hpp>
 #include <boost/program_options.hpp>
 #include <boost/test/unit_test.hpp>
@@ -37,17 +35,6 @@ class EVMDialect;
 namespace solidity::test
 {
 
-#ifdef _WIN32
-static constexpr auto evmoneFilename = "evmone.dll";
-static constexpr auto evmoneDownloadLink = "https://github.com/ipsilon/evmone/releases/download/v0.22.0/evmone-0.22.0-windows-amd64.zip";
-#elif defined(__APPLE__)
-static constexpr auto evmoneFilename = "libevmone.dylib";
-static constexpr auto evmoneDownloadLink = "https://github.com/ipsilon/evmone/releases/download/v0.22.0/evmone-0.22.0-darwin-arm64.tar.gz";
-#else
-static constexpr auto evmoneFilename = "libevmone.so";
-static constexpr auto evmoneDownloadLink = "https://github.com/ipsilon/evmone/releases/download/v0.22.0/evmone-0.22.0-linux-x86_64.tar.gz";
-#endif
-
 struct ConfigException: public util::Exception {};
 
 struct CommonOptions
@@ -56,7 +43,6 @@ struct CommonOptions
 	CommonOptions(CommonOptions const&) = delete;
 	CommonOptions& operator=(CommonOptions const&) = delete;
 
-	std::vector<boost::filesystem::path> vmPaths;
 	boost::filesystem::path testPath;
 	bool optimize = false;
 	bool enforceGasTest = false;

@@ -6,7 +6,7 @@
   }
 }
 // ====
-// EVMVersion: >=constantinople
+// EVMVersion: <amsterdam
 // ----
 // step: constantOptimiser
 //

@@ -1906,7 +1906,7 @@ Json CompilerStack::gasEstimates(std::string const& _contractName) const
 	if (evmasm::AssemblyItems const* items = assemblyItems(_contractName))
 	{
 		Gas executionGas = gasEstimator.functionalEstimation(*items);
-		Gas codeDepositGas{evmasm::GasMeter::dataGas(runtimeObject(_contractName).bytecode, false, m_evmVersion)};
+		Gas codeDepositGas{evmasm::GasMeter::codeDepositGas(runtimeObject(_contractName).bytecode.size(), m_evmVersion)};
 
 		Json creation = Json::object();
 		creation["codeDepositCost"] = gasToJson(codeDepositGas);

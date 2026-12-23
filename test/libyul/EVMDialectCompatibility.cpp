@@ -18,7 +18,7 @@
 
 #include <libyul/backends/evm/EVMDialect.h>
 
-#include <libsolidity/util/SoltestErrors.h>
+#include <test/libsolidity/util/SoltestErrors.h>
 
 #include <boost/test/data/test_case.hpp>
 #include <boost/test/data/monomorphic.hpp>

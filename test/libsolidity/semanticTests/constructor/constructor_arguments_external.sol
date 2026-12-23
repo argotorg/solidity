@@ -17,13 +17,13 @@ contract Main {
 }
 // ----
 // constructor(): "abc", true
-// gas irOptimized: 79756
+// gas irOptimized: 79776
 // gas irOptimized code: 19200
-// gas legacy: 85098
+// gas legacy: 85142
 // gas legacy code: 58200
-// gas legacyOptimized: 80132
+// gas legacyOptimized: 80154
 // gas legacyOptimized code: 22800
-// gas ssaCFGOptimized: 79570
+// gas ssaCFGOptimized: 79590
 // gas ssaCFGOptimized code: 17400
 // getFlag() -> true
 // getName() -> "abc"

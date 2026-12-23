@@ -7,9 +7,7 @@
 FROM ghcr.io/argotorg/solidity-buildpack-deps@sha256:468f50517423ebd371500bc6ebd30a92857170938743af1c71b6678aa3030bb1
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    TERM=xterm \
-    # Where soltest finds the EVMC VM for semantic tests (shipped in the base image).
-    ETH_EVMONE=/usr/lib/libevmone.so
+    TERM=xterm
 
 # Scanner contract: the checkout lives inside the image, at /src.
 COPY . /src

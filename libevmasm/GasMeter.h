@@ -23,6 +23,9 @@
  *
  * With respect to EIP-2929, we do not track warm accounts or storage slots and they are always
  * charged the worst-case, i.e., cold-access.
+ *
+ * With respect to EIP-8037, execution gas and state gas are not distinguished. The costs are the sum of both,
+ * which is what the transaction pays for.
  */
 
 #pragma once
@@ -58,16 +61,37 @@ namespace GasCosts
 	static unsigned const expByteGas = 50;                    // GAS_EXPONENTIATION_PER_BYTE
 	static unsigned const keccak256Gas = 30;                  // GAS_KECCAK256
 	static unsigned const keccak256WordGas = 6;               // GAS_KECCAK256_WORD
-	/// Corresponds to ACCESS_LIST_ADDRESS_COST from EIP-2930
-	static unsigned const accessListAddressCost = 2400;
-	/// Corresponds to ACCESS_LIST_STORAGE_COST from EIP-2930
-	static unsigned const accessListStorageKeyCost = 1900;
 	/// Corresponds to COLD_SLOAD_COST from EIP-2929
 	static unsigned const coldSloadCost = 2100;               // GAS_COLD_SLOAD
-	/// Corresponds to COLD_ACCOUNT_ACCESS_COST from EIP-2929
-	static unsigned const coldAccountAccessCost = 2600;       // GAS_COLD_ACCOUNT_ACCESS
+	/// Corresponds to COLD_ACCOUNT_ACCESS_COST from EIP-2929 and COLD_ACCOUNT_ACCESS from EIP-8038
+	inline unsigned coldAccountAccessCost(langutil::EVMVersion _evmVersion) // GAS_COLD_ACCOUNT_ACCESS
+	{
+		return _evmVersion >= langutil::EVMVersion::amsterdam() ? 3000 : 2600;
+	}
 	/// Corresponds to WARM_STORAGE_READ_COST from EIP-2929
 	static unsigned const warmStorageReadCost = 100;          // GAS_WARM_ACCESS
+	/// Corresponds to ACCOUNT_WRITE from EIP-8038. Only charged separately since Amsterdam.
+	static unsigned const accountWriteCost = 9000;
+	/// Corresponds to STORAGE_WRITE from EIP-8038. Only charged separately since Amsterdam.
+	static unsigned const storageWriteCost = 10000;
+	/// Corresponds to ACCESS_LIST_ADDRESS_COST from EIP-2930
+	inline unsigned accessListAddressCost(langutil::EVMVersion _evmVersion)
+	{
+		// Changes from EIP-8038
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return coldAccountAccessCost(_evmVersion) - warmStorageReadCost;
+		else
+			return 2400;
+	}
+	/// Corresponds to ACCESS_LIST_STORAGE_KEY_COST from EIP-2930
+	inline unsigned accessListStorageKeyCost(langutil::EVMVersion _evmVersion)
+	{
+		// Changes from EIP-8038
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return coldSloadCost - warmStorageReadCost;
+		else
+			return 1900;
+	}
 	inline unsigned sloadGas(langutil::EVMVersion _evmVersion)
 	{
 		if (_evmVersion >= langutil::EVMVersion::berlin())
@@ -77,47 +101,68 @@ namespace GasCosts
 		else
 			return 200;
 	}
+	/// Corresponds to CPSB (cost per state byte) from EIP-8037. Only charged since Amsterdam.
+	static unsigned const stateByteCost = 1530;
 	/// Corresponds to SSTORE_SET_GAS
-	static unsigned const sstoreSetGas = 20000;               // GAS_STORAGE_SET
-	/// Corresponds to SSTORE_RESET_GAS from EIP-2929
+	inline unsigned sstoreSetGas(langutil::EVMVersion _evmVersion) // GAS_STORAGE_SET
+	{
+		// Changes from EIP-8037: STATE_BYTES_PER_STORAGE_SET * CPSB
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return 64 * stateByteCost;
+		else
+			return 20000;
+	}
+	/// Corresponds to SSTORE_RESET_GAS from EIP-2929. Replaced by storageWriteCost since Amsterdam.
 	static unsigned const sstoreResetGas = 5000 - coldSloadCost;
-	/// Corresponds to SSTORE_CLEARS_SCHEDULE from EIP-2200
+	/// Corresponds to SSTORE_CLEARS_SCHEDULE from EIP-2200 and STORAGE_CLEAR_REFUND from EIP-8038
 	inline static unsigned sstoreClearsSchedule(langutil::EVMVersion _evmVersion)
 	{
+		// Changes from EIP-8038
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return (storageWriteCost + coldSloadCost) * 4800 / 5000;
 		// Changes from EIP-3529
-		if (_evmVersion >= langutil::EVMVersion::london())
-			return sstoreResetGas + accessListStorageKeyCost;
+		else if (_evmVersion >= langutil::EVMVersion::london())
+			return sstoreResetGas + accessListStorageKeyCost(_evmVersion);
 		else
 			return 15000;
 	}
 	inline static unsigned totalSstoreSetGas(langutil::EVMVersion _evmVersion)
 	{
-		if (_evmVersion >= langutil::EVMVersion::berlin())
-			return sstoreSetGas + coldSloadCost;
+		// Since EIP-8038 the write is charged on top of the state creation cost.
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return sstoreSetGas(_evmVersion) + storageWriteCost + coldSloadCost;
+		else if (_evmVersion >= langutil::EVMVersion::berlin())
+			return sstoreSetGas(_evmVersion) + coldSloadCost;
 		else
-			return sstoreSetGas;
+			return sstoreSetGas(_evmVersion);
 	}
 	/// Corresponds to SSTORE_RESET_GAS from EIP-2929
 	/// For Berlin, the maximum is SSTORE_RESET_GAS + COLD_SLOAD_COST = 5000
 	/// For previous versions, it's a fixed 5000
+	/// Since Amsterdam (EIP-8038), it is STORAGE_WRITE + COLD_STORAGE_ACCESS = 12100
 	inline unsigned totalSstoreResetGas(langutil::EVMVersion _evmVersion)
 	{
-		if (_evmVersion >= langutil::EVMVersion::berlin())
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return storageWriteCost + coldSloadCost;
+		else if (_evmVersion >= langutil::EVMVersion::berlin())
 			return sstoreResetGas + coldSloadCost;
 		else
 			return 5000;
 	}
 	inline unsigned extCodeGas(langutil::EVMVersion _evmVersion)
 	{
-		if (_evmVersion >= langutil::EVMVersion::berlin())
-			return coldAccountAccessCost;
+		// EIP-8038 additionally charges for the second database read (code size or code).
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return coldAccountAccessCost(_evmVersion) + warmStorageReadCost;
+		else if (_evmVersion >= langutil::EVMVersion::berlin())
+			return coldAccountAccessCost(_evmVersion);
 		else
 			return 700;
 	}
 	inline unsigned balanceGas(langutil::EVMVersion _evmVersion)
 	{
 		if (_evmVersion >= langutil::EVMVersion::berlin())
-			return coldAccountAccessCost;
+			return coldAccountAccessCost(_evmVersion);
 		else if (_evmVersion >= langutil::EVMVersion::istanbul())
 			return 700;
 		else
@@ -127,21 +172,47 @@ namespace GasCosts
 	static unsigned const logGas = 375;                       // GAS_LOG
 	static unsigned const logDataGas = 8;                     // GAS_LOG_DATA
 	static unsigned const logTopicGas = 375;                  // GAS_LOG_TOPIC
-	static unsigned const createGas = 32000;                  // GAS_CREATE
 	inline unsigned callGas(langutil::EVMVersion _evmVersion)
 	{
 		if (_evmVersion >= langutil::EVMVersion::berlin())
-			return coldAccountAccessCost;
+			return coldAccountAccessCost(_evmVersion);
 		else
 			return 700;
 	}
 	static unsigned const callStipend = 2300;                  // GAS_CALL_STIPEND
-	static unsigned const callValueTransferGas = 9000;         // GAS_CALL_VALUE
-	static unsigned const callNewAccountGas = 25000;           // GAS_NEW_ACCOUNT / GAS_SELF_DESTRUCT_NEW_ACCOUNT
+	inline unsigned callValueTransferGas(langutil::EVMVersion _evmVersion) // GAS_CALL_VALUE
+	{
+		// Changes from EIP-8038
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return accountWriteCost + callStipend;
+		else
+			return 9000;
+	}
+	inline unsigned callNewAccountGas(langutil::EVMVersion _evmVersion) // GAS_NEW_ACCOUNT / GAS_SELF_DESTRUCT_NEW_ACCOUNT
+	{
+		// Changes from EIP-8037: STATE_BYTES_PER_NEW_ACCOUNT * CPSB
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return 120 * stateByteCost;
+		else
+			return 25000;
+	}
+	inline unsigned createGas(langutil::EVMVersion _evmVersion) // GAS_CREATE
+	{
+		// EIP-8038 splits the flat cost into CREATE_ACCESS and the cost of creating the account.
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return accountWriteCost + coldAccountAccessCost(_evmVersion) + callNewAccountGas(_evmVersion);
+		else
+			return 32000;
+	}
+	/// Does not include the cost of creating the beneficiary account (callNewAccountGas).
 	inline unsigned selfdestructGas(langutil::EVMVersion _evmVersion) // GAS_SELF_DESTRUCT
 	{
-		if (_evmVersion >= langutil::EVMVersion::berlin())
-			return coldAccountAccessCost;
+		// Base cost, access and, since EIP-8038, the write to the beneficiary, assuming that it is a dead account.
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return 5000 + coldAccountAccessCost(_evmVersion) + accountWriteCost;
+		// TODO: This is missing the base cost of 5000.
+		else if (_evmVersion >= langutil::EVMVersion::berlin())
+			return coldAccountAccessCost(_evmVersion);
 		else
 			return 5000;
 	}
@@ -155,7 +226,12 @@ namespace GasCosts
 	}
 	static unsigned const memoryGas = 3;                       // GAS_MEMORY / GAS_COPY / GAS_RETURN_DATA_COPY
 	static unsigned const quadCoeffDiv = 512;
-	static unsigned const createDataGas = 200;                 // GAS_CODE_DEPOSIT
+	/// Cost of a single byte of the deployed code. Does not include the cost of hashing it, see GasMeter::codeDepositGas().
+	inline unsigned createDataGas(langutil::EVMVersion _evmVersion) // GAS_CODE_DEPOSIT
+	{
+		// Changes from EIP-8037
+		return _evmVersion >= langutil::EVMVersion::amsterdam() ? stateByteCost : 200;
+	}
 	static unsigned const txGas = 21000;
 	static unsigned const txCreateGas = 53000;
 	static unsigned const txDataZeroGas = 4;
@@ -234,6 +310,10 @@ public:
 	/// In case of @a _inCreation, the data is only sent as a transaction and is not stored, whereas
 	/// otherwise code will be stored and have to pay "createDataGas" cost.
 	static u256 dataGas(uint64_t _length, bool _inCreation, langutil::EVMVersion _evmVersion);
+
+	/// @returns the gas cost of deploying a contract with runtime code of the given size. Unlike @a dataGas,
+	/// it includes the cost of hashing the code (charged since Amsterdam), which only makes sense for the whole code.
+	static u256 codeDepositGas(uint64_t _codeSize, langutil::EVMVersion _evmVersion);
 
 private:
 	/// @returns _multiplier * (_value + 31) / 32, if _value is a known constant and infinite otherwise.

@@ -12,7 +12,7 @@ contract C {
 // ----
 // constructor() ->
 // ~ emit ev0(bytes1): #"1"
-// gas legacy: 58919
+// gas legacy: 58939
 // gas legacy code: 33600
 // j() ->
 // ~ emit ev0(bytes1): #"1"

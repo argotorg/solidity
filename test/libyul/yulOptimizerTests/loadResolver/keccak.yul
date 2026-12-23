@@ -5,6 +5,8 @@
     let val := keccak256(0, 32)
     sstore(0, val)
 }
+// ====
+// EVMVersion: <amsterdam
 // ----
 // step: loadResolver
 //

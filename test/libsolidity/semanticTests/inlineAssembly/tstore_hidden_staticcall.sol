@@ -18,7 +18,7 @@ contract C {
 // EVMVersion: >=cancun
 // ----
 // test() -> FAILURE
-// gas irOptimized: 98437876
-// gas legacy: 98437871
-// gas legacyOptimized: 98437872
-// gas ssaCFGOptimized: 98437873
+// gas irOptimized: 16515448
+// gas legacy: 16515443
+// gas legacyOptimized: 16515444
+// gas ssaCFGOptimized: 16515445

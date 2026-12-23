@@ -109,7 +109,7 @@ bigint GasMeterVisitor::singleByteDataGas() const
 	if (m_isCreation)
 		return evmasm::GasCosts::txDataNonZeroGas(m_dialect.evmVersion());
 	else
-		return evmasm::GasCosts::createDataGas;
+		return evmasm::GasCosts::createDataGas(m_dialect.evmVersion());
 }
 
 void GasMeterVisitor::instructionCostsInternal(evmasm::Instruction _instruction)

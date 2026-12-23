@@ -9,13 +9,13 @@ contract Creator {
 }
 // ----
 // constructor(): 1, 2, 3, 4 ->
-// gas irOptimized: 103696
+// gas irOptimized: 103724
 // gas irOptimized code: 17400
-// gas legacy: 115185
+// gas legacy: 115259
 // gas legacy code: 59000
-// gas legacyOptimized: 104908
+// gas legacyOptimized: 104942
 // gas legacyOptimized code: 23800
-// gas ssaCFGOptimized: 103217
+// gas ssaCFGOptimized: 103245
 // gas ssaCFGOptimized code: 15200
 // r() -> 4
 // ch() -> 3

@@ -9,13 +9,13 @@ contract C {
 }
 // ----
 // constructor(): 1, 2, 3, 4 ->
-// gas irOptimized: 147889
+// gas irOptimized: 147917
 // gas irOptimized code: 20000
-// gas legacy: 166201
+// gas legacy: 166297
 // gas legacy code: 60400
-// gas legacyOptimized: 149177
+// gas legacyOptimized: 149211
 // gas legacyOptimized code: 26200
-// gas ssaCFGOptimized: 147639
+// gas ssaCFGOptimized: 147667
 // gas ssaCFGOptimized code: 18400
 // a() -> 1
 // b(uint256): 0 -> 2

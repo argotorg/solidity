@@ -12,13 +12,13 @@ contract C {
 }
 // ----
 // constructor(), 2 wei: 3 ->
-// gas irOptimized: 78660
+// gas irOptimized: 78676
 // gas irOptimized code: 21200
-// gas legacy: 83055
+// gas legacy: 83087
 // gas legacy code: 65200
-// gas legacyOptimized: 78898
+// gas legacyOptimized: 78914
 // gas legacyOptimized code: 27800
-// gas ssaCFGOptimized: 78550
+// gas ssaCFGOptimized: 78566
 // gas ssaCFGOptimized code: 19800
 // state() -> 3
 // balance() -> 2

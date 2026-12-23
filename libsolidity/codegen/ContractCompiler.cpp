@@ -352,13 +352,14 @@ void ContractCompiler::appendInternalSelector(
 	// unless we have at least 5 functions.
 
 	// Start with some comparisons to avoid overflow, then do the actual comparison.
+	bigint const createDataGas = evmasm::GasCosts::createDataGas(m_context.evmVersion());
 	bool split = false;
 	if (_ids.size() <= 4)
 		split = false;
-	else if (_runs > (17 * evmasm::GasCosts::createDataGas) / 6)
+	else if (_runs > (17 * createDataGas) / 6)
 		split = true;
 	else
-		split = (_runs * 6 * (_ids.size() - 4) > 17 * evmasm::GasCosts::createDataGas);
+		split = (_runs * 6 * (_ids.size() - 4) > 17 * createDataGas);
 
 	if (split)
 	{

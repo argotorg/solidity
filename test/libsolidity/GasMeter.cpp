@@ -22,6 +22,7 @@
  */
 
 #include <test/libsolidity/SolidityExecutionFramework.h>
+#include <libevmasm/Assembly.h>
 #include <libevmasm/GasMeter.h>
 #include <libevmasm/KnownState.h>
 #include <libevmasm/PathGasMeter.h>
@@ -58,7 +59,7 @@ public:
 		GasMeter::GasConsumption gas = meter.estimateMax(0, state);
 		u256 bytecodeSize(m_compiler.runtimeObject(m_compiler.lastContractName()).bytecode.size());
 		// costs for deployment
-		gas += bytecodeSize * GasCosts::createDataGas;
+		gas += GasMeter::codeDepositGas(static_cast<uint64_t>(bytecodeSize), solidity::test::CommonOptions::get().evmVersion());
 		// costs for transaction
 		gas += gasForTransaction(m_compiler.object(m_compiler.lastContractName()).bytecode, true);
 
@@ -86,17 +87,47 @@ public:
 			*m_compiler.runtimeAssemblyItems(m_compiler.lastContractName()),
 			_sig
 		);
+		for (bytes const& arguments: _argumentVariants)
+			gas = std::max(gas, calldataFloor(hash.asBytes() + arguments));
 		BOOST_REQUIRE(!gas.isInfinite);
 		BOOST_CHECK_LE(m_gasUsed, gas.value);
 		BOOST_CHECK_LE(gas.value - _tolerance, m_gasUsed);
 	}
 
+	/// @returns the cost of a transaction without value, excluding its data.
+	static u256 transactionBaseGas(bool _isCreation)
+	{
+		auto evmVersion = solidity::test::CommonOptions::get().evmVersion();
+		if (evmVersion < EVMVersion::amsterdam())
+			return _isCreation ? GasCosts::txCreateGas : GasCosts::txGas;
+		// EIP-2780: TX_BASE_COST and the access to the recipient or the creation of the contract.
+		return 12000 + (_isCreation ? GasCosts::createGas(evmVersion) : GasCosts::coldAccountAccessCost(evmVersion));
+	}
+
+	/// @returns the least gas a call with the given data can use (EIP-7623).
+	static GasMeter::GasConsumption calldataFloor(bytes const& _data)
+	{
+		auto evmVersion = solidity::test::CommonOptions::get().evmVersion();
+		if (evmVersion < EVMVersion::prague())
+			return u256(0);
+		// EIP-7976: zero and non-zero bytes have the same cost.
+		if (evmVersion >= EVMVersion::amsterdam())
+			return transactionBaseGas(false) + 64 * u256(_data.size());
+		u256 tokens = 0;
+		for (uint8_t i: _data)
+			tokens += i != 0 ? 4 : 1;
+		return transactionBaseGas(false) + 10 * tokens;
+	}
+
 	static GasMeter::GasConsumption gasForTransaction(bytes const& _data, bool _isCreation)
 	{
 		auto evmVersion = solidity::test::CommonOptions::get().evmVersion();
-		GasMeter::GasConsumption gas = _isCreation ? GasCosts::txCreateGas : GasCosts::txGas;
+		GasMeter::GasConsumption gas = transactionBaseGas(_isCreation);
 		for (auto i: _data)
 			gas += i != 0 ? GasCosts::txDataNonZeroGas(evmVersion) : GasCosts::txDataZeroGas;
+		// EIP-3860: init code costs 2 gas per word since Shanghai.
+		if (_isCreation && evmVersion >= EVMVersion::shanghai())
+			gas += u256(2) * ((_data.size() + 31) / 32);
 		return gas;
 	}
 };
@@ -143,7 +174,9 @@ BOOST_AUTO_TEST_CASE(updating_store)
 			}
 		}
 	)";
-	testCreationTimeGas(sourceCode, u256(9600));
+	// GasMeter always assumes that the slot is cold and that its value changes. Since Amsterdam (EIP-8038),
+	// this overestimates the second write to data by 12000 and the write to data2 by 10000.
+	testCreationTimeGas(sourceCode, m_evmVersion < EVMVersion::amsterdam() ? u256(9600) : u256(22000));
 }
 
 BOOST_AUTO_TEST_CASE(branches)
@@ -439,6 +472,88 @@ BOOST_AUTO_TEST_CASE(
 	testRunTimeGas("overlap_right()", {encodeArgs()});
 	testRunTimeGas("overlap_left()", {encodeArgs()});
 	testRunTimeGas("overlap_full()", {encodeArgs()});
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+BOOST_FIXTURE_TEST_SUITE(
+	StateAccessGasMeterTests,
+	GasMeterTestFramework,
+	*boost::unit_test::precondition(minEVMVersionCheck(EVMVersion::amsterdam()))
+)
+
+BOOST_AUTO_TEST_CASE(single_instructions)
+{
+	// Compares the estimated cost of single instructions with the cost charged by the VM.
+	// The execution gas (EIP-8038) is measured using GAS, which does not include the state gas (EIP-8037),
+	// because the transaction gas above the EIP-7825 cap covers it. The state gas is taken from the receipt.
+	auto const check = [&](
+		Instruction _instruction,
+		std::vector<u256> const& _arguments,
+		u256 const& _stateGas = 0,
+		u256 const& _returnedGas = 0
+	)
+	{
+		// The first argument is on the top of the stack.
+		AssemblyItems items;
+		for (auto argument = _arguments.rbegin(); argument != _arguments.rend(); ++argument)
+			items.emplace_back(*argument);
+		items.emplace_back(_instruction);
+		if (instructionInfo(_instruction, m_evmVersion).ret > 0)
+			items.emplace_back(Instruction::POP);
+		items.emplace_back(Instruction::GAS);
+
+		evmasm::GasMeter meter(std::make_shared<KnownState>(), m_evmVersion);
+		GasMeter::GasConsumption estimate;
+		for (AssemblyItem const& item: items)
+			estimate += meter.estimateMax(item, false /* _includeExternalCosts */);
+
+		// Run it as init code that returns the measured gas as the deployed code.
+		Assembly assembly{m_evmVersion, true, {}};
+		assembly.append(Instruction::GAS);
+		for (AssemblyItem const& item: items)
+			assembly.append(item);
+		for (AssemblyItem const& item: AssemblyItems{
+			Instruction::SWAP1, Instruction::SUB, u256(0), Instruction::MSTORE, u256(32), u256(0), Instruction::RETURN
+		})
+			assembly.append(item);
+		sendMessage(assembly.assemble().bytecode, {}, true /* _isCreation */, 1 /* _value */);
+
+		BOOST_TEST_CONTEXT(instructionInfo(_instruction, m_evmVersion).name)
+		{
+			BOOST_REQUIRE(m_transactionSuccessful);
+			BOOST_REQUIRE_EQUAL(m_output.size(), 32);
+			BOOST_REQUIRE(!estimate.isInfinite);
+			BOOST_CHECK_EQUAL(estimate.value - _stateGas - _returnedGas, fromBigEndian<u256>(m_output));
+			// The transaction itself creates an account and deploys the output as its code.
+			u256 const deploymentStateGas =
+				GasCosts::callNewAccountGas(m_evmVersion) +
+				m_output.size() * GasCosts::createDataGas(m_evmVersion);
+			BOOST_CHECK_EQUAL(u256(m_lastStateReceipt.state_gas_used) - deploymentStateGas, _stateGas);
+		}
+	};
+
+	u256 const newAccount = 0x123456;
+	u256 const newAccountGas = GasCosts::callNewAccountGas(m_evmVersion);
+
+	check(Instruction::SLOAD, {0});
+	check(Instruction::SSTORE, {0, 1}, GasCosts::sstoreSetGas(m_evmVersion));
+
+	check(Instruction::BALANCE, {newAccount});
+	check(Instruction::EXTCODEHASH, {newAccount});
+	check(Instruction::EXTCODESIZE, {newAccount});
+	check(Instruction::EXTCODECOPY, {newAccount, 0, 0, 0});
+
+	check(Instruction::STATICCALL, {0, newAccount, 0, 0, 0, 0});
+	check(Instruction::DELEGATECALL, {0, newAccount, 0, 0, 0, 0});
+	check(Instruction::CALLCODE, {0, newAccount, 0, 0, 0, 0, 0});
+	check(Instruction::CALL, {0, newAccount, 0, 0, 0, 0, 0});
+	// The called account has no code, so the whole stipend is returned.
+	check(Instruction::CALLCODE, {0, newAccount, 1, 0, 0, 0, 0}, 0, GasCosts::callStipend);
+	check(Instruction::CALL, {0, newAccount, 1, 0, 0, 0, 0}, newAccountGas, GasCosts::callStipend);
+
+	check(Instruction::CREATE, {0, 0, 0}, newAccountGas);
+	check(Instruction::CREATE2, {0, 0, 0, 0}, newAccountGas);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

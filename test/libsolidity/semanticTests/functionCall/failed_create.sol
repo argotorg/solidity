@@ -17,23 +17,23 @@ contract C {
 // EVMVersion: >=constantinople
 // ----
 // constructor(), 20 wei
-// gas irOptimized: 59508
+// gas irOptimized: 59534
 // gas irOptimized code: 79400
-// gas legacy: 64468
+// gas legacy: 64516
 // gas legacy code: 145400
-// gas legacyOptimized: 60443
+// gas legacyOptimized: 60473
 // gas legacyOptimized code: 91200
-// gas ssaCFGOptimized: 58563
+// gas ssaCFGOptimized: 58587
 // gas ssaCFGOptimized code: 67800
 // f(uint256): 20 ->
 // x() -> 1
 // f(uint256): 20 -> FAILURE
 // x() -> 1
 // stack(uint256): 1023 -> FAILURE
-// gas irOptimized: 296778
-// gas legacy: 527207
-// gas legacyOptimized: 353607
-// gas ssaCFGOptimized: 295701
+// gas irOptimized: 235814
+// gas legacy: 403919
+// gas legacyOptimized: 277814
+// gas ssaCFGOptimized: 234963
 // x() -> 1
 // stack(uint256): 10 ->
 // x() -> 2

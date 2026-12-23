@@ -163,13 +163,22 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 					gas += (*value);
 				else
 					gas = GasConsumption::infinite();
-				if (_item.instruction() == Instruction::CALL)
-					gas += GasCosts::callNewAccountGas; // We very rarely know whether the address exists.
 				int valueSize = 1;
+				bool transfersValue = false;
 				if (_item.instruction() == Instruction::DELEGATECALL || _item.instruction() == Instruction::STATICCALL)
 					valueSize = 0;
-				else if (!classes.knownZero(m_state->relativeStackElement(-1 - valueSize)))
-					gas += GasCosts::callValueTransferGas;
+				else
+					transfersValue = !classes.knownZero(m_state->relativeStackElement(-1 - valueSize));
+				if (transfersValue)
+					gas += GasCosts::callValueTransferGas(m_evmVersion);
+				// We very rarely know whether the address exists.
+				// Calls without value never create an account, but we take this into account only since Amsterdam,
+				// where the cost is much higher (EIP-8037).
+				if (
+					_item.instruction() == Instruction::CALL &&
+					(transfersValue || m_evmVersion < langutil::EVMVersion::amsterdam())
+				)
+					gas += GasCosts::callNewAccountGas(m_evmVersion);
 				gas += memoryGas(-2 - valueSize, -3 - valueSize);
 				gas += memoryGas(-4 - valueSize, -5 - valueSize);
 			}
@@ -177,7 +186,7 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 		}
 		case Instruction::SELFDESTRUCT:
 			gas = GasCosts::selfdestructGas(m_evmVersion);
-			gas += GasCosts::callNewAccountGas; // We very rarely know whether the address exists.
+			gas += GasCosts::callNewAccountGas(m_evmVersion); // We very rarely know whether the address exists.
 			break;
 		case Instruction::CREATE:
 		case Instruction::CREATE2:
@@ -186,7 +195,7 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 				gas = GasConsumption::infinite();
 			else
 			{
-				gas = GasCosts::createGas;
+				gas = GasCosts::createGas(m_evmVersion);
 				gas += memoryGas(-1, -2);
 			}
 			break;
@@ -338,7 +347,7 @@ u256 GasMeter::dataGas(bytes const& _data, bool _inCreation, langutil::EVMVersio
 			gas += (b != 0) ? GasCosts::txDataNonZeroGas(_evmVersion) : GasCosts::txDataZeroGas;
 	}
 	else
-		gas = bigint(GasCosts::createDataGas) * _data.size();
+		gas = bigint(GasCosts::createDataGas(_evmVersion)) * _data.size();
 	solAssert(gas < bigint(u256(-1)), "Gas cost exceeds 256 bits.");
 	return u256(gas);
 }
@@ -346,7 +355,15 @@ u256 GasMeter::dataGas(bytes const& _data, bool _inCreation, langutil::EVMVersio
 
 u256 GasMeter::dataGas(uint64_t _length, bool _inCreation, langutil::EVMVersion _evmVersion)
 {
-	bigint gas = bigint(_length) * (_inCreation ? GasCosts::txDataNonZeroGas(_evmVersion) : GasCosts::createDataGas);
+	bigint gas = bigint(_length) * (_inCreation ? GasCosts::txDataNonZeroGas(_evmVersion) : GasCosts::createDataGas(_evmVersion));
 	solAssert(gas < bigint(u256(-1)), "Gas cost exceeds 256 bits.");
 	return u256(gas);
+}
+
+u256 GasMeter::codeDepositGas(uint64_t _codeSize, langutil::EVMVersion _evmVersion)
+{
+	u256 gas = dataGas(_codeSize, false /* _inCreation */, _evmVersion);
+	if (_evmVersion >= langutil::EVMVersion::amsterdam())
+		gas += GasCosts::keccak256WordGas * ((u256(_codeSize) + 31) / 32);
+	return gas;
 }
