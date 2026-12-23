@@ -34,6 +34,7 @@ using namespace solidity::langutil;
 
 void NoOutputAssembly::appendInstruction(evmasm::Instruction _instr)
 {
+	yulAssert(_instr != evmasm::Instruction::EXCHANGE);
 	// The stack effect of SWAPN and DUPN depends on their depth, which is not known here.
 	yulAssert(
 		_instr != evmasm::Instruction::SWAPN && _instr != evmasm::Instruction::DUPN,

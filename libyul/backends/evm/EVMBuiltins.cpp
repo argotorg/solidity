@@ -248,7 +248,8 @@ EVMBuiltins::EVMBuiltins()
 	{
 		if (
 			evmasm::SemanticInformation::isSwapInstruction(opcode) ||
-			evmasm::SemanticInformation::isDupInstruction(opcode)
+			evmasm::SemanticInformation::isDupInstruction(opcode) ||
+			opcode == evmasm::Instruction::EXCHANGE
 		)
 			continue;
 

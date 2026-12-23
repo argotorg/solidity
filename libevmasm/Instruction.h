@@ -28,6 +28,8 @@
 #include <liblangutil/EVMVersion.h>
 #include <liblangutil/Exceptions.h>
 
+#include <utility>
+
 namespace solidity::evmasm
 {
 
@@ -187,6 +189,7 @@ enum class Instruction: uint8_t
 
 	DUPN = 0xe6,              ///< copies a value at the stack depth given as immediate argument to the top of the stack
 	SWAPN = 0xe7,             ///< swaps the highest value with a value at a stack depth given as immediate argument
+	EXCHANGE = 0xe8,          ///< swaps two values below the top of the stack, at stack depths given as immediate argument
 
 	CREATE = 0xf0,            ///< create a new account with associated code
 	CALL,                     ///< message-call into an account
@@ -341,6 +344,46 @@ inline uint8_t encodeDupSwapNImmediate(size_t _depth)
 {
 	solAssert(isValidDupSwapNDepth(_depth));
 	return static_cast<uint8_t>((_depth + 256 - c_dupSwapNImmediateOffset) % 256);
+}
+
+/// Maximum sum of the two stack depths of EXCHANGE, see EIP-8024.
+size_t constexpr c_maxExchangeDepthSum = 30;
+
+/// @returns true if @a _immediate encodes a valid pair of EXCHANGE stack depths.
+/// The immediates in [0x52, 0x7f] are not allowed.
+inline bool isValidExchangeImmediate(uint8_t _immediate)
+{
+	return _immediate <= 0x51 || _immediate >= 0x80;
+}
+
+/// @returns true if the values @a _n and @a _m slots below the top of the stack can be swapped by EXCHANGE.
+inline bool isValidExchangeDepths(size_t _n, size_t _m)
+{
+	return 1 <= _n && _n < _m && _m < c_maxExchangeDepthSum && _n + _m <= c_maxExchangeDepthSum;
+}
+
+/// @returns the stack depths (n, m) encoded by the EXCHANGE immediate argument @a _immediate.
+/// Corresponds to `decode_pair` in EIP-8024.
+inline std::pair<size_t, size_t> decodeExchangeImmediate(uint8_t _immediate)
+{
+	solAssert(isValidExchangeImmediate(_immediate));
+	size_t const k = _immediate ^ 0x8fu;
+	size_t const q = k / 16;
+	size_t const r = k % 16;
+	if (q < r)
+		return {q + 1, r + 1};
+	else
+		return {r + 1, 29 - q};
+}
+
+/// @returns the EXCHANGE immediate argument encoding the stack depths @a _n and @a _m.
+/// Corresponds to `encode_pair` in EIP-8024.
+inline uint8_t encodeExchangeImmediate(size_t _n, size_t _m)
+{
+	solAssert(isValidExchangeDepths(_n, _m));
+	size_t const q = _m <= 16 ? _n - 1 : 29 - _m;
+	size_t const r = _m <= 16 ? _m - 1 : _n - 1;
+	return static_cast<uint8_t>((16 * q + r) ^ 0x8fu);
 }
 
 }

@@ -64,6 +64,7 @@ bool isLowLevelStackManipulationInstruction(evmasm::Instruction const& _instruct
 	return
 		evmasm::SemanticInformation::isSwapInstruction(_instruction) ||
 		evmasm::SemanticInformation::isDupInstruction(_instruction) ||
+		_instruction == evmasm::Instruction::EXCHANGE ||
 		isPushInstruction(_instruction);
 }
 
@@ -140,6 +141,13 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 			(_instr == evmasm::Instruction::SWAPN || _instr == evmasm::Instruction::DUPN);
 	};
 
+	// TODO: Remove in the next breaking release. Reserving exchange for all EVM versions is a breaking
+	// change, so until then it remains a valid function and variable name in Yul for VMs before amsterdam.
+	auto exchangeException = [&](evmasm::Instruction _instr) -> bool
+	{
+		return _instr == evmasm::Instruction::EXCHANGE && !_evmVersion.hasExchange();
+	};
+
 	// TODO: Remove in the next breaking release. Reserving slotnum for all EVM versions is a breaking
 	// change, so until then it remains a valid function and variable name in Yul for VMs before amsterdam.
 	auto slotNumException = [&](evmasm::Instruction _instr) -> bool
@@ -160,7 +168,8 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 			!transientStorageException(instr.second) &&
 			!clzException(instr.second) &&
 			!slotNumException(instr.second) &&
-			!swapnDupnException(instr.second)
+			!swapnDupnException(instr.second) &&
+			!exchangeException(instr.second)
 		)
 			reserved.emplace(name);
 	}

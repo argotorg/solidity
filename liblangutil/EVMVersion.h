@@ -127,6 +127,7 @@ public:
 	bool supportsTransientStorage() const { return *this >= cancun(); }
 	bool hasSlotNum() const { return *this >= amsterdam(); }
 	constexpr bool hasDupSwapN() const { return *this >= amsterdam(); }
+	constexpr bool hasExchange() const { return *this >= amsterdam(); }
 	constexpr size_t reachableStackDepth() const { return hasDupSwapN() ? 235 : 16; }
 
 	bool hasOpcode(evmasm::Instruction _opcode) const;

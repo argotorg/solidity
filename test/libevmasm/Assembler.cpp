@@ -213,6 +213,46 @@ BOOST_AUTO_TEST_CASE(dupn_swapn_disassembly_implicit_zero_immediate)
 	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e7"), EVMVersion::amsterdam()), "SWAPN 145 ");
 }
 
+BOOST_AUTO_TEST_CASE(exchange_immediate_round_trip)
+{
+	size_t numValidImmediates = 0;
+	for (unsigned immediate = 0; immediate < 256; ++immediate)
+	{
+		uint8_t const encoded = static_cast<uint8_t>(immediate);
+		// The range that is not allowed includes JUMPDEST and PUSH1-32.
+		BOOST_CHECK_EQUAL(isValidExchangeImmediate(encoded), immediate < 0x52 || immediate > 0x7f);
+		if (!isValidExchangeImmediate(encoded))
+			continue;
+		++numValidImmediates;
+		std::pair<size_t, size_t> const depths = decodeExchangeImmediate(encoded);
+		BOOST_REQUIRE(isValidExchangeDepths(depths.first, depths.second));
+		BOOST_CHECK_EQUAL(encodeExchangeImmediate(depths.first, depths.second), encoded);
+	}
+
+	size_t numValidDepths = 0;
+	for (size_t n = 0; n <= 32; ++n)
+		for (size_t m = 0; m <= 32; ++m)
+			if (isValidExchangeDepths(n, m))
+				++numValidDepths;
+	BOOST_CHECK_EQUAL(numValidImmediates, 210);
+	BOOST_CHECK_EQUAL(numValidDepths, 210);
+}
+
+BOOST_AUTO_TEST_CASE(exchange_disassembly_spec_vectors)
+{
+	// Test vectors from EIP-8024.
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e89d"), EVMVersion::amsterdam()), "EXCHANGE 2 3 ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e82f"), EVMVersion::amsterdam()), "EXCHANGE 1 19 ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e850"), EVMVersion::amsterdam()), "EXCHANGE 14 16 ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e851"), EVMVersion::amsterdam()), "EXCHANGE 14 15 ");
+	// Invalid immediates are not consumed and are decoded as the following instructions.
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e852"), EVMVersion::amsterdam()), "INVALID_EXCHANGE MSTORE ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e85b"), EVMVersion::amsterdam()), "INVALID_EXCHANGE JUMPDEST ");
+	// The EVM reads code beyond its end as zeros.
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e8"), EVMVersion::amsterdam()), "EXCHANGE 9 16 ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("e8"), EVMVersion::osaka()), "0xE8 ");
+}
+
 BOOST_AUTO_TEST_CASE(all_assembly_items)
 {
 	std::map<std::string, unsigned> indices = {
