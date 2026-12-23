@@ -2772,7 +2772,7 @@ void ExpressionCompiler::appendExternalFunctionCall(
 	utils().fetchFreeMemoryPointer();
 	if (!_functionType.isBareCall())
 	{
-		m_context << AssemblyItem::dup(2 + gasValueSize + CompilerUtils::sizeOnStack(argumentTypes));
+		utils().copyToStackTop(2 + gasValueSize + CompilerUtils::sizeOnStack(argumentTypes), 1);
 		utils().storeInMemoryDynamic(IntegerType(8 * CompilerUtils::dataStartOffset), false);
 	}
 
