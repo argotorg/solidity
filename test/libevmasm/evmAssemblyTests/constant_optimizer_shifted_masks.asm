@@ -19,7 +19,7 @@ PUSH 0xffffffffffffffff0000000000000000ffffffffffffffff
     PUSH 0xffffff
     PUSH 0xffffffffffffffff0000000000000000ffffffffffffffff
 // ====
-// EVMVersion: >=shanghai
+// EVMVersion: >=shanghai,<amsterdam
 // optimizationPreset: none
 // optimizer.constantOptimizer: true
 // optimizer.shiftedMasks: true

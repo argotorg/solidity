@@ -64,7 +64,7 @@ object "A" {
     }
 }
 // ====
-// EVMVersion: >=constantinople
+// EVMVersion: <amsterdam
 // optimizationPreset: full
 // outputs: Assembly
 // ----

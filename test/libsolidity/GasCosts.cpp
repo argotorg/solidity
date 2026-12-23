@@ -109,7 +109,7 @@ BOOST_AUTO_TEST_CASE(string_storage)
 			CHECK_DEPLOY_GAS(0, 97083, evmVersion);
 		// Amsterdam charges much more for creating new state (EIP-8037)
 		else
-			CHECK_DEPLOY_GAS(0, 520385, evmVersion);
+			CHECK_DEPLOY_GAS(0, 517353, evmVersion);
 	}
 	else
 	{

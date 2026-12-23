@@ -229,7 +229,7 @@ void ExecutionFramework::sendMessage(bytes const& _bytecode, bytes const& _argum
 
 	// The receipt's gas_used is net of the refund and floored at the EIP-7623 minimum.
 	m_gasUsed = u256(m_lastStateReceipt.gas_used);
-	m_gasUsedForCodeDeposit = u256(m_stateDriver->lastDepositedCodeSize()) * evmasm::GasCosts::createDataGas;
+	m_gasUsedForCodeDeposit = u256(m_stateDriver->lastDepositedCodeSize()) * evmasm::GasCosts::createDataGas(m_evmVersion);
 	m_transactionSuccessful = (m_lastStateReceipt.status == EVMC_SUCCESS);
 
 	if (m_showMessages)

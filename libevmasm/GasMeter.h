@@ -24,8 +24,8 @@
  * With respect to EIP-2929, we do not track warm accounts or storage slots and they are always
  * charged the worst-case, i.e., cold-access.
  *
- * With respect to EIP-8038, only the access and write components are repriced. The state creation component
- * (new storage slots and accounts) is subject to EIP-8037, which is not implemented yet.
+ * With respect to EIP-8037, execution gas and state gas are not distinguished. The costs are the sum of both,
+ * which is what the transaction pays for.
  */
 
 #pragma once
@@ -101,8 +101,17 @@ namespace GasCosts
 		else
 			return 200;
 	}
+	/// Corresponds to CPSB (cost per state byte) from EIP-8037. Only charged since Amsterdam.
+	static unsigned const stateByteCost = 1530;
 	/// Corresponds to SSTORE_SET_GAS
-	static unsigned const sstoreSetGas = 20000;               // GAS_STORAGE_SET
+	inline unsigned sstoreSetGas(langutil::EVMVersion _evmVersion) // GAS_STORAGE_SET
+	{
+		// Changes from EIP-8037: STATE_BYTES_PER_STORAGE_SET * CPSB
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return 64 * stateByteCost;
+		else
+			return 20000;
+	}
 	/// Corresponds to SSTORE_RESET_GAS from EIP-2929. Replaced by storageWriteCost since Amsterdam.
 	static unsigned const sstoreResetGas = 5000 - coldSloadCost;
 	/// Corresponds to SSTORE_CLEARS_SCHEDULE from EIP-2200 and STORAGE_CLEAR_REFUND from EIP-8038
@@ -121,11 +130,11 @@ namespace GasCosts
 	{
 		// Since EIP-8038 the write is charged on top of the state creation cost.
 		if (_evmVersion >= langutil::EVMVersion::amsterdam())
-			return sstoreSetGas + storageWriteCost + coldSloadCost;
+			return sstoreSetGas(_evmVersion) + storageWriteCost + coldSloadCost;
 		else if (_evmVersion >= langutil::EVMVersion::berlin())
-			return sstoreSetGas + coldSloadCost;
+			return sstoreSetGas(_evmVersion) + coldSloadCost;
 		else
-			return sstoreSetGas;
+			return sstoreSetGas(_evmVersion);
 	}
 	/// Corresponds to SSTORE_RESET_GAS from EIP-2929
 	/// For Berlin, the maximum is SSTORE_RESET_GAS + COLD_SLOAD_COST = 5000
@@ -179,12 +188,19 @@ namespace GasCosts
 		else
 			return 9000;
 	}
-	static unsigned const callNewAccountGas = 25000;           // GAS_NEW_ACCOUNT / GAS_SELF_DESTRUCT_NEW_ACCOUNT
+	inline unsigned callNewAccountGas(langutil::EVMVersion _evmVersion) // GAS_NEW_ACCOUNT / GAS_SELF_DESTRUCT_NEW_ACCOUNT
+	{
+		// Changes from EIP-8037: STATE_BYTES_PER_NEW_ACCOUNT * CPSB
+		if (_evmVersion >= langutil::EVMVersion::amsterdam())
+			return 120 * stateByteCost;
+		else
+			return 25000;
+	}
 	inline unsigned createGas(langutil::EVMVersion _evmVersion) // GAS_CREATE
 	{
 		// EIP-8038 splits the flat cost into CREATE_ACCESS and the cost of creating the account.
 		if (_evmVersion >= langutil::EVMVersion::amsterdam())
-			return accountWriteCost + coldAccountAccessCost(_evmVersion) + callNewAccountGas;
+			return accountWriteCost + coldAccountAccessCost(_evmVersion) + callNewAccountGas(_evmVersion);
 		else
 			return 32000;
 	}
@@ -210,7 +226,12 @@ namespace GasCosts
 	}
 	static unsigned const memoryGas = 3;                       // GAS_MEMORY / GAS_COPY / GAS_RETURN_DATA_COPY
 	static unsigned const quadCoeffDiv = 512;
-	static unsigned const createDataGas = 200;                 // GAS_CODE_DEPOSIT
+	/// Cost of a single byte of the deployed code. Does not include the cost of hashing it, see GasMeter::codeDepositGas().
+	inline unsigned createDataGas(langutil::EVMVersion _evmVersion) // GAS_CODE_DEPOSIT
+	{
+		// Changes from EIP-8037
+		return _evmVersion >= langutil::EVMVersion::amsterdam() ? stateByteCost : 200;
+	}
 	static unsigned const txGas = 21000;
 	static unsigned const txCreateGas = 53000;
 	static unsigned const txDataZeroGas = 4;
@@ -289,6 +310,10 @@ public:
 	/// In case of @a _inCreation, the data is only sent as a transaction and is not stored, whereas
 	/// otherwise code will be stored and have to pay "createDataGas" cost.
 	static u256 dataGas(uint64_t _length, bool _inCreation, langutil::EVMVersion _evmVersion);
+
+	/// @returns the gas cost of deploying a contract with runtime code of the given size. Unlike @a dataGas,
+	/// it includes the cost of hashing the code (charged since Amsterdam), which only makes sense for the whole code.
+	static u256 codeDepositGas(uint64_t _codeSize, langutil::EVMVersion _evmVersion);
 
 private:
 	/// @returns _multiplier * (_value + 31) / 32, if _value is a known constant and infinite otherwise.

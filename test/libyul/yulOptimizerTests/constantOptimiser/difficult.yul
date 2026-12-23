@@ -4,6 +4,8 @@
   let z := 0xffff0000ffff0000ffff0000ffff0000ff00ff00ffff0000ffff0000ffff0000
   let w := 0xffffffff000000ffffef000001feff000067ffefff0000ff230002ffee00fff7
 }
+// ====
+// EVMVersion: <amsterdam
 // ----
 // step: constantOptimiser
 //

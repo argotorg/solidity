@@ -96,15 +96,15 @@ BOOST_AUTO_TEST_CASE(state_access_gas)
 		BOOST_TEST_CONTEXT(instructionInfo(_instruction, EVMVersion::amsterdam()).name)
 		{
 			BOOST_CHECK_EQUAL(instructionGas(_instruction, _arguments, EVMVersion::osaka()), _osaka);
-			// Repriced by EIP-8038.
+			// Repriced by EIP-8038 and EIP-8037.
 			BOOST_CHECK_EQUAL(instructionGas(_instruction, _arguments, EVMVersion::amsterdam()), _amsterdam);
 			BOOST_CHECK_EQUAL(instructionGas(_instruction, _arguments, EVMVersion::future()), _amsterdam);
 		}
 	};
 
 	check(Instruction::SLOAD, {0}, 2100, 2100);
-	// New slot: 2100 (access) + 10000 (write) + 20000 (state creation)
-	check(Instruction::SSTORE, {0, 1}, 22100, 32100);
+	// New slot: 2100 (access) + 10000 (write) + 64 * 1530 (state creation)
+	check(Instruction::SSTORE, {0, 1}, 22100, 110020);
 	// Cleared slot: 2100 (access) + 10000 (write)
 	check(Instruction::SSTORE, {0, 0}, 5000, 12100);
 
@@ -119,15 +119,16 @@ BOOST_AUTO_TEST_CASE(state_access_gas)
 	check(Instruction::CALLCODE, {0, 0x30, 0, 0, 0, 0, 0}, 2600, 3000);
 	// 3000 (access) + 9000 (write) + 2300 (stipend)
 	check(Instruction::CALLCODE, {0, 0x30, 1, 0, 0, 0, 0}, 11600, 14300);
-	// CALL additionally always includes 25000 (state creation)
-	check(Instruction::CALL, {0, 0x30, 0, 0, 0, 0, 0}, 27600, 28000);
-	check(Instruction::CALL, {0, 0x30, 1, 0, 0, 0, 0}, 36600, 39300);
+	// Without value, the cost of creating the account is included only before Amsterdam.
+	check(Instruction::CALL, {0, 0x30, 0, 0, 0, 0, 0}, 27600, 3000);
+	// CALL with value additionally includes 120 * 1530 (state creation)
+	check(Instruction::CALL, {0, 0x30, 1, 0, 0, 0, 0}, 36600, 197900);
 
-	// 3000 (access) + 9000 (write) + 25000 (state creation)
-	check(Instruction::CREATE, {0, 0, 0}, 32000, 37000);
-	check(Instruction::CREATE2, {0, 0, 0, 0}, 32000, 37000);
-	// 5000 (base) + 3000 (access) + 9000 (write) + 25000 (state creation)
-	check(Instruction::SELFDESTRUCT, {0x30}, 27600, 42000);
+	// 3000 (access) + 9000 (write) + 120 * 1530 (state creation)
+	check(Instruction::CREATE, {0, 0, 0}, 32000, 195600);
+	check(Instruction::CREATE2, {0, 0, 0, 0}, 32000, 195600);
+	// 5000 (base) + 3000 (access) + 9000 (write) + 120 * 1530 (state creation)
+	check(Instruction::SELFDESTRUCT, {0x30}, 27600, 200600);
 }
 
 BOOST_AUTO_TEST_CASE(state_access_refund_and_access_list_costs)
@@ -138,6 +139,16 @@ BOOST_AUTO_TEST_CASE(state_access_refund_and_access_list_costs)
 	BOOST_CHECK_EQUAL(GasCosts::accessListAddressCost(EVMVersion::amsterdam()), 2900);
 	BOOST_CHECK_EQUAL(GasCosts::accessListStorageKeyCost(EVMVersion::osaka()), 1900);
 	BOOST_CHECK_EQUAL(GasCosts::accessListStorageKeyCost(EVMVersion::amsterdam()), 2000);
+}
+
+BOOST_AUTO_TEST_CASE(code_deposit_gas)
+{
+	BOOST_CHECK_EQUAL(evmasm::GasMeter::codeDepositGas(0, EVMVersion::amsterdam()), 0);
+	BOOST_CHECK_EQUAL(evmasm::GasMeter::codeDepositGas(33, EVMVersion::osaka()), 33 * 200);
+	// EIP-8037: 1530 per byte and 6 per word for hashing.
+	BOOST_CHECK_EQUAL(evmasm::GasMeter::codeDepositGas(33, EVMVersion::amsterdam()), 33 * 1530 + 2 * 6);
+	// The cost of a part of the code does not include hashing.
+	BOOST_CHECK_EQUAL(evmasm::GasMeter::dataGas(33, false, EVMVersion::amsterdam()), 33 * 1530);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

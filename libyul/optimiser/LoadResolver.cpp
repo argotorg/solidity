@@ -136,6 +136,7 @@ void LoadResolver::tryEvaluateKeccak(
 	// We skip if there are no net gas savings.
 	// Note that for default `m_runs = 200`, the values are
 	// `costOfLiteral = 7200` and `costOfKeccak = 9000` for runtime context.
+	// Since Amsterdam (EIP-8037) they are `costOfLiteral = 51090` and `costOfKeccak = 12990` for runtime context.
 	// For creation context: `costOfLiteral = 531` and `costOfKeccak = 90`.
 	if (costOfLiteral > costOfKeccak)
 		return;

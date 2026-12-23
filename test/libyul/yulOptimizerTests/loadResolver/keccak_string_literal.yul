@@ -8,6 +8,8 @@
     sstore(0, keccak256(_1, converted))
     sstore(0, add(mload(_1), 1))
 }
+// ====
+// EVMVersion: <amsterdam
 // ----
 // step: loadResolver
 //

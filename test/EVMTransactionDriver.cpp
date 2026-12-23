@@ -102,7 +102,7 @@ private:
 		bool const invalidPrefix = m_revision >= evmone::Revision::LONDON && _result.output_size > 0 && _result.output_data[0] == 0xEF;
 		bool const outOfGas =
 			m_revision < evmone::Revision::AMSTERDAM &&
-			u256(_result.output_size) * evmasm::GasCosts::createDataGas > u256(_result.gas_left);
+			u256(_result.output_size) * evmasm::GasCosts::createDataGas(langutil::EVMVersion::osaka()) > u256(_result.gas_left);
 		if (!tooLarge && !invalidPrefix && !outOfGas)
 			m_depositedCodeSize += _result.output_size;
 	}

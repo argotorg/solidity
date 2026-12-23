@@ -11,6 +11,8 @@
     sstore(0, keccak256(offset, 32))
     sstore(1, keccak256(offset, 16))
 }
+// ====
+// EVMVersion: <amsterdam
 // ----
 // step: loadResolver
 //
