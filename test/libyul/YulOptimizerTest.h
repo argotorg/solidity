@@ -20,6 +20,8 @@
 
 #include <test/TestCase.h>
 
+#include <optional>
+
 namespace solidity::langutil
 {
 class Error;
@@ -57,6 +59,7 @@ private:
 
 	std::string m_optimizerStep;
 	bool m_viaSSACFG = false;
+	std::optional<size_t> m_reachableStackDepth;
 
 	std::shared_ptr<Object> m_object;
 };

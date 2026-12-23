@@ -25,6 +25,7 @@
     }
 }
 // ====
+// reachableStackDepth: 16
 // ----
 // step: stackLimitEvader
 //

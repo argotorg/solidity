@@ -1336,8 +1336,10 @@ StackCompressor
 
 One problem that makes code generation for the Ethereum Virtual Machine
 hard is the fact that there is a hard limit of 16 slots for reaching
-down the expression stack. This more or less translates to a limit
-of 16 local variables. The stack compressor takes Yul code and
+down the expression stack (235 slots when compiling for the Amsterdam EVM version
+or later, thanks to the ``DUPN`` and ``SWAPN`` instructions from
+`EIP-8024 <https://eips.ethereum.org/EIPS/eip-8024>`_). This more or less translates to a limit
+of 16 (or 235) local variables. The stack compressor takes Yul code and
 compiles it to EVM bytecode. Whenever the stack difference is too
 large, it records the function this happened in.
 

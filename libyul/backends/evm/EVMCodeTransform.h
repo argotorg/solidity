@@ -74,6 +74,8 @@ public:
 	/// given assembly.
 	/// Throws StackTooDeepError if a variable is not accessible or if a function has too
 	/// many parameters.
+	/// @param _reachableStackDepth if set, overrides the maximum stack depth reachable by DUP and SWAP,
+	///                             which is otherwise determined by the EVM version of the dialect.
 	CodeTransform(
 		AbstractAssembly& _assembly,
 		AsmAnalysisInfo& _analysisInfo,
@@ -82,7 +84,8 @@ public:
 		BuiltinContext& _builtinContext,
 		bool _allowStackOpt = false,
 		ExternalIdentifierAccess::CodeGenerator const& _identifierAccessCodeGen = {},
-		UseNamedLabels _useNamedLabelsForFunctions = UseNamedLabels::Never
+		UseNamedLabels _useNamedLabelsForFunctions = UseNamedLabels::Never,
+		std::optional<size_t> _reachableStackDepth = std::nullopt
 	): CodeTransform(
 		_assembly,
 		_analysisInfo,
@@ -90,6 +93,7 @@ public:
 		_allowStackOpt,
 		_dialect,
 		_builtinContext,
+		_reachableStackDepth.value_or(_dialect.reachableStackDepth()),
 		_identifierAccessCodeGen,
 		_useNamedLabelsForFunctions,
 		nullptr,
@@ -111,6 +115,7 @@ protected:
 		bool _allowStackOpt,
 		EVMDialect const& _dialect,
 		BuiltinContext& _builtinContext,
+		size_t _reachableStackDepth,
 		ExternalIdentifierAccess::CodeGenerator _identifierAccessCodeGen,
 		UseNamedLabels _useNamedLabelsForFunctions,
 		std::shared_ptr<Context> _context,
@@ -196,6 +201,8 @@ private:
 	Scope* m_scope = nullptr;
 	EVMDialect const& m_dialect;
 	BuiltinContext& m_builtinContext;
+	/// Maximum stack depth reachable by DUP and SWAP.
+	size_t const m_reachableStackDepth;
 	bool const m_allowStackOpt = true;
 	UseNamedLabels const m_useNamedLabelsForFunctions = UseNamedLabels::Never;
 	std::set<YulName> m_assignedNamedLabels;
