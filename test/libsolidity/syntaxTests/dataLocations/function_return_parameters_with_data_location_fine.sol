@@ -6,4 +6,6 @@ contract C {
 }
 // ----
 // Warning 6321: (51-64): Unnamed return variable can remain unassigned. Add an explicit return with value to all non-reverting code paths or name the variable.
+// Warning 1599: (90-91): Using a self-assignment to initialize a storage pointer is deprecated and scheduled for removal in a future breaking release.
 // Warning 6321: (134-147): Unnamed return variable can remain unassigned. Add an explicit return with value to all non-reverting code paths or name the variable.
+// Warning 1599: (173-174): Using a self-assignment to initialize a storage pointer is deprecated and scheduled for removal in a future breaking release.

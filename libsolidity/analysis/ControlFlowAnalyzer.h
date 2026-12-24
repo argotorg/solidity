@@ -51,6 +51,7 @@ private:
 
 	std::set<langutil::SourceLocation> m_unreachableLocationsAlreadyWarnedFor;
 	std::set<VariableDeclaration const*> m_unassignedReturnVarsAlreadyWarnedFor;
+	std::set<langutil::SourceLocation> m_accessInOwnAssignmentLocationsAlreadyWarnedFor;
 };
 
 }
