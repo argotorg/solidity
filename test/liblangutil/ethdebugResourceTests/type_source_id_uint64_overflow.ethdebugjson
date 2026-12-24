@@ -1,0 +1,8 @@
+{
+    "t": {
+        "kind": "contract",
+        "definition": {"location": {"source": {"id": 18446744073709551616}}}
+    }
+}
+// ----
+// Unsupported ETHDebug input: types.t.definition.location.source.id must be a string or an unsigned 64-bit integer in solc.
