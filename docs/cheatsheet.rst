@@ -14,17 +14,17 @@ Order of Precedence of Operators
 ABI Encoding and Decoding Functions
 ===================================
 
-- ``abi.decode(bytes memory encodedData, (...)) returns (...)``: :ref:`ABI <ABI>`-decodes
+- ``abi.decode(bytes memory encodedData, (...)) pure returns (...)``: :ref:`ABI <ABI>`-decodes
   the provided data. The types are given in parentheses as second argument.
   Example: ``(uint a, uint[2] memory b, bytes memory c) = abi.decode(data, (uint, uint[2], bytes))``
-- ``abi.encode(...) returns (bytes memory)``: :ref:`ABI <ABI>`-encodes the given arguments
-- ``abi.encodePacked(...) returns (bytes memory)``: Performs :ref:`packed encoding <abi_packed_mode>` of
+- ``abi.encode(...) pure returns (bytes memory)``: :ref:`ABI <ABI>`-encodes the given arguments
+- ``abi.encodePacked(...) pure returns (bytes memory)``: Performs :ref:`packed encoding <abi_packed_mode>` of
   the given arguments. Note that this encoding can be ambiguous!
-- ``abi.encodeWithSelector(bytes4 selector, ...) returns (bytes memory)``: :ref:`ABI <ABI>`-encodes
+- ``abi.encodeWithSelector(bytes4 selector, ...) pure returns (bytes memory)``: :ref:`ABI <ABI>`-encodes
   the given arguments starting from the second and prepends the given four-byte selector
-- ``abi.encodeCall(function functionPointer, (...)) returns (bytes memory)``: ABI-encodes a call to ``functionPointer`` with the arguments found in the
+- ``abi.encodeCall(function functionPointer, (...)) pure returns (bytes memory)``: ABI-encodes a call to ``functionPointer`` with the arguments found in the
   tuple. Performs a full type-check, ensuring the types match the function signature. Result equals ``abi.encodeWithSelector(functionPointer.selector, ...)``
-- ``abi.encodeWithSignature(string memory signature, ...) returns (bytes memory)``: Equivalent
+- ``abi.encodeWithSignature(string memory signature, ...) pure returns (bytes memory)``: Equivalent
   to ``abi.encodeWithSelector(bytes4(keccak256(bytes(signature))), ...)``
 
 .. index:: bytes;concat, string;concat
@@ -32,10 +32,10 @@ ABI Encoding and Decoding Functions
 Members of ``bytes`` and  ``string``
 ====================================
 
-- ``bytes.concat(...) returns (bytes memory)``: :ref:`Concatenates variable number of
+- ``bytes.concat(...) pure returns (bytes memory)``: :ref:`Concatenates variable number of
   arguments to one byte array<bytes-concat>`
 
-- ``string.concat(...) returns (string memory)``: :ref:`Concatenates variable number of
+- ``string.concat(...) pure returns (string memory)``: :ref:`Concatenates variable number of
   arguments to one string array<string-concat>`
 
 .. index:: address;balance, address;codehash, address;send, address;code, address;transfer
@@ -62,8 +62,8 @@ Members of ``address``
 Block and Transaction Properties
 ================================
 
-- ``blockhash(uint blockNumber) returns (bytes32)``: hash of the given block - only works for 256 most recent blocks
-- ``blobhash(uint index) returns (bytes32)``: versioned hash of the ``index``-th blob associated with the current transaction.
+- ``blockhash(uint blockNumber) view returns (bytes32)``: hash of the given block - only works for 256 most recent blocks
+- ``blobhash(uint index) view returns (bytes32)``: versioned hash of the ``index``-th blob associated with the current transaction.
   A versioned hash consists of a single byte representing the version (currently ``0x01``), followed by the last 31 bytes
   of the SHA256 hash of the KZG commitment (`EIP-4844 <https://eips.ethereum.org/EIPS/eip-4844>`_).
   Returns zero if no blob with the given index exists.
@@ -77,7 +77,7 @@ Block and Transaction Properties
 - ``block.prevrandao`` (``uint``): random number provided by the beacon chain (``EVM >= Paris``) (see `EIP-4399 <https://eips.ethereum.org/EIPS/eip-4399>`_ )
 - ``block.slotnum`` (``uint64``): current beacon chain slot number (``EVM >= Amsterdam``) (see `EIP-7843 <https://eips.ethereum.org/EIPS/eip-7843>`_ )
 - ``block.timestamp`` (``uint``): current block timestamp in seconds since Unix epoch
-- ``gasleft() returns (uint256)``: remaining gas
+- ``gasleft() view returns (uint256)``: remaining gas
 - ``msg.data`` (``bytes``): complete calldata
 - ``msg.sender`` (``address``): sender of the message (current call)
 - ``msg.sig`` (``bytes4``): first four bytes of the calldata (i.e. function identifier)
@@ -90,29 +90,29 @@ Block and Transaction Properties
 Validations and Assertions
 ==========================
 
-- ``assert(bool condition)``: abort execution and revert state changes if condition is ``false`` (use for internal error)
-- ``require(bool condition)``: abort execution and revert state changes if condition is ``false`` (use
+- ``assert(bool condition) pure``: abort execution and revert state changes if condition is ``false`` (use for internal error)
+- ``require(bool condition) pure``: abort execution and revert state changes if condition is ``false`` (use
   for malformed input or error in external component)
-- ``require(bool condition, string memory message)``: abort execution and revert state changes if
+- ``require(bool condition, string memory message) pure``: abort execution and revert state changes if
   condition is ``false`` (use for malformed input or error in external component). Also provide error message.
-- ``revert()``: abort execution and revert state changes
-- ``revert(string memory message)``: abort execution and revert state changes providing an explanatory string
+- ``revert() pure``: abort execution and revert state changes
+- ``revert(string memory message) pure``: abort execution and revert state changes providing an explanatory string
 
 .. index:: cryptography, keccak256, sha256, ripemd160, ecrecover, addmod, mulmod, erc7201
 
 Mathematical and Cryptographic Functions
 ========================================
 
-- ``keccak256(bytes memory) returns (bytes32)``: compute the Keccak-256 hash of the input
-- ``sha256(bytes memory) returns (bytes32)``: compute the SHA-256 hash of the input
-- ``ripemd160(bytes memory) returns (bytes20)``: compute the RIPEMD-160 hash of the input
-- ``ecrecover(bytes32 hash, uint8 v, bytes32 r, bytes32 s) returns (address)``: recover address associated with
+- ``keccak256(bytes memory) pure returns (bytes32)``: compute the Keccak-256 hash of the input
+- ``sha256(bytes memory) pure returns (bytes32)``: compute the SHA-256 hash of the input
+- ``ripemd160(bytes memory) pure returns (bytes20)``: compute the RIPEMD-160 hash of the input
+- ``ecrecover(bytes32 hash, uint8 v, bytes32 r, bytes32 s) pure returns (address)``: recover address associated with
   the public key from elliptic curve signature, return zero on error
-- ``addmod(uint x, uint y, uint k) returns (uint)``: compute ``(x + y) % k`` where the addition is performed with
+- ``addmod(uint x, uint y, uint k) pure returns (uint)``: compute ``(x + y) % k`` where the addition is performed with
   arbitrary precision and does not wrap around at ``2**256``. Assert that ``k != 0`` starting from version 0.5.0.
-- ``mulmod(uint x, uint y, uint k) returns (uint)``: compute ``(x * y) % k`` where the multiplication is performed
+- ``mulmod(uint x, uint y, uint k) pure returns (uint)``: compute ``(x * y) % k`` where the multiplication is performed
   with arbitrary precision and does not wrap around at ``2**256``. Assert that ``k != 0`` starting from version 0.5.0.
-- ``erc7201(string memory id) returns (uint)``: compute the base slot of an ``erc7201`` storage namespace.
+- ``erc7201(string memory id) pure returns (uint)``: compute the base slot of an ``erc7201`` storage namespace.
   Can be used in compile time context.
 
 .. index:: this, super, selfdestruct
