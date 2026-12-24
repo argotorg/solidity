@@ -1,0 +1,33 @@
+{
+    "types": {
+        "t": {
+            "kind": "enum",
+            "values": [
+                "Member0", "Member1", "Member2", "Member3", "Member4", "Member5", "Member6", "Member7", "Member8", "Member9", "Member10", "Member11",
+                "Member12", "Member13", "Member14", "Member15", "Member16", "Member17", "Member18", "Member19", "Member20", "Member21", "Member22", "Member23",
+                "Member24", "Member25", "Member26", "Member27", "Member28", "Member29", "Member30", "Member31", "Member32", "Member33", "Member34", "Member35",
+                "Member36", "Member37", "Member38", "Member39", "Member40", "Member41", "Member42", "Member43", "Member44", "Member45", "Member46", "Member47",
+                "Member48", "Member49", "Member50", "Member51", "Member52", "Member53", "Member54", "Member55", "Member56", "Member57", "Member58", "Member59",
+                "Member60", "Member61", "Member62", "Member63", "Member64", "Member65", "Member66", "Member67", "Member68", "Member69", "Member70", "Member71",
+                "Member72", "Member73", "Member74", "Member75", "Member76", "Member77", "Member78", "Member79", "Member80", "Member81", "Member82", "Member83",
+                "Member84", "Member85", "Member86", "Member87", "Member88", "Member89", "Member90", "Member91", "Member92", "Member93", "Member94", "Member95",
+                "Member96", "Member97", "Member98", "Member99", "Member100", "Member101", "Member102", "Member103", "Member104", "Member105", "Member106", "Member107",
+                "Member108", "Member109", "Member110", "Member111", "Member112", "Member113", "Member114", "Member115", "Member116", "Member117", "Member118", "Member119",
+                "Member120", "Member121", "Member122", "Member123", "Member124", "Member125", "Member126", "Member127", "Member128", "Member129", "Member130", "Member131",
+                "Member132", "Member133", "Member134", "Member135", "Member136", "Member137", "Member138", "Member139", "Member140", "Member141", "Member142", "Member143",
+                "Member144", "Member145", "Member146", "Member147", "Member148", "Member149", "Member150", "Member151", "Member152", "Member153", "Member154", "Member155",
+                "Member156", "Member157", "Member158", "Member159", "Member160", "Member161", "Member162", "Member163", "Member164", "Member165", "Member166", "Member167",
+                "Member168", "Member169", "Member170", "Member171", "Member172", "Member173", "Member174", "Member175", "Member176", "Member177", "Member178", "Member179",
+                "Member180", "Member181", "Member182", "Member183", "Member184", "Member185", "Member186", "Member187", "Member188", "Member189", "Member190", "Member191",
+                "Member192", "Member193", "Member194", "Member195", "Member196", "Member197", "Member198", "Member199", "Member200", "Member201", "Member202", "Member203",
+                "Member204", "Member205", "Member206", "Member207", "Member208", "Member209", "Member210", "Member211", "Member212", "Member213", "Member214", "Member215",
+                "Member216", "Member217", "Member218", "Member219", "Member220", "Member221", "Member222", "Member223", "Member224", "Member225", "Member226", "Member227",
+                "Member228", "Member229", "Member230", "Member231", "Member232", "Member233", "Member234", "Member235", "Member236", "Member237", "Member238", "Member239",
+                "Member240", "Member241", "Member242", "Member243", "Member244", "Member245", "Member246", "Member247", "Member248", "Member249", "Member250", "Member251",
+                "Member252", "Member253", "Member254", "Member255", "Member256"
+            ]
+        }
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.types.t.values must contain between 1 and 256 members for a Solidity enum.

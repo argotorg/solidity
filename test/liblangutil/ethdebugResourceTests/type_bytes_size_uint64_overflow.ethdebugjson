@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "bytes", "size": 18446744073709551616}
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.types.t.size must be encoded as an unsigned 64-bit integer in solc.

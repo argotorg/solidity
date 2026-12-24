@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "T": {
+            "expect": [],
+            "for": {"location": "memory", "offset": "0x00", "length": {"~sized18446744073709551616": "0x01"}}
+        }
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.pointers.T.for.length.~sized18446744073709551616 exceeds solc's unsigned 64-bit resize width limit.

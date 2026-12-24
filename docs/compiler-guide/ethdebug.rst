@@ -51,8 +51,16 @@ Struct members come from ``StructType::members(nullptr)``, which gives each memb
 
 For definition locations, ``buildSourceRange()`` resolves the source unit name through the source-index map supplied by ``CompilerStack`` and copies the range from ``SourceLocation``.
 
+The ETHDebug type reader accepts up to 256 type documents nested inline.
+This is a limit of solc's ETHDebug reader, not of the Solidity language or the ETHDebug format.
+It does not affect compiler output because the type registry always represents components by ID rather than embedding their type documents.
+
 Pointer Template Construction
 =============================
+
+The pointer reader uses the same inline nesting limit for pointers and their expressions.
+Template wrappers do not consume a level, and template references are not expanded by the reader.
+The compiler uses those references for nested layouts, so deeply nested Solidity types do not lead to equally deep inline pointers.
 
 ``PointerTemplateRegistry`` in ``libsolidity/interface/EthdebugPointerTemplateRegistry.cpp`` collects reachable template types in ``m_pendingTemplateTypes`` before building them.
 Its keys combine the layout with ``TypeRegistry::canonicalizeType()``'s type identifier.

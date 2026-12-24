@@ -1,0 +1,10 @@
+{
+    "pointers": {
+        "p": {
+            "expect": [],
+            "for": {"location": "storage", "slot": "0x"}
+        }
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.for.slot must be an unsigned 64-bit integer or a 0x-prefixed hex string.
