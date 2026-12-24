@@ -101,8 +101,8 @@ schema::materials::SourceRange TypeRegistry::buildSourceRange(SourceLocation con
 			.type = schema::materials::Reference::Type::Source,
 		},
 		.range = schema::materials::SourceRange::Range{
-			.length = schema::data::Unsigned{_location.end - _location.start},
-			.offset = schema::data::Unsigned{_location.start},
+			.length = schema::data::Value{_location.end - _location.start},
+			.offset = schema::data::Value{_location.start},
 		},
 	};
 }
@@ -168,7 +168,7 @@ schema::Type TypeRegistry::buildTypeDocument(Type const& _canonicalType)
 	case Type::Category::FixedBytes:
 	{
 		auto const& bytesType = dynamic_cast<FixedBytesType const&>(_canonicalType);
-		return schema::Type{schema::Type::Bytes{.size = schema::data::Unsigned{bytesType.numBytes()}}};
+		return schema::Type{schema::Type::Bytes{.size = bytesType.numBytes()}};
 	}
 	case Type::Category::Array:
 	{
@@ -177,12 +177,12 @@ schema::Type TypeRegistry::buildTypeDocument(Type const& _canonicalType)
 			return schema::Type{schema::Type::String{}};
 		if (arrayType.isByteArray())
 			return schema::Type{schema::Type::Bytes{}};
-		std::optional<schema::data::Unsigned> count;
+		std::optional<schema::data::Value> count;
 		if (!arrayType.isDynamicallySized())
-			count = schema::data::Unsigned{schema::data::HexValue{toCompactBigEndian(arrayType.length(), 1)}};
+			count = schema::data::Value{schema::data::HexValue{toCompactBigEndian(arrayType.length(), 1)}};
 		return schema::Type{schema::Type::Array{
-			.contains = registerAndWrapType(std::nullopt, *arrayType.baseType()),
-			.count = std::move(count),
+			registerAndWrapType(std::nullopt, *arrayType.baseType()),
+			std::move(count),
 		}};
 	}
 	case Type::Category::Contract:
