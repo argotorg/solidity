@@ -1,0 +1,1 @@
+a.yul b.yul c.yul --strict-assembly --bin

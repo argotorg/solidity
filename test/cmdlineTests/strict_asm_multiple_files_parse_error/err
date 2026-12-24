@@ -1,0 +1,12 @@
+Error: Literal or identifier expected.
+ --> a.yul:1:12:
+  |
+1 | { let x := }
+  |            ^
+
+Error: Literal or identifier expected.
+ --> c.yul:1:13:
+  |
+1 | { sstore(0, ) }
+  |             ^
+
