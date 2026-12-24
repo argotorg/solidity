@@ -1,0 +1,16 @@
+{
+    "t_address": {"kind": "address"},
+    "t_string": {"kind": "string"},
+    "t_contract": {"kind": "contract"},
+    "t_bytes": {"kind": "bytes"},
+    "t_enum": {"kind": "enum", "values": ["Red"]},
+    "t_array": {"kind": "array", "contains": {"type": {"id": "t_bytes"}}},
+    "t_tuple": {"kind": "tuple", "contains": []},
+    "t_function": {
+        "kind": "function",
+        "external": true,
+        "contains": {"parameters": {"type": {"id": "t_tuple"}}}
+    }
+}
+// ----
+// Input and output are identical.

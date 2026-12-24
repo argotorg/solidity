@@ -70,6 +70,9 @@ struct Unsigned
 	}
 	Unsigned(HexValue&& _value): value(std::move(_value)) {}
 
+	/// @returns the numeric value. It must fit in 64 bits.
+	uint64_t toUint64() const;
+
 	std::variant<std::uint64_t, HexValue> value;
 };
 
@@ -209,7 +212,7 @@ struct Type
 	/// The dynamic bytes type when @a size is unset.
 	struct Bytes
 	{
-		std::optional<data::Unsigned> size;
+		std::optional<uint64_t> size;
 	};
 
 	struct String
@@ -271,6 +274,10 @@ struct Type
 	/// Dynamically sized when @a count is unset.
 	struct Array
 	{
+		/// A fixed-size array must have a positive count that fits in a Solidity uint256.
+		Array(Wrapper _contains, std::optional<data::Unsigned> _count);
+		static bool countFitsUint256(data::Unsigned const& _count);
+
 		Wrapper contains;
 		std::optional<data::Unsigned> count;
 	};
@@ -687,6 +694,31 @@ void to_json(Json& _json, Program const& _program);
 namespace info
 {
 void to_json(Json& _json, Resources const& _resources);
+}
+
+/// Reading throws JSONValidationError for invalid input and UnsupportedEthdebugFeature
+/// for input outside the subset supported by solc. Both errors name the offending location.
+DEV_SIMPLE_EXCEPTION(UnsupportedEthdebugFeature);
+
+namespace data
+{
+/// ethdebug/format/data/value: an unsigned 64-bit integer or a `0x`-prefixed hex string.
+Unsigned unsignedFromJSON(Json const& _json, std::string_view _path);
+}
+
+namespace materials
+{
+ID idFromJSON(Json const& _json, std::string_view _path);
+SourceRange sourceRangeFromJSON(Json const& _json, std::string_view _path);
+}
+
+Type typeFromJSON(Json const& _json, std::string_view _path);
+Type::Wrapper typeWrapperFromJSON(Json const& _json, std::string_view _path);
+
+namespace info
+{
+/// The type table of a resources object, keyed by type ID.
+std::map<std::string, Type> typesFromJSON(Json const& _json, std::string_view _path);
 }
 
 }

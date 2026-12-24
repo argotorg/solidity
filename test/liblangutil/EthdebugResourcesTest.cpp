@@ -17,18 +17,25 @@
 // SPDX-License-Identifier: GPL-3.0
 
 #include <test/liblangutil/EthdebugResourcesTest.h>
+#include <test/libsolidity/util/SoltestErrors.h>
+
+#include <liblangutil/EthdebugSchema.h>
+#include <liblangutil/JSONValidation.h>
 
 #include <libsolutil/JSON.h>
 
 #include <boost/throw_exception.hpp>
 
+#include <iterator>
 #include <stdexcept>
 #include <string>
 
 using namespace solidity;
 using namespace solidity::frontend::test;
-using namespace solidity::util;
+using namespace solidity::langutil;
+using namespace solidity::langutil::ethdebug;
 using namespace solidity::langutil::test;
+using namespace solidity::util;
 
 namespace
 {
@@ -59,8 +66,33 @@ TestCase::TestResult EthdebugResourcesTest::run(std::ostream& _stream, std::stri
 		return TestResult::FatalError;
 	}
 
-	std::string const serializedInput = jsonPrint(input, JsonFormat{JsonFormat::Pretty, 4});
-	m_obtainedResult = Json::parse(serializedInput) == input ? "Input and output are identical.\n" : serializedInput + '\n';
+	try
+	{
+		Json const output = schema::info::typesFromJSON(input, "types");
+		Json const changes = Json::diff(input, output);
+		if (changes.empty())
+			m_obtainedResult = "Input and output are identical.\n";
+		else
+		{
+			m_obtainedResult = "Input and output differ: [\n";
+			for (auto operation = changes.begin(); operation != changes.end(); ++operation)
+			{
+				m_obtainedResult += "    " + jsonCompactPrint(*operation);
+				m_obtainedResult += std::next(operation) != changes.end() ? ",\n" : "\n";
+			}
+			m_obtainedResult += "]\n";
+		}
+	}
+	catch (JSONValidationError const& _error)
+	{
+		soltestAssert(_error.comment() != nullptr, "Expected a JSON validation error message.");
+		m_obtainedResult = "Invalid ETHDebug JSON: " + *_error.comment() + '\n';
+	}
+	catch (schema::UnsupportedEthdebugFeature const& _error)
+	{
+		soltestAssert(_error.comment() != nullptr, "Expected an unsupported ETHDebug feature message.");
+		m_obtainedResult = "Unsupported ETHDebug input: " + *_error.comment() + '\n';
+	}
 
 	return checkResult(_stream, _linePrefix, _formatted);
 }

@@ -72,7 +72,7 @@ void requireMemberOfType(Json const& _json, std::string_view _name, std::string_
 /// Validates the type of @a _name if present. A present null is not treated as absent.
 /// @throws JSONValidationError if @a _json is not an object or the member cannot be read as @a T.
 template<typename T>
-void requireOptionalMemberOfType(Json const& _json, std::string_view _name, std::string_view _path)
+void requireTypeForOptionalMember(Json const& _json, std::string_view _name, std::string_view _path)
 {
 	requireObject(_json, _path);
 	auto const member = _json.find(_name);
