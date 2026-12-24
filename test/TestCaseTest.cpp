@@ -19,11 +19,14 @@
 #include <test/Common.h>
 #include <test/FilesystemUtils.h>
 #include <test/TestCase.h>
+#include <test/TestCaseReader.h>
 
 #include <libsolutil/TemporaryDirectory.h>
 
 #include <boost/test/unit_test.hpp>
 
+#include <limits>
+#include <sstream>
 #include <stdexcept>
 
 using namespace solidity::util;
@@ -148,6 +151,50 @@ BOOST_AUTO_TEST_CASE(invalid_constraints)
 	BOOST_CHECK_THROW(shouldRunWithEVMVersionSetting("=>osaka"), std::runtime_error);
 	// An invalid constraint is reported even if an earlier one is not satisfied.
 	BOOST_CHECK_THROW(shouldRunWithEVMVersionSetting("!osaka,>=unknownfork"), std::runtime_error);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+BOOST_AUTO_TEST_SUITE(TestCaseReaderTest)
+
+BOOST_AUTO_TEST_CASE(sizet_setting_accepts_unsigned_decimals_and_uses_defaults)
+{
+	size_t const maxValue = std::numeric_limits<size_t>::max();
+	std::istringstream input(
+		"contract C {}\n"
+		"// ====\n"
+		"// decimal: 200\n"
+		"// zero: 0\n"
+		"// max: " + std::to_string(maxValue) + "\n"
+		"// ----\n"
+	);
+	TestCaseReader reader(input);
+
+	BOOST_CHECK_EQUAL(reader.sizetSetting("decimal", 0), 200u);
+	BOOST_CHECK_EQUAL(reader.sizetSetting("zero", 1), 0u);
+	BOOST_CHECK_EQUAL(reader.sizetSetting("max", 0), maxValue);
+	BOOST_CHECK_EQUAL(reader.sizetSetting("missing", 42), 42u);
+}
+
+BOOST_AUTO_TEST_CASE(sizet_setting_rejects_invalid_values)
+{
+	std::istringstream input(
+		"contract C {}\n"
+		"// ====\n"
+		"// negative: -1\n"
+		"// trailing: 200oops\n"
+		"// hex: 0x10\n"
+		"// empty:\n"
+		"// overflow: " + std::to_string(std::numeric_limits<size_t>::max()) + "0\n"
+		"// ----\n"
+	);
+	TestCaseReader reader(input);
+
+	BOOST_CHECK_THROW(reader.sizetSetting("negative", 0), std::runtime_error);
+	BOOST_CHECK_THROW(reader.sizetSetting("trailing", 0), std::runtime_error);
+	BOOST_CHECK_THROW(reader.sizetSetting("hex", 0), std::runtime_error);
+	BOOST_CHECK_THROW(reader.sizetSetting("empty", 0), std::runtime_error);
+	BOOST_CHECK_THROW(reader.sizetSetting("overflow", 0), std::runtime_error);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

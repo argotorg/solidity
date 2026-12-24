@@ -78,8 +78,13 @@ size_t TestCaseReader::sizetSetting(std::string const& _name, size_t _defaultVal
 
 	m_unreadSettings.erase(_name);
 
-	static_assert(sizeof(unsigned long) <= sizeof(size_t));
-	return stoul(m_settings.at(_name));
+	std::string const& value = m_settings.at(_name);
+	std::optional<size_t> const parsedValue = util::parseArithmetic<size_t>(value);
+	if (!parsedValue)
+		BOOST_THROW_EXCEPTION(std::runtime_error(
+			"Invalid unsigned integer value for setting \"" + _name + "\": \"" + value + "\"."
+		));
+	return *parsedValue;
 }
 
 std::string TestCaseReader::stringSetting(std::string const& _name, std::string const& _defaultValue)
