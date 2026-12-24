@@ -190,7 +190,7 @@ BOOST_AUTO_TEST_CASE(type_identifiers)
 	BOOST_CHECK_EQUAL(ContractType(c, true).identifier(), "t_super$_MyContract$$$_$2");
 
 	StructDefinition s(++id, {}, std::make_shared<std::string>("Struct"), {}, {}, {});
-	s.annotation().recursive = false;
+	s.annotation().containsRecursiveType = false;
 	BOOST_CHECK_EQUAL(s.type()->identifier(), "t_type$_t_struct$_Struct_$3_storage_ptr_$");
 
 	EnumDefinition e(++id, {}, std::make_shared<std::string>("Enum"), {}, {}, {});
@@ -318,23 +318,23 @@ BOOST_FIXTURE_TEST_CASE(struct_definition_cycles, AnalysisFramework)
 	};
 
 	BOOST_CHECK(!structType("Plain")->recursive());
-	BOOST_CHECK(!structType("Plain")->hasCyclicDefinition());
-	BOOST_CHECK(structType("Node")->hasCyclicDefinition());
-	BOOST_CHECK(structType("MapNode")->hasCyclicDefinition());
-	BOOST_CHECK(structType("DeepMapNode")->hasCyclicDefinition());
-	BOOST_CHECK(!structType("MapPlain")->hasCyclicDefinition());
-	BOOST_CHECK(structType("A")->hasCyclicDefinition());
-	BOOST_CHECK(structType("B")->hasCyclicDefinition());
-	BOOST_CHECK(structType("C1")->hasCyclicDefinition());
-	BOOST_CHECK(structType("C2")->hasCyclicDefinition());
-	BOOST_CHECK(structType("F1")->hasCyclicDefinition());
-	BOOST_CHECK(structType("F2")->hasCyclicDefinition());
-	BOOST_CHECK(structType("G1")->hasCyclicDefinition());
-	BOOST_CHECK(structType("G2")->hasCyclicDefinition());
-	BOOST_CHECK(structType("Inner")->hasCyclicDefinition());
+	BOOST_CHECK(!structType("Plain")->recursive());
+	BOOST_CHECK(structType("Node")->recursive());
+	BOOST_CHECK(structType("MapNode")->recursive());
+	BOOST_CHECK(structType("DeepMapNode")->recursive());
+	BOOST_CHECK(!structType("MapPlain")->recursive());
+	BOOST_CHECK(structType("A")->recursive());
+	BOOST_CHECK(structType("B")->recursive());
+	BOOST_CHECK(structType("C1")->recursive());
+	BOOST_CHECK(structType("C2")->recursive());
+	BOOST_CHECK(structType("F1")->recursive());
+	BOOST_CHECK(structType("F2")->recursive());
+	BOOST_CHECK(structType("G1")->recursive());
+	BOOST_CHECK(structType("G2")->recursive());
+	BOOST_CHECK(structType("Inner")->recursive());
 	BOOST_CHECK(structType("Outer")->recursive());
-	BOOST_CHECK(!structType("Outer")->hasCyclicDefinition());
-	BOOST_CHECK(!structType("Fn")->hasCyclicDefinition());
+	BOOST_CHECK(!structType("Outer")->recursive());
+	BOOST_CHECK(!structType("Fn")->recursive());
 }
 
 BOOST_FIXTURE_TEST_CASE(type_can_contain_value_of, AnalysisFramework)
@@ -375,11 +375,11 @@ BOOST_FIXTURE_TEST_CASE(type_can_contain_value_of, AnalysisFramework)
 	ArrayType const* nodeArray = TypeProvider::array(DataLocation::Storage, structType("Node"));
 	BOOST_CHECK(nodeArray->canContainValueOf(*structType("Node")));
 	BOOST_CHECK(structType("Node")->canContainValueOf(*nodeArray));
-	BOOST_CHECK(nodeArray->hasCyclicDefinition());
+	BOOST_CHECK(nodeArray->recursive());
 	// A static array of Node is not on the cycle: no such array occurs inside Node.
 	ArrayType const* staticNodeArray = TypeProvider::array(DataLocation::Storage, structType("Node"), 5);
 	BOOST_CHECK(!staticNodeArray->canContainValueOf(*staticNodeArray));
-	BOOST_CHECK(!staticNodeArray->hasCyclicDefinition());
+	BOOST_CHECK(!staticNodeArray->recursive());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

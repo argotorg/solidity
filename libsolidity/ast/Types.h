@@ -303,9 +303,9 @@ public:
 	/// type-dependency graph, so that one value of the type can be stored inside another.
 	/// Equivalently, the type can contain a value of itself (see canContainValueOf).
 	/// The default is false; types that can be cyclic override it.
-	/// Stricter than StructType::recursive(), which is also true for a struct that merely
+	/// Stricter than StructType::containsRecursiveType(), which is also true for a struct that merely
 	/// contains a type with a cyclic definition.
-	virtual bool hasCyclicDefinition() const { return false; }
+	virtual bool recursive() const { return false; }
 	/// @returns whether a value of the given type can be stored, directly or nested inside
 	/// other values, within a value of this type. The query is strict: a type cannot contain
 	/// itself unless its definition is cyclic. Only composite types can contain other
@@ -770,7 +770,7 @@ public:
 	/// Both types must be in the same data location.
 	bool canContainValueOf(Type const& _other) const override;
 
-	bool hasCyclicDefinition() const override { return canContainValueOf(*this); }
+	bool recursive() const override { return canContainValueOf(*this); }
 
 protected:
 	/// @returns a list of types that together make up the data part of this type.
@@ -1075,7 +1075,7 @@ public:
 	/// For calldata, this should only be called if the type has an interfaceType.
 	BoolResult sizeValidForLocation(DataLocation _loc) const;
 
-	bool recursive() const;
+	bool containsRecursiveType() const;
 
 	std::unique_ptr<ReferenceType> copyForLocation(DataLocation _location, bool _isPointer) const override;
 

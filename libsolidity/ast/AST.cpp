@@ -411,7 +411,7 @@ std::vector<std::pair<ASTPointer<IdentifierPath>, std::optional<Token>>> UsingFo
 
 Type const* StructDefinition::type() const
 {
-	solAssert(annotation().recursive.has_value(), "Requested struct type before DeclarationTypeChecker.");
+	solAssert(annotation().containsRecursiveType.has_value(), "Requested struct type before DeclarationTypeChecker.");
 	return TypeProvider::typeType(TypeProvider::structType(*this, DataLocation::Storage));
 }
 
