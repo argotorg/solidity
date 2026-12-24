@@ -920,6 +920,7 @@ not mean loss of proving power.
             bytes32 r1, bytes32 r2,
             bytes32 s1, bytes32 s2
         ) public pure returns (address) {
+            // This will report a warning (deprecation)
             address a1 = ecrecover(hash, v1, r1, s1);
             require(v1 == v2);
             require(r1 == r2);

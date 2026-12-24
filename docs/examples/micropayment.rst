@@ -226,6 +226,7 @@ The full contract
             returns (address)
         {
             (uint8 v, bytes32 r, bytes32 s) = splitSignature(sig);
+            // This will report a warning (deprecation)
             return ecrecover(message, v, r, s);
         }
 
@@ -474,6 +475,7 @@ The full contract
             returns (address)
         {
             (uint8 v, bytes32 r, bytes32 s) = splitSignature(sig);
+            // This will report a warning (deprecation)
             return ecrecover(message, v, r, s);
         }
 

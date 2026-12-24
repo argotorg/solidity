@@ -3752,6 +3752,13 @@ bool TypeChecker::visit(Identifier const& _identifier)
 				"Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account. "
 				"Future changes to the EVM might further reduce the functionality of the opcode."
 			);
+		else if (_identifier.name() == "ecrecover" && fType->kind() == FunctionType::Kind::ECRecover)
+			m_errorReporter.info(
+				5117_error,
+				_identifier.location(),
+				"Due to security concerns, ECRecover precompile will be deprecated at some point in the future, "
+				"and its use is thus discouraged."
+			);
 	}
 
 	if (
