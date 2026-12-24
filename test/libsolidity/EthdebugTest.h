@@ -42,6 +42,11 @@ namespace solidity::frontend::test
 ///   - Per contract: `Contract.creation`, `Contract.runtime`, `Contract.contract`.
 ///   - Source-qualified per contract (when needed to disambiguate same-named
 ///     contracts in different sources): `source.sol:Contract.creation`, etc.
+///
+/// The `compact` filter keeps the JSON structure and uses shorthand for
+/// recognized type references, source ranges, and pointer expressions.
+/// The `types` filter lists the type IDs referenced by an array of type
+/// wrappers in order, ignoring member names.
 class EthdebugTest: public JSONExpectationTest
 {
 public:
@@ -59,6 +64,7 @@ protected:
 		std::string_view _qualifiedContract,
 		std::string_view _outputName
 	) const override;
+	Json applyFilter(Json const& _json, std::string_view _filter) const override;
 
 private:
 	std::optional<std::string> resolveContractName(std::string_view _name) const;

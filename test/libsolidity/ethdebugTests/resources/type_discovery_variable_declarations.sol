@@ -41,5 +41,39 @@ contract C is Base {
 // ====
 // EVMVersion: >=cancun
 // ----
-// .resources.types | keys: ["t_array$_t_uint168_$dyn_storage","t_bytes_storage","t_string_storage","t_tuple$_t_uint112_$","t_tuple$_t_uint120_$","t_tuple$_t_uint80_$","t_tuple$_t_uint96_$","t_uint104","t_uint112","t_uint120","t_uint128","t_uint136","t_uint144","t_uint152","t_uint16","t_uint160","t_uint168","t_uint24","t_uint32","t_uint40","t_uint48","t_uint56","t_uint64","t_uint72","t_uint8","t_uint80","t_uint88","t_uint96"]
-// .resources.pointers | keys: ["memory-t_array$_t_uint168_$dyn_storage","memory-t_uint168","storage-t_uint32","transient-t_uint72"]
+// .resources.types | keys: [
+//     "t_array$_t_uint168_$dyn_storage",
+//     "t_bytes_storage",
+//     "t_string_storage",
+//     "t_tuple$_t_uint112_$",
+//     "t_tuple$_t_uint120_$",
+//     "t_tuple$_t_uint80_$",
+//     "t_tuple$_t_uint96_$",
+//     "t_uint104",
+//     "t_uint112",
+//     "t_uint120",
+//     "t_uint128",
+//     "t_uint136",
+//     "t_uint144",
+//     "t_uint152",
+//     "t_uint16",
+//     "t_uint160",
+//     "t_uint168",
+//     "t_uint24",
+//     "t_uint32",
+//     "t_uint40",
+//     "t_uint48",
+//     "t_uint56",
+//     "t_uint64",
+//     "t_uint72",
+//     "t_uint8",
+//     "t_uint80",
+//     "t_uint88",
+//     "t_uint96"
+// ]
+// .resources.pointers | keys: [
+//     "memory-t_array$_t_uint168_$dyn_storage",
+//     "memory-t_uint168",
+//     "storage-t_uint32",
+//     "transient-t_uint72"
+// ]
