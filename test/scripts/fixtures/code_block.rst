@@ -28,6 +28,7 @@ More text.
 .. code-block:: yul
 
     // Yul code wrapped in object
+
     {
         {
             let y := mul(3, 5)
@@ -36,8 +37,9 @@ More text.
 
 .. code-block:: yul
     // Yul code wrapped in named object
+
     object "Test" {
-        {
+        code {
             let y := mul(6, 9)
         }
     }
