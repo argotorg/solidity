@@ -204,11 +204,11 @@ Writing and Running Syntax Tests
 
 Syntax tests check that the compiler generates the correct error messages for invalid code
 and properly accepts valid code.
-They are stored in individual files inside the ``tests/libsolidity/syntaxTests`` folder.
+They are stored in individual files inside the ``test/libsolidity/syntaxTests`` folder.
 These files must contain annotations, stating the expected result(s) of the respective test.
 The test suite compiles and checks them against the given expectations.
 
-For example: ``./test/libsolidity/syntaxTests/double_stateVariable_declaration.sol``
+For example: ``./test/libsolidity/syntaxTests/scoping/double_stateVariable_declaration.sol``
 
 .. code-block:: solidity
 
@@ -217,7 +217,7 @@ For example: ``./test/libsolidity/syntaxTests/double_stateVariable_declaration.s
         uint128 variable;
     }
     // ----
-    // DeclarationError: (36-52): Identifier already declared.
+    // DeclarationError 2333: (36-52): Identifier already declared.
 
 A syntax test must contain at least the contract under test itself, followed by the separator ``// ----``. The comments that follow the separator are used to describe the
 expected compiler errors or warnings. The number range denotes the location in the source where the error occurred.
@@ -235,20 +235,20 @@ editing of failing contracts using your preferred text editor. Let's try to brea
         uint256 variable;
     }
     // ----
-    // DeclarationError: (36-52): Identifier already declared.
+    // DeclarationError 2333: (36-52): Identifier already declared.
 
 Running ``./build/test/tools/isoltest`` again results in a test failure:
 
 .. code-block:: text
 
-    syntaxTests/double_stateVariable_declaration.sol: FAIL
+    syntaxTests/scoping/double_stateVariable_declaration.sol: FAIL
         Contract:
             contract test {
                 uint256 variable;
             }
 
         Expected result:
-            DeclarationError: (36-52): Identifier already declared.
+            DeclarationError 2333: (36-52): Identifier already declared.
         Obtained result:
             Success
 
@@ -279,7 +279,7 @@ and re-run the test. It now passes again:
 .. code-block:: text
 
     Re-running test case...
-    syntaxTests/double_stateVariable_declaration.sol: OK
+    syntaxTests/scoping/double_stateVariable_declaration.sol: OK
 
 
 .. note::
