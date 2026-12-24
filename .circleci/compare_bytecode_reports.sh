@@ -54,7 +54,8 @@ for preset in "$@"; do
     printf -- "- %s\n" "${report_files[@]}"
 
     if ! diff --brief --report-identical-files --from-file "${report_files[@]}"; then
-        diff --unified=0 --report-identical-files --from-file "${report_files[@]}" | head --lines 50
+        # diff returns 1 for differences and can receive SIGPIPE when head exits early.
+        diff --unified=0 --report-identical-files --from-file "${report_files[@]}" | head --lines 50 || true
         zip "bytecode-reports-${preset}.zip" "${report_files[@]}"
         exit 1
     fi
