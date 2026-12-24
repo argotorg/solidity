@@ -2,6 +2,13 @@
     "errors": [
         {
             "component": "general",
+            "formattedMessage": "Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version.",
+            "message": "Selecting all outputs using the wildcard \"*\" is deprecated and will be disallowed in a future breaking version.",
+            "severity": "warning",
+            "type": "Warning"
+        },
+        {
+            "component": "general",
             "errorCode": "7407",
             "formattedMessage": "TypeError: Type uint256 is not implicitly convertible to expected type string storage ref.
  --> C:8:16:
