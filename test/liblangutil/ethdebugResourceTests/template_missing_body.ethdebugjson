@@ -1,0 +1,9 @@
+{
+    "pointers": {
+        "p": {
+            "expect": []
+        }
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.for is required.

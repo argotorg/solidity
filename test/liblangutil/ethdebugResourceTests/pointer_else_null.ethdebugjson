@@ -1,0 +1,7 @@
+{
+    "pointers": {
+        "p": {"expect": [], "for": {"if": 1, "then": {"location": "storage", "slot": 0}, "else": null}}
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.pointers.p.for.else: expected object.

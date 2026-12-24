@@ -43,6 +43,8 @@ namespace data
 struct HexValue
 {
 	bytes value;
+	/// The first byte contains only one significant digit when decoding an odd-length literal.
+	bool oddDigitCount{};
 };
 
 /// ethdebug/format/data/stamp: the schema an object conforms to and the
@@ -69,6 +71,9 @@ struct Unsigned
 		value = static_cast<std::uint64_t>(_value);
 	}
 	Unsigned(HexValue&& _value): value(std::move(_value)) {}
+
+	/// @returns the numeric value. It must fit in 64 bits.
+	uint64_t toUint64() const;
 
 	std::variant<std::uint64_t, HexValue> value;
 };
@@ -209,7 +214,7 @@ struct Type
 	/// The dynamic bytes type when @a size is unset.
 	struct Bytes
 	{
-		std::optional<data::Unsigned> size;
+		std::optional<uint64_t> size;
 	};
 
 	struct String
@@ -271,6 +276,10 @@ struct Type
 	/// Dynamically sized when @a count is unset.
 	struct Array
 	{
+		/// A fixed-size array must have a positive count that fits in a Solidity uint256.
+		Array(Wrapper _contains, std::optional<data::Unsigned> _count);
+		static bool countFitsUint256(data::Unsigned const& _count);
+
 		Wrapper contains;
 		std::optional<data::Unsigned> count;
 	};
@@ -522,15 +531,28 @@ struct Pointer
 		std::unique_ptr<Pointer const> otherwise;
 	};
 
-	/// Definitions are ordered: each may reference the earlier ones.
+	/// Definitions are stored in evaluation order.
 	struct Scope
 	{
-		/// @a _definitions must not be empty and must define identifiers; @a _in
-		/// must not be null.
-		Scope(std::vector<std::pair<std::string, Expression>> _definitions, std::unique_ptr<Pointer const> _in);
+		using Definitions = std::vector<std::pair<std::string, Expression>>;
 
-		std::vector<std::pair<std::string, Expression>> definitions;
+		enum class DefinitionEncoding
+		{
+			Nested,
+			Grouped,
+		};
+
+		/// @a _definitions must contain at least one binding, and @a _in must not be null.
+		/// Grouped bindings must have distinct names and be ordered by their dependencies.
+		Scope(
+			Definitions _definitions,
+			std::unique_ptr<Pointer const> _in,
+			DefinitionEncoding _definitionEncoding = DefinitionEncoding::Nested
+		);
+
+		Definitions definitions;
 		std::unique_ptr<Pointer const> in;
+		DefinitionEncoding definitionEncoding{};
 	};
 
 	struct TemplateReference
@@ -687,6 +709,37 @@ void to_json(Json& _json, Program const& _program);
 namespace info
 {
 void to_json(Json& _json, Resources const& _resources);
+}
+
+/// Reading throws JSONValidationError for invalid input and UnsupportedEthdebugFeature
+/// for input outside the subset supported by solc. Both errors name the offending location.
+DEV_SIMPLE_EXCEPTION(UnsupportedEthdebugFeature);
+
+namespace data
+{
+/// ethdebug/format/data/value: an unsigned 64-bit integer or a `0x`-prefixed hex string.
+Unsigned unsignedFromJSON(Json const& _json, std::string_view _path);
+}
+
+namespace materials
+{
+ID idFromJSON(Json const& _json, std::string_view _path);
+SourceRange sourceRangeFromJSON(Json const& _json, std::string_view _path);
+}
+
+Type typeFromJSON(Json const& _json, std::string_view _path);
+Type::Wrapper typeWrapperFromJSON(Json const& _json, std::string_view _path);
+
+Pointer::Expression expressionFromJSON(Json const& _json, std::string_view _path);
+Pointer pointerFromJSON(Json const& _json, std::string_view _path);
+Pointer::Template templateFromJSON(Json const& _json, std::string_view _path);
+
+namespace info
+{
+/// The type table of a resources object, keyed by type ID.
+std::map<std::string, Type> typesFromJSON(Json const& _json, std::string_view _path);
+/// The pointer table of a resources object, keyed by template name.
+std::map<std::string, Pointer::Template> pointersFromJSON(Json const& _json, std::string_view _path);
 }
 
 }

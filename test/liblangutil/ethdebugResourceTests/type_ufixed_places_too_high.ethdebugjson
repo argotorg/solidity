@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "ufixed", "bits": 128, "places": 81}
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.types.t.places must be between 1 and 80.

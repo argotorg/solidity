@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "contract", "library": true, "definition": {"name": "L"}}
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.types.t.library must be false. Solidity does not allow variables of library types.

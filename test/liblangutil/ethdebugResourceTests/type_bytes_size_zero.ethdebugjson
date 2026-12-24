@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "bytes", "size": 0}
+    }
+}
+// ----
+// Unsupported ETHDebug input: resources.types.t.size must be between 1 and 32 for a Solidity fixed bytes type.

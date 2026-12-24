@@ -1,0 +1,7 @@
+{
+    "types": {
+        "t": {"kind": "array", "contains": {"type": {"id": "x", "kind": "uint"}}}
+    }
+}
+// ----
+// Invalid ETHDebug JSON: resources.types.t.contains.type has an unknown member "kind".
