@@ -61,7 +61,7 @@ object "C_15" {
                         let updated_pos := add(_1, 32)
                         switch outOfPlaceEncoding
                         case 0 {
-                            mstore(updated_pos, and(slotValue, not(255)))
+                            mstore(updated_pos, slotValue)
                             ret := add(add(_1, shl(5, iszero(iszero(length)))), 32)
                         }
                         case 1 {
@@ -75,6 +75,7 @@ object "C_15" {
                             }
                             ret := add(add(_1, i), 32)
                         }
+                        mstore(add(add(_1, length), 32), 0)
                         let newFreePtr := add(_1, and(add(sub(ret, _1), 31), not(31)))
                         if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _1))
                         {

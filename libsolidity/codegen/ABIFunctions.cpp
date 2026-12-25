@@ -698,7 +698,7 @@ std::string ABIFunctions::abiEncodingFunctionCompactStorageArray(
 					switch and(slotValue, 1)
 					case 0 {
 						// short byte array
-						mstore(pos, and(slotValue, not(0xff)))
+						mstore(pos, slotValue)
 						ret := add(pos, mul(<lengthPaddedShort>, iszero(iszero(length))))
 					}
 					case 1 {
@@ -711,6 +711,8 @@ std::string ABIFunctions::abiEncodingFunctionCompactStorageArray(
 						}
 						ret := add(pos, <lengthPaddedLong>)
 					}
+					// clear the length byte of short arrays and dirty bits past the end
+					mstore(add(pos, length), 0)
 				}
 			)");
 			templ("functionName", functionName);
