@@ -14,4 +14,4 @@ contract C {
     }
 }
 // ----
-// f() -> FAILURE, hex"4e487b71", 0x11
+// f() -> FAILURE

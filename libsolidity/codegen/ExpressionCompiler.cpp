@@ -1189,8 +1189,10 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 				utils().moveToStackTop(1 + type->sizeOnStack());
 				utils().moveToStackTop(1 + type->sizeOnStack());
 				// stack: argValue storageSlot slotOffset
+				// Push appends a fresh element, so the target cannot contain the source.
+				// Use the unguarded store to match via-IR's storageArrayPushFunction.
 				if (!arrayType->isByteArrayOrString())
-					StorageItem(m_context, *paramType).storeValue(*type, _functionCall.location(), true);
+					StorageItem(m_context, *paramType).storeValueWithoutOverlapGuard(*type, _functionCall.location(), true);
 				else
 					StorageByteArrayElement(m_context).storeValue(*type, _functionCall.location(), true);
 			}

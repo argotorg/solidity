@@ -23,10 +23,10 @@ contract C {
 // compileViaYul: true
 // ----
 // f(uint256): 98 -> 7
-// gas irOptimized: 2066340
-// gas ssaCFGOptimized: 2064993
+// gas irOptimized: 2063648
+// gas ssaCFGOptimized: 2062776
 // f(uint256): 99 -> 7
-// gas irOptimized: 2070926
-// gas ssaCFGOptimized: 2069565
+// gas irOptimized: 2068206
+// gas ssaCFGOptimized: 2067325
 // f(uint256): 169 -> FAILURE
 // f(uint256): 170 -> FAILURE

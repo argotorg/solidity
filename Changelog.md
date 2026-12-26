@@ -12,6 +12,7 @@ Compiler Features:
 * Commandline Interface: Emit a deprecation warning for the `--machine` option.
 * Commandline Interface: Emit a deprecation warning for the `--yul-dialect` option.
 * Standard JSON Interface: Emit a deprecation warning for the `evm.gasEstimates` output.
+* Code Generator: Skip the storage overlap guard on legacy `array.push` (push always targets a fresh element) and drop the redundant struct own-span check in the overlap guard.
 * Yul IR Code Generation: Check for `callvalue()` only once in the dispatcher if the contract has no payable functions in order to reduce the code size.
 * Yul IR Code Generation: Omit redundant ABI decoding for external functions without parameters in order to reduce the code size.
 * Yul Optimizer: Improve performance of `UnusedPruner` by keeping the reference counts between its rounds instead of recounting them.
