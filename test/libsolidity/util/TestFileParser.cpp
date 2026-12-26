@@ -322,8 +322,10 @@ FunctionCallArgs TestFileParser::parseFunctionCallArguments()
 	FunctionCallArgs arguments;
 
 	auto param = parseParameter();
+	// Allow an explicitly empty argument list after `:`, e.g.
+	// `deposit(...), 32 ether: -> FAILURE` (no calldata bytes).
 	if (param.abiType.type == ABIType::None)
-		BOOST_THROW_EXCEPTION(TestParserError("No argument provided."));
+		return arguments;
 	arguments.parameters.emplace_back(param);
 
 	while (accept(Token::Comma, true))
