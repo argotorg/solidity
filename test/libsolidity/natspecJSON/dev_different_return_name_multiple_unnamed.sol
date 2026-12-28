@@ -5,7 +5,7 @@ contract A {
 }
 
 contract B is A {
-    function g(int x) public pure override returns (int z, int y) { return (1, 2); }
+    function g(int x) public pure override returns (int z, int value) { return (1, 2); }
 }
 
 // ----
@@ -43,7 +43,7 @@ contract B is A {
 //         {
 //             "returns":
 //             {
-//                 "y": "value B",
+//                 "value": "value B",
 //                 "z": "value A"
 //             }
 //         }
