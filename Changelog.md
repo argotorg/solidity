@@ -18,6 +18,7 @@ Compiler Features:
 * Yul Optimizer: Shorten the default step sequence of the experimental SSA CFG pipeline, which reduces gas usage and compilation time.
 
 Bugfixes:
+* NatSpec: Preserve the first word of an inherited `@return` description when an unnamed return value is given a matching name in an override.
 * Yul IR Code Generation: Fix missing dirty bits cleanup for unchecked signed integer division.
 * Yul IR Code Generation: Clear dirty upper bits in storage array indices to prevent accessing the wrong element or reverting on a valid index.
 

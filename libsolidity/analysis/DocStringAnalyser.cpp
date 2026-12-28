@@ -64,28 +64,22 @@ void copyMissingTags(std::set<CallableDeclaration const*> const& _baseFunctions,
 			DocTag content = it->second;
 
 			// Update the parameter name for @return tags
-			if (_functionType && tag == "return")
+			if (_functionType && tag == "return" && n < _functionType->returnParameterNames().size())
 			{
-				size_t docParaNameEndPos = content.content.find_first_of(" \t");
-				std::string const docParameterName = content.content.substr(0, docParaNameEndPos);
+				std::string const& paramName = _functionType->returnParameterNames().at(n);
+				bool const baseHasNoName =
+					baseFunction.returnParameterList() &&
+					n < baseFunction.returnParameters().size() &&
+					baseFunction.returnParameters().at(n)->name().empty();
 
-				if (
-					_functionType->returnParameterNames().size() > n &&
-					docParameterName != _functionType->returnParameterNames().at(n)
-				)
+				// For an unnamed return value the entire tag is the description.
+				size_t const nameEnd = baseHasNoName ? std::string::npos : content.content.find_first_of(" \t");
+				if (content.content.compare(0, nameEnd, paramName) != 0)
 				{
-					bool baseHasNoName =
-						baseFunction.returnParameterList() &&
-						baseFunction.returnParameters().size() > n &&
-						baseFunction.returnParameters().at(n)->name().empty();
-
-					std::string paramName = _functionType->returnParameterNames().at(n);
-					content.content =
-						(paramName.empty() ? "" : std::move(paramName) + " ") + (
-							std::string::npos == docParaNameEndPos || baseHasNoName ?
-							content.content :
-							content.content.substr(docParaNameEndPos + 1)
-						);
+					if (nameEnd != std::string::npos)
+						content.content.erase(0, nameEnd + 1);
+					if (!paramName.empty())
+						content.content.insert(0, paramName + " ");
 				}
 			}
 
