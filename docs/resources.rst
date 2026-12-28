@@ -130,6 +130,9 @@ Solidity Tools
 * `leafleth <https://github.com/clemlak/leafleth>`_
     A documentation generator for Solidity smart-contracts.
 
+* `oksolc <https://github.com/okcontract/oksolc>`_
+    A Solidity compiler written in Zig, for optimized via-IR compilation through the Standard JSON interface.
+
 * `Scaffold-ETH 2 <https://github.com/scaffold-eth/scaffold-eth-2>`_
     Forkable Ethereum development stack focused on fast product iterations.
 
