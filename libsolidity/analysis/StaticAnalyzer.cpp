@@ -35,6 +35,33 @@ using namespace solidity;
 using namespace solidity::langutil;
 using namespace solidity::frontend;
 
+namespace
+{
+
+bool isLibrarySelfCall(
+	Expression const& _callee,
+	FunctionType const& _functionType,
+	ContractDefinition const& _library
+)
+{
+	if (_functionType.hasDeclaration())
+		return _functionType.declaration().scope() == &_library;
+
+	// The common type of a conditional loses the declarations of its branches.
+	auto const* conditional = dynamic_cast<Conditional const*>(resolveOuterUnaryTuples(&_callee));
+	if (!conditional)
+		return false;
+
+	auto callsSelf = [&](Expression const& _branch)
+	{
+		auto const& branchType = dynamic_cast<FunctionType const&>(*type(_branch));
+		return isLibrarySelfCall(_branch, branchType, _library);
+	};
+	return callsSelf(conditional->trueExpression()) || callsSelf(conditional->falseExpression());
+}
+
+}
+
 /**
  * Helper class that determines whether a contract's constructor uses inline assembly.
  */
@@ -350,17 +377,16 @@ bool StaticAnalyzer::visit(FunctionCall const& _functionCall)
 					);
 		}
 		if (
-			m_currentContract &&
-			m_currentContract->isLibrary() &&
+			m_library &&
 			functionType->kind() == FunctionType::Kind::DelegateCall &&
-			functionType->declaration().scope() == m_currentContract
+			isLibrarySelfCall(_functionCall.expression(), *functionType, *m_currentContract)
 		)
 			m_errorReporter.typeError(
 				6700_error,
 				_functionCall.location(),
 				SecondarySourceLocation().append(
 					"The function declaration is here:",
-					functionType->declaration().scope()->location()
+					m_currentContract->location()
 				),
 				"Libraries cannot call their own functions externally."
 			);
