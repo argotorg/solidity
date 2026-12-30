@@ -761,7 +761,7 @@ similarly, ``transientStorage[p]`` signifies the transient storage contents at s
 
 Since Yul manages local variables and control-flow,
 opcodes that interfere with these features are not available. This includes
-the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels and the ``push`` instructions.
+the ``dup`` and ``swap`` instructions (including ``dupn`` and ``swapn``) as well as ``jump`` instructions, labels and the ``push`` instructions.
 
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | Instruction             |     |   | Explanation                                                     |

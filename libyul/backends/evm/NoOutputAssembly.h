@@ -23,8 +23,6 @@
 
 #include <libyul/backends/evm/AbstractAssembly.h>
 
-#include <libyul/backends/evm/EVMDialect.h>
-
 #include <libevmasm/LinkerObject.h>
 
 #include <map>
@@ -53,6 +51,8 @@ public:
 	int stackHeight() const override { return m_stackHeight; }
 	void setStackHeight(int height) override { m_stackHeight = height; }
 	void appendInstruction(evmasm::Instruction _instruction) override;
+	void appendSwap(size_t _depth) override;
+	void appendDup(size_t _depth) override;
 	void appendConstant(u256 const& _constant) override;
 	void appendLabel(LabelID _labelId) override;
 	void appendLabelReference(LabelID _labelId) override;
@@ -60,6 +60,7 @@ public:
 	LabelID namedLabel(std::string const& _name, size_t _params, size_t _returns, std::optional<size_t> _sourceID) override;
 	void appendLinkerSymbol(std::string const& _name) override;
 	void appendVerbatim(bytes _data, size_t _arguments, size_t _returnVariables) override;
+	void appendBuiltinCall(BuiltinFunctionForEVM const& _builtin, FunctionCall const& _call, BuiltinContext& _context) override;
 
 	void appendJump(int _stackDiffAfter, JumpType _jumpType) override;
 	void appendJumpTo(LabelID _labelId, int _stackDiffAfter, JumpType _jumpType) override;
@@ -84,21 +85,5 @@ private:
 	int m_stackHeight = 0;
 	langutil::EVMVersion m_evmVersion;
 };
-
-
-/**
- * EVM dialect that does not generate any code.
- */
-class NoOutputEVMDialect: public EVMDialect
-{
-public:
-	explicit NoOutputEVMDialect(EVMDialect const& _copyFrom);
-
-	BuiltinFunctionForEVM const& builtin(BuiltinHandle const& _handle) const override;
-
-private:
-	static std::vector<BuiltinFunctionForEVM> defineNoOutputBuiltins();
-};
-
 
 }

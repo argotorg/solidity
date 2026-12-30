@@ -112,6 +112,7 @@ void UnusedStoreBase<ActiveStoresKeyType>::operator()(ForLoop const& _forLoop)
 	if (m_forLoopNestingDepth < 6)
 	{
 		// Do the second run only for small nesting depths to avoid horrible runtime.
+		atLoopBackEdge(_forLoop);
 		ActiveStores oneRun{m_activeStores};
 
 		(*this)(_forLoop.body);

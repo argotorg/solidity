@@ -100,7 +100,7 @@ public:
 
 	std::set<std::string_view> builtinFunctionNames() const;
 
-protected:
+private:
 	static bool constexpr isVerbatimHandle(BuiltinHandle const& _handle) { return _handle.id < verbatimIDOffset; }
 	static BuiltinFunctionForEVM createVerbatimFunctionFromHandle(BuiltinHandle const& _handle);
 	BuiltinHandle verbatimFunction(size_t _arguments, size_t _returnVariables) const;
@@ -112,7 +112,7 @@ protected:
 	bool const m_objectAccess;
 	langutil::EVMVersion const m_evmVersion;
 	util::unordered_flat_map<std::string_view, BuiltinHandle> m_builtinFunctionsByName;
-	std::vector<BuiltinFunctionForEVM const*> m_functions;
+	std::vector<BuiltinFunctionForEVM const*> const m_functions;
 	std::array<std::unique_ptr<BuiltinFunctionForEVM>, verbatimIDOffset> mutable m_verbatimFunctions{};
 	std::set<std::string, std::less<>> m_reserved;
 

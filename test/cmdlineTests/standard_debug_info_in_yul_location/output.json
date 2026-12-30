@@ -106,10 +106,7 @@ object \"C_54\" {
         }
 
         function shift_left_0(value) -> newValue {
-            newValue :=
-
-            shl(0, value)
-
+            newValue := shl(0, value)
         }
 
         function update_byte_slice_32_shift_0(value, toInsert) -> result {
@@ -160,6 +157,7 @@ object \"C_54\" {
             /// @src 0:79:510  \"contract C...\"
             mstore(64, memoryguard(128))
 
+            if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
             if gt(calldatasize(), 3)
             {
                 let selector := shift_right_224_unsigned(calldataload(0))
@@ -198,13 +196,6 @@ object \"C_54\" {
 
             revert_error_42b3090547df1d2001c96683413b8cf91c1b902ef5e3cb8d9f6f304cf7446f74()
 
-            function shift_right_224_unsigned(value) -> newValue {
-                newValue :=
-
-                shr(224, value)
-
-            }
-
             function allocate_unbounded() -> memPtr {
                 memPtr := mload(64)
             }
@@ -213,13 +204,8 @@ object \"C_54\" {
                 revert(0, 0)
             }
 
-            function revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b() {
-                revert(0, 0)
-            }
-
-            function abi_decode_tuple_(headStart, dataEnd)   {
-                if slt(sub(dataEnd, headStart), 0) { revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b() }
-
+            function shift_right_224_unsigned(value) -> newValue {
+                newValue := shr(224, value)
             }
 
             function cleanup_t_int256(value) -> cleaned {
@@ -239,8 +225,6 @@ object \"C_54\" {
 
             function external_fun_f_30() {
 
-                if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
-                abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  fun_f_30()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int256__to_t_int256__fromStack(memPos , ret_0)
@@ -249,10 +233,7 @@ object \"C_54\" {
             }
 
             function shift_right_unsigned_dynamic(bits, value) -> newValue {
-                newValue :=
-
-                shr(bits, value)
-
+                newValue := shr(bits, value)
             }
 
             function cleanup_from_storage_t_int256(value) -> cleaned {
@@ -282,8 +263,6 @@ object \"C_54\" {
 
             function external_fun_stateVar_10() {
 
-                if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
-                abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  getter_fun_stateVar_10()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int256__to_t_int256__fromStack(memPos , ret_0)
@@ -293,8 +272,6 @@ object \"C_54\" {
 
             function external_fun_f2_53() {
 
-                if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
-                abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  fun_f2_53()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int256__to_t_int256__fromStack(memPos , ret_0)
@@ -332,8 +309,6 @@ object \"C_54\" {
 
             function external_fun_constVar_5() {
 
-                if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
-                abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  getter_fun_constVar_5()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int256__to_t_int256__fromStack(memPos , ret_0)
@@ -392,10 +367,7 @@ object \"C_54\" {
             /// @src 0:79:510  \"contract C...\"
 
             function shift_right_0_unsigned(value) -> newValue {
-                newValue :=
-
-                shr(0, value)
-
+                newValue := shr(0, value)
             }
 
             function extract_from_storage_value_offset_0_t_int256(slot_value) -> value {
@@ -414,10 +386,7 @@ object \"C_54\" {
             }
 
             function shift_left_0(value) -> newValue {
-                newValue :=
-
-                shl(0, value)
-
+                newValue := shl(0, value)
             }
 
             function update_byte_slice_32_shift_0(value, toInsert) -> result {
@@ -494,10 +463,11 @@ object \"C_54\" {
             }
 
             function shift_left_224(value) -> newValue {
-                newValue :=
+                newValue := shl(224, value)
+            }
 
-                shl(224, value)
-
+            function revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b() {
+                revert(0, 0)
             }
 
             function revert_error_c1322bf8034eace5e0b5c7295db60986aa89aae5e0ea0873e4689e076861a5db() {
@@ -563,7 +533,6 @@ object \"C_54\" {
                 if _12 {
 
                     let _13 := 32
-
                     if gt(_13, returndatasize()) {
                         _13 := returndatasize()
                     }
@@ -651,12 +620,11 @@ object \"C_54\" {
             {
                 /// @src 0:79:510  \"contract C...\"
                 mstore(64, memoryguard(128))
+                if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
                     switch shr(224, calldataload(0))
                     case 0x26121ff0 {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         /// @src 0:333:341  \"immutVar\"
                         let _1 := loadimmutable(\"8\")
                         /// @src 0:322:341  \"constVar + immutVar\"
@@ -673,16 +641,12 @@ object \"C_54\" {
                         return(memPos, 32)
                     }
                     case 0x793816ec {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let _2 := sload(0)
                         let memPos_1 := mload(64)
                         mstore(memPos_1, _2)
                         return(memPos_1, 32)
                     }
                     case 0x9942ec6f {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let _3 := sload(0)
                         if eq(_3, sub(shl(255, 1), 1))
                         {
@@ -697,7 +661,7 @@ object \"C_54\" {
                         /// @src 0:482:490  \"this.f()\"
                         mstore(_4, /** @src 0:79:510  \"contract C...\" */ shl(228, 0x026121ff))
                         /// @src 0:482:490  \"this.f()\"
-                        let _5 := staticcall(gas(), /** @src 0:482:486  \"this\" */ address(), /** @src 0:482:490  \"this.f()\" */ _4, /** @src 0:79:510  \"contract C...\" */ 4, /** @src 0:482:490  \"this.f()\" */ _4, 32)
+                        let _5 := staticcall(gas(), /** @src 0:482:486  \"this\" */ address(), /** @src 0:482:490  \"this.f()\" */ _4, 4, _4, 32)
                         if iszero(_5)
                         {
                             /// @src 0:79:510  \"contract C...\"
@@ -717,7 +681,7 @@ object \"C_54\" {
                             if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _4))
                             {
                                 mstore(0, shl(224, 0x4e487b71))
-                                mstore(4, 0x41)
+                                mstore(/** @src 0:482:490  \"this.f()\" */ 4, /** @src 0:79:510  \"contract C...\" */ 0x41)
                                 revert(0, 0x24)
                             }
                             mstore(64, newFreePtr)
@@ -737,8 +701,6 @@ object \"C_54\" {
                         return(memPos_2, /** @src 0:482:490  \"this.f()\" */ 32)
                     }
                     case /** @src 0:79:510  \"contract C...\" */ 0xa00b982b {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let memPos_3 := mload(64)
                         mstore(memPos_3, /** @src 0:127:129  \"41\" */ 0x29)
                         /// @src 0:79:510  \"contract C...\"
@@ -872,10 +834,7 @@ object \"D_72\" {
         }
 
         function shift_right_0_unsigned(value) -> newValue {
-            newValue :=
-
-            shr(0, value)
-
+            newValue := shr(0, value)
         }
 
         function cleanup_from_storage_t_int256(value) -> cleaned {
@@ -912,10 +871,7 @@ object \"D_72\" {
         }
 
         function shift_left_0(value) -> newValue {
-            newValue :=
-
-            shl(0, value)
-
+            newValue := shl(0, value)
         }
 
         function update_byte_slice_32_shift_0(value, toInsert) -> result {
@@ -996,6 +952,7 @@ object \"D_72\" {
             /// @src 1:91:181  \"contract D is C(3)...\"
             mstore(64, memoryguard(128))
 
+            if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
             if gt(calldatasize(), 3)
             {
                 let selector := shift_right_224_unsigned(calldataload(0))
@@ -1034,13 +991,6 @@ object \"D_72\" {
 
             revert_error_42b3090547df1d2001c96683413b8cf91c1b902ef5e3cb8d9f6f304cf7446f74()
 
-            function shift_right_224_unsigned(value) -> newValue {
-                newValue :=
-
-                shr(224, value)
-
-            }
-
             function allocate_unbounded() -> memPtr {
                 memPtr := mload(64)
             }
@@ -1049,13 +999,8 @@ object \"D_72\" {
                 revert(0, 0)
             }
 
-            function revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b() {
-                revert(0, 0)
-            }
-
-            function abi_decode_tuple_(headStart, dataEnd)   {
-                if slt(sub(dataEnd, headStart), 0) { revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b() }
-
+            function shift_right_224_unsigned(value) -> newValue {
+                newValue := shr(224, value)
             }
 
             function cleanup_t_int256(value) -> cleaned {
@@ -1075,8 +1020,6 @@ object \"D_72\" {
 
             function external_fun_f_30() {
 
-                if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
-                abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  fun_f_30()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int256__to_t_int256__fromStack(memPos , ret_0)
@@ -1085,10 +1028,7 @@ object \"D_72\" {
             }
 
             function shift_right_unsigned_dynamic(bits, value) -> newValue {
-                newValue :=
-
-                shr(bits, value)
-
+                newValue := shr(bits, value)
             }
 
             function cleanup_from_storage_t_int256(value) -> cleaned {
@@ -1118,8 +1058,6 @@ object \"D_72\" {
 
             function external_fun_stateVar_10() {
 
-                if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
-                abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  getter_fun_stateVar_10()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int256__to_t_int256__fromStack(memPos , ret_0)
@@ -1129,8 +1067,6 @@ object \"D_72\" {
 
             function external_fun_f2_53() {
 
-                if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
-                abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  fun_f2_53()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int256__to_t_int256__fromStack(memPos , ret_0)
@@ -1168,8 +1104,6 @@ object \"D_72\" {
 
             function external_fun_constVar_5() {
 
-                if callvalue() { revert_error_ca66f745a3ce8ff40e2ccaf1ad45db7774001b90d25810abd9040049be7bf4bb() }
-                abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  getter_fun_constVar_5()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int256__to_t_int256__fromStack(memPos , ret_0)
@@ -1228,10 +1162,7 @@ object \"D_72\" {
             /// @src 1:91:181  \"contract D is C(3)...\"
 
             function shift_right_0_unsigned(value) -> newValue {
-                newValue :=
-
-                shr(0, value)
-
+                newValue := shr(0, value)
             }
 
             function extract_from_storage_value_offset_0_t_int256(slot_value) -> value {
@@ -1250,10 +1181,7 @@ object \"D_72\" {
             }
 
             function shift_left_0(value) -> newValue {
-                newValue :=
-
-                shl(0, value)
-
+                newValue := shl(0, value)
             }
 
             function update_byte_slice_32_shift_0(value, toInsert) -> result {
@@ -1330,10 +1258,11 @@ object \"D_72\" {
             }
 
             function shift_left_224(value) -> newValue {
-                newValue :=
+                newValue := shl(224, value)
+            }
 
-                shl(224, value)
-
+            function revert_error_dbdddcbe895c83990c08b3492a0e83918d802a52331272ac6fdb6a7c4aea3b1b() {
+                revert(0, 0)
             }
 
             function revert_error_c1322bf8034eace5e0b5c7295db60986aa89aae5e0ea0873e4689e076861a5db() {
@@ -1399,7 +1328,6 @@ object \"D_72\" {
                 if _12 {
 
                     let _13 := 32
-
                     if gt(_13, returndatasize()) {
                         _13 := returndatasize()
                     }
@@ -1494,12 +1422,11 @@ object \"D_72\" {
             {
                 /// @src 1:91:181  \"contract D is C(3)...\"
                 mstore(64, memoryguard(128))
+                if callvalue() { revert(0, 0) }
                 if gt(calldatasize(), 3)
                 {
                     switch shr(224, calldataload(0))
                     case 0x26121ff0 {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         /// @src 0:333:341  \"immutVar\"
                         let _1 := loadimmutable(\"8\")
                         /// @src 0:322:341  \"constVar + immutVar\"
@@ -1516,16 +1443,12 @@ object \"D_72\" {
                         return(memPos, 32)
                     }
                     case 0x793816ec {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let _2 := sload(0)
                         let memPos_1 := mload(64)
                         mstore(memPos_1, _2)
                         return(memPos_1, 32)
                     }
                     case 0x9942ec6f {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let _3 := sload(0)
                         if eq(_3, sub(shl(255, 1), 1))
                         {
@@ -1540,7 +1463,7 @@ object \"D_72\" {
                         /// @src 0:482:490  \"this.f()\"
                         mstore(_4, /** @src 1:91:181  \"contract D is C(3)...\" */ shl(228, 0x026121ff))
                         /// @src 0:482:490  \"this.f()\"
-                        let _5 := staticcall(gas(), /** @src 0:482:486  \"this\" */ address(), /** @src 0:482:490  \"this.f()\" */ _4, /** @src 1:91:181  \"contract D is C(3)...\" */ 4, /** @src 0:482:490  \"this.f()\" */ _4, 32)
+                        let _5 := staticcall(gas(), /** @src 0:482:486  \"this\" */ address(), /** @src 0:482:490  \"this.f()\" */ _4, 4, _4, 32)
                         if iszero(_5)
                         {
                             /// @src 1:91:181  \"contract D is C(3)...\"
@@ -1560,7 +1483,7 @@ object \"D_72\" {
                             if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _4))
                             {
                                 mstore(0, shl(224, 0x4e487b71))
-                                mstore(4, 0x41)
+                                mstore(/** @src 0:482:490  \"this.f()\" */ 4, /** @src 1:91:181  \"contract D is C(3)...\" */ 0x41)
                                 revert(0, 0x24)
                             }
                             mstore(64, newFreePtr)
@@ -1580,8 +1503,6 @@ object \"D_72\" {
                         return(memPos_2, /** @src 0:482:490  \"this.f()\" */ 32)
                     }
                     case /** @src 1:91:181  \"contract D is C(3)...\" */ 0xa00b982b {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let memPos_3 := mload(64)
                         mstore(memPos_3, /** @src 0:127:129  \"41\" */ 0x29)
                         /// @src 1:91:181  \"contract D is C(3)...\"

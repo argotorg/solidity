@@ -78,8 +78,18 @@ Json PlainAssemblyParser::parseAssembly(size_t _nestingLevel)
 
 		if (c_instructions.contains(currentToken().value) || currentToken().value == "PUSHSIZE")
 		{
-			expectNoMoreArguments();
-			codeJSON.push_back({{"name", currentToken().value}});
+			std::string_view name = currentToken().value;
+			if (name == "SWAPN" || name == "DUPN")
+			{
+				std::string_view const depth = expectArgument();
+				expectNoMoreArguments();
+				codeJSON.push_back({{"name", name}, {"value", depth}});
+			}
+			else
+			{
+				expectNoMoreArguments();
+				codeJSON.push_back({{"name", currentToken().value}});
+			}
 		}
 		else if (currentToken().value == "PUSH")
 		{

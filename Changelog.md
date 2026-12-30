@@ -1,12 +1,64 @@
-### 0.8.40 (unreleased)
+### 0.9.1 (unreleased)
+
+Important Bugfixes:
+* Assembler: Fix offsets of subassemblies and data being truncated in bytecode generated from Yul (including via IR) when nested subassemblies are referenced and the bytecode crosses a size that needs an extra byte to encode offsets.
+* Yul Optimizer: Fix `UnusedStoreEliminator` incorrectly removing `mstore` or `sstore` instructions when handling reassigned variables or variables declared inside a loop.
 
 Language Features:
+* Yul: `dupn` and `swapn` are reserved identifiers when compiling for the Amsterdam EVM version.
+
+Compiler Features:
+* Commandline Interface: Emit a deprecation warning for the `--gas` option.
+* Commandline Interface: Emit a deprecation warning for the `--machine` option.
+* Commandline Interface: Emit a deprecation warning for the `--yul-dialect` option.
+* Standard JSON Interface: Emit a deprecation warning for the `evm.gasEstimates` output.
+* Yul IR Code Generation: Check for `callvalue()` only once in the dispatcher if the contract has no payable functions in order to reduce the code size.
+* Yul IR Code Generation: Omit redundant ABI decoding for external functions without parameters in order to reduce the code size.
+* Yul Optimizer: Improve performance of `UnusedPruner` by keeping the reference counts between its rounds instead of recounting them.
+* Yul Optimizer: Shorten the default step sequence of the experimental SSA CFG pipeline, which reduces gas usage and compilation time.
+
+Bugfixes:
+* Yul IR Code Generation: Fix missing dirty bits cleanup for unchecked signed integer division.
+* Yul IR Code Generation: Clear dirty upper bits in storage array indices to prevent accessing the wrong element or reverting on a valid index.
+
+Build System:
+* Update minimum version requirement of CMake to 3.28.
+* Update minimum version requirements of GCC and Clang to 13.4 and 19.1.7, respectively.
+
+
+### 0.9.0 (2026-12-08)
+
+Breaking Changes:
+* Code Generator: Remove ABIEncoderV1.
+* EVM: Drop support for EVM versions `homestead`, `tangerineWhistle`, `spuriousDragon` and `byzantium`.
+* SMTChecker: Drop `pragma experimental SMTChecker;`. SMTChecker can be enabled by setting model checker engine to `chc`.
+* SMTChecker: Drop support for cvc5 as the backend SMT solver.
+* SMTChecker: Remove BMC engine.
+* Type Checker: Disallow comparison of internal function pointers.
+* Type System: Disallow virtual modifiers.
+
+AST Changes:
+* AST: Remove `isConstant` field from `ExpressionAnnotation`.
+* AST: Remove the `virtual`, `overrides`, and `baseModifiers` fields from `ModifierDefinition` nodes.
+* AST: Rename the `isPure` field of expression nodes in the AST JSON output to `isRuntimeConstant`.
+
+Language Features:
+* ABIEncoder: Remove support for the experimental pragma `ABIEncoderV2`. This pragma was redundant.
 
 Compiler Features:
 * Commandline Interface: Remove the experimental `--ethdebug-resources` and `--ethdebug-compilation` outputs from assembler mode.
+* Evmasm Optimizer: Compute constants that are masks of contiguous ones by shifting `not(0)` for the experimental SSA CFG pipeline.
 * Standard JSON Interface: Remove the experimental `ethdebug.resources` and `ethdebug.compilation` outputs for Yul input.
+* Standard JSON Interface: Report an error when the experimental `viaSSACFG` setting is used with `optimizer.details.yulDetails.stackAllocation` disabled.
+* Yul Optimizer: Do not specialize large functions for the experimental SSA CFG pipeline.
+* Yul Optimizer: Use a separate default step sequence for the experimental SSA CFG pipeline when no sequence is given.
 
 Bugfixes:
+* AST Import: Fix source location fields that are not decimal integers being silently truncated or causing an uncaught exception instead of being rejected.
+* Disassembler: Fix opcodes not available in the selected EVM version being printed as instructions in the `opcodes` output instead of as raw bytes.
+* Type Checker: Disallow internal function types in calldata, including nested in structs and arrays, which previously led to a segmentation fault or an internal compiler error.
+* Type Checker: Fix ICE caused by types too large for their data location being accepted when nested in a mapping value, a dynamically-sized array, or as the base type of an array of structs.
+* Type Checker: Memory and calldata structs whose total size is too large for their data location fail compilation with an error.
 
 
 ### 0.8.39 (2026-11-19)

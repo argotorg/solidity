@@ -1,0 +1,11 @@
+{
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Assembly import error: Instruction 'DUPN' is only available starting from the \"amsterdam\" EVM version.",
+            "message": "Assembly import error: Instruction 'DUPN' is only available starting from the \"amsterdam\" EVM version.",
+            "severity": "error",
+            "type": "Exception"
+        }
+    ]
+}

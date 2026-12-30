@@ -49,9 +49,13 @@ enum class Instruction: uint8_t;
 namespace solidity::yul
 {
 struct Identifier;
+struct BuiltinContext;
+struct BuiltinFunctionForEVM;
 
 ///
-/// Assembly class that abstracts both the libevmasm assembly and the new Yul assembly.
+/// Interface for emitting EVM assembly: instructions, labels, jumps, sub-assemblies and data
+/// - EthAssemblyAdapter writes into an evmasm::Assembly
+/// - NoOutputAssembly tracks the stack height, for compilation dry-runs
 ///
 class AbstractAssembly
 {
@@ -72,6 +76,12 @@ public:
 	virtual void setStackHeight(int height) = 0;
 	/// Append an EVM instruction.
 	virtual void appendInstruction(evmasm::Instruction _instruction) = 0;
+	/// Append an operation swapping the top of the stack with the value at @a _depth.
+	/// Chooses between SWAP1-16 and SWAPN with an immediate argument, depending on the depth.
+	virtual void appendSwap(size_t _depth) = 0;
+	/// Append an operation duplicating the value at stack depth @a _depth to the top of the stack.
+	/// Chooses between DUP1-16 and DUPN with an immediate argument, depending on the depth.
+	virtual void appendDup(size_t _depth) = 0;
 	/// Append a constant.
 	virtual void appendConstant(u256 const& _constant) = 0;
 	/// Append a label.
@@ -88,6 +98,15 @@ public:
 
 	/// Append raw bytes that stay untouched by the optimizer.
 	virtual void appendVerbatim(bytes _data, size_t _arguments, size_t _returnVariables) = 0;
+
+	/// Append a call to the builtin @a _builtin. Expects all non-literal arguments of @a _call
+	/// to be on stack in reverse order (i.e. right-most argument pushed first).
+	/// Expects the caller to set the source location.
+	virtual void appendBuiltinCall(
+		BuiltinFunctionForEVM const& _builtin,
+		FunctionCall const& _call,
+		BuiltinContext& _context
+	) = 0;
 
 	/// Append a jump instruction.
 	/// @param _stackDiffAfter the stack adjustment after this instruction.

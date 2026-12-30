@@ -38,26 +38,16 @@ CompilabilityChecker::CompilabilityChecker(
 	yulAssert(_object.hasCode());
 	if (auto const* evmDialect = dynamic_cast<EVMDialect const*>(_object.dialect()))
 	{
-		NoOutputEVMDialect noOutputDialect(*evmDialect);
+		yul::AsmAnalysisInfo analysisInfo = yul::AsmAnalyzer::analyzeStrictAssertCorrect(_object);
 
-		yul::AsmAnalysisInfo analysisInfo = yul::AsmAnalyzer::analyzeStrictAssertCorrect(
-			noOutputDialect,
-			_object.code()->root(),
-			_object.summarizeStructure()
-		);
-
+		// NoOutputAssembly does not generate the code of builtins, so they need no context.
 		BuiltinContext builtinContext;
-		builtinContext.currentObject = &_object;
-		if (!_object.name.empty())
-			builtinContext.subIDs[_object.name] = {1};
-		for (auto const& subNode: _object.subObjects)
-			builtinContext.subIDs[subNode->name] = {1};
 		NoOutputAssembly assembly{evmDialect->evmVersion()};
 		CodeTransform transform(
 			assembly,
 			analysisInfo,
 			_object.code()->root(),
-			noOutputDialect,
+			*evmDialect,
 			builtinContext,
 			_optimizeStackAllocation
 		);

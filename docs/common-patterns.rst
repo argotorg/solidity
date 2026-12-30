@@ -2,7 +2,7 @@
 Common Patterns
 ###############
 
-.. index:: withdrawal
+.^. index:: withdrawal
 
 .. _withdrawal_pattern:
 
@@ -28,7 +28,7 @@ you receive the funds of the person who is now the richest.
 .. code-block:: solidity
 
     // SPDX-License-Identifier: GPL-3.0
-    pragma solidity ^0.8.4;
+    pragma solidity >=0.8.4 <0.10.0;
 
     contract WithdrawalContract {
         address public richest;
@@ -57,7 +57,7 @@ you receive the funds of the person who is now the richest.
             // Remember to zero the pending refund before
             // sending to prevent reentrancy attacks
             pendingWithdrawals[msg.sender] = 0;
-            (bool success, ) = payable(msg.sender).call{value: amount}("");
+            (bool success, ) = msg.sender.call{value: amount}("");
             require(success);
         }
     }
@@ -67,7 +67,7 @@ This is as opposed to the more intuitive sending pattern:
 .. code-block:: solidity
 
     // SPDX-License-Identifier: GPL-3.0
-    pragma solidity ^0.8.4;
+    pragma solidity >=0.8.4 <0.10.0;
 
     contract SendContract {
         address payable public richest;
@@ -135,7 +135,7 @@ restrictions highly readable.
     :force:
 
     // SPDX-License-Identifier: GPL-3.0
-    pragma solidity ^0.8.4;
+    pragma solidity >=0.8.4 <0.10.0;
 
     contract AccessRestriction {
         // These will be assigned at the construction
@@ -213,7 +213,7 @@ restrictions highly readable.
 
             _;
             if (msg.value > amount) {
-                (bool success, ) = payable(msg.sender).call{value: msg.value - amount}("");
+                (bool success, ) = msg.sender.call{value: msg.value - amount}("");
                 require(success);
             }
         }
@@ -301,7 +301,7 @@ function finishes.
     :force:
 
     // SPDX-License-Identifier: GPL-3.0
-    pragma solidity ^0.8.4;
+    pragma solidity >=0.8.4 <0.10.0;
 
     contract StateMachine {
         enum Stages {

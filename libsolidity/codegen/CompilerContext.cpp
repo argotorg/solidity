@@ -356,7 +356,7 @@ CompilerContext& CompilerContext::appendRevert(std::string const& _message)
 
 CompilerContext& CompilerContext::appendConditionalRevert(bool _forwardReturnData, std::string const& _message)
 {
-	if (_forwardReturnData && m_evmVersion.supportsReturndata())
+	if (_forwardReturnData)
 		appendInlineAssembly(R"({
 			if condition {
 				returndatacopy(0, 0, returndatasize())
@@ -425,10 +425,10 @@ void CompilerContext::appendInlineAssembly(
 				util::errinfo_comment(util::stackTooDeepString)
 			);
 		if (_context == yul::IdentifierContext::RValue)
-			_assembly.appendInstruction(dupInstruction(static_cast<unsigned>(stackDiff)));
+			_assembly.appendDup(static_cast<unsigned>(stackDiff));
 		else
 		{
-			_assembly.appendInstruction(swapInstruction(static_cast<unsigned>(stackDiff)));
+			_assembly.appendSwap(static_cast<unsigned>(stackDiff));
 			_assembly.appendInstruction(Instruction::POP);
 		}
 	};
@@ -542,12 +542,14 @@ void CompilerContext::optimizeYul(yul::Object& _object, OptimiserSettings const&
 
 	bool const isCreation = runtimeContext() != nullptr;
 	yul::GasMeter meter(*evmDialect, isCreation, _optimiserSettings.expectedExecutionsPerDeployment);
+	// The legacy pipeline shares its default sequence with the IR pipeline
+	OptimiserSettings::YulOptimiserSequence::Pipeline constexpr pipeline = OptimiserSettings::YulOptimiserSequence::Pipeline::IR;
 	yul::OptimiserSuite::run(
 		&meter,
 		_object,
 		_optimiserSettings.optimizeStackAllocation,
-		_optimiserSettings.yulOptimiserSteps,
-		_optimiserSettings.yulOptimiserCleanupSteps,
+		_optimiserSettings.yulOptimiserSequence.steps(pipeline),
+		_optimiserSettings.yulOptimiserSequence.cleanupSteps(pipeline),
 		isCreation? std::nullopt : std::make_optional(_optimiserSettings.expectedExecutionsPerDeployment),
 		_externalIdentifiers
 	);

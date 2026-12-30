@@ -29,6 +29,8 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <limits>
+
 
 namespace solidity::util::test
 {
@@ -353,6 +355,32 @@ BOOST_AUTO_TEST_CASE(test_to_unsigned_int)
 
 	// out of range
 	BOOST_CHECK(!toUnsignedInt("4294967296"));
+}
+
+BOOST_AUTO_TEST_CASE(test_to_signed_int)
+{
+	BOOST_CHECK(toSignedInt("0") == 0);
+	BOOST_CHECK(toSignedInt("42") == 42);
+	BOOST_CHECK(toSignedInt("-1") == -1);
+	BOOST_CHECK(toSignedInt("2147483647") == std::numeric_limits<int>::max());
+	BOOST_CHECK(toSignedInt("-2147483648") == std::numeric_limits<int>::min());
+
+	// the whole string has to be consumed
+	BOOST_CHECK(!toSignedInt("0x10"));
+	BOOST_CHECK(!toSignedInt("-0x10"));
+	BOOST_CHECK(!toSignedInt("1e2"));
+	BOOST_CHECK(!toSignedInt("1.5"));
+	BOOST_CHECK(!toSignedInt("42 "));
+	BOOST_CHECK(!toSignedInt(" 42"));
+	BOOST_CHECK(!toSignedInt("+42"));
+	BOOST_CHECK(!toSignedInt("- 1"));
+	BOOST_CHECK(!toSignedInt("-"));
+	BOOST_CHECK(!toSignedInt("abc"));
+	BOOST_CHECK(!toSignedInt(""));
+
+	// out of range
+	BOOST_CHECK(!toSignedInt("2147483648"));
+	BOOST_CHECK(!toSignedInt("-2147483649"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

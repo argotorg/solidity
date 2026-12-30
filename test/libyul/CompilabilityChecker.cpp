@@ -25,9 +25,17 @@
 #include <test/libyul/Common.h>
 
 #include <libyul/CompilabilityChecker.h>
+#include <libyul/Exceptions.h>
 #include <libyul/YulStack.h>
+#include <libyul/backends/evm/EthAssemblyAdapter.h>
+#include <libyul/backends/evm/NoOutputAssembly.h>
+
+#include <libevmasm/Assembly.h>
+#include <libevmasm/Instruction.h>
 
 #include <boost/test/unit_test.hpp>
+
+using namespace solidity::langutil;
 
 namespace solidity::yul::test
 {
@@ -334,6 +342,63 @@ BOOST_AUTO_TEST_CASE(also_in_outer_block_unused_arguments)
 			}
 	})");
 	BOOST_CHECK_EQUAL(out, ": 9 ");
+}
+
+BOOST_AUTO_TEST_CASE(builtins_with_special_code_generation)
+{
+	// Every builtin has to leave the stack exactly as the real code would. The code transform checks
+	// the stack height after each variable declaration. A builtin used as a statement with a wrong
+	// stack effect leaves a stray slot behind, which changes the result.
+	// The only variable out of reach is x: a and b are popped, x gets the first slot and r1, ..., r9 the
+	// next ones, while every other variable is popped once it is no longer used. In the last line,
+	// r1, ..., r9 are pushed before x is read, which puts x 19 slots deep, 3 more than DUP16 reaches.
+	std::string out = check(R"({
+		function f(a, b) -> x {
+			let r1 := 0
+			let r2 := 0
+			let r3 := 0
+			let r4 := 0
+			let r5 := 0
+			let r6 := 0
+			let r7 := 0
+			let r8 := 0
+			let r9 := 0
+			let r10 := 0
+			let r11 := 0
+			let r12 := 0
+			let r13 := 0
+			let r14 := 0
+			let r15 := 0
+			let r16 := 0
+			let r17 := 0
+			let r18 := 0
+			let s1 := datasize("object")
+			let s2 := dataoffset("object")
+			datacopy(s1, s2, s1)
+			let s3 := linkersymbol("lib.sol:L")
+			setimmutable(s2, "imm", s3)
+			let s4 := loadimmutable("imm")
+			let s5 := memoryguard(0x80)
+			let s6 := verbatim_1i_1o(hex"600202", s5)
+			x := add(add(add(add(add(add(add(add(add(x, r9), r8), r7), r6), r5), r4), r3), r2), r1)
+		}
+	})");
+	BOOST_CHECK_EQUAL(out, "f: 3 ");
+}
+
+BOOST_AUTO_TEST_CASE(dupn_swapn_rejected_by_append_instruction)
+{
+	// The stack effect of DUPN/SWAPN depends on the depth, so they must be appended
+	// via appendDup()/appendSwap(). Both assembly implementations reject them consistently.
+	NoOutputAssembly noOutputAssembly{EVMVersion::amsterdam()};
+	BOOST_CHECK_THROW(noOutputAssembly.appendInstruction(evmasm::Instruction::DUPN), YulAssertion);
+	BOOST_CHECK_THROW(noOutputAssembly.appendInstruction(evmasm::Instruction::SWAPN), YulAssertion);
+	BOOST_CHECK_EQUAL(noOutputAssembly.stackHeight(), 0);
+
+	evmasm::Assembly assembly{EVMVersion::amsterdam(), false, {}};
+	EthAssemblyAdapter adapter(assembly);
+	BOOST_CHECK_THROW(adapter.appendInstruction(evmasm::Instruction::DUPN), InternalCompilerError);
+	BOOST_CHECK_THROW(adapter.appendInstruction(evmasm::Instruction::SWAPN), InternalCompilerError);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

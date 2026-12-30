@@ -23,16 +23,13 @@
 
 #include <libevmasm/Instruction.h>
 
-#include <functional>
 #include <string>
 
 namespace solidity::evmasm
 {
 
-/// Iterate through EVM code and call a function on each instruction.
-void eachInstruction(bytes const& _mem, langutil::EVMVersion _evmVersion, std::function<void(Instruction, u256 const&)> const& _onInstruction);
-
 /// Convert from EVM code to simple EVM assembly language.
+/// Opcodes not available in @a _evmVersion are printed as raw bytes.
 std::string disassemble(bytes const& _mem, langutil::EVMVersion _evmVersion, std::string const& _delimiter = " ");
 
 }

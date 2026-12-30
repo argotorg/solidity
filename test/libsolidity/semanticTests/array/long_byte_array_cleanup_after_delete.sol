@@ -69,10 +69,10 @@ contract C {
 // checkSlots() -> 0, 0, 0, 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 0
 // canaryValue() -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 // fillArray()
-// gas irOptimized: 197286
+// gas irOptimized: 197257
 // gas legacy: 220574
 // gas legacyOptimized: 206839
-// gas ssaCFGOptimized: 197283
+// gas ssaCFGOptimized: 197254
 // canaryValue() -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 // deleteArray()
 // canaryValue() -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff

@@ -23,7 +23,6 @@
 
 #pragma once
 
-#include <libsolidity/formal/BMC.h>
 #include <libsolidity/formal/CHC.h>
 #include <libsolidity/formal/EncodingContext.h>
 #include <libsolidity/formal/ModelCheckerSettings.h>
@@ -57,9 +56,6 @@ public:
 		ReadCallback::Callback const& _smtCallback = ReadCallback::Callback()
 	);
 
-	// TODO This should be removed for 0.9.0.
-	static bool isPragmaPresent(std::vector<std::shared_ptr<SourceUnit>> const& _sources);
-
 	/// Generates error messages if the requested sources and contracts
 	/// do not exist.
 	void checkRequestedSourcesAndContracts(std::vector<std::shared_ptr<SourceUnit>> const& _sources);
@@ -84,19 +80,19 @@ private:
 	/// to this one when the analysis is done.
 	langutil::ErrorReporter& m_errorReporter;
 
-	/// Used by ModelChecker, SMTEncoder, BMC and CHC to avoid duplicates.
+	/// Used by ModelChecker, SMTEncoder and CHC to avoid duplicates.
 	/// This is local to ModelChecker, so needs to be appended
 	/// to m_errorReporter at the end of the analysis.
 	langutil::UniqueErrorReporter m_uniqueErrorReporter;
 
-	/// Used by SMTEncoder, BMC and CHC to accumulate unsupported
+	/// Used by SMTEncoder and CHC to accumulate unsupported
 	/// warnings and avoid duplicates.
 	/// This is local to ModelChecker, so needs to be appended
 	/// to m_errorReporter at the end of the analysis.
 	langutil::UniqueErrorReporter m_unsupportedErrorReporter;
 
 	langutil::ErrorList m_provedSafeLogs;
-	/// Used by SMTEncoder, BMC and CHC to accumulate info about proved targets.
+	/// Used by SMTEncoder and CHC to accumulate info about proved targets.
 	/// This is local to ModelChecker, so needs to be appended
 	/// to m_errorReporter at the end of the analysis.
 	langutil::ErrorReporter m_provedSafeReporter;
@@ -105,9 +101,6 @@ private:
 
 	/// Stores the context of the encoding.
 	smt::EncodingContext m_context;
-
-	/// Bounded Model Checker engine.
-	BMC m_bmc;
 
 	/// Constrained Horn Clauses engine.
 	CHC m_chc;

@@ -122,7 +122,7 @@ void ExpressionCompiler::appendConstStateVariableAccessor(VariableDeclaration co
 	acceptAndConvert(*_varDecl.value(), *_varDecl.annotation().type);
 
 	// append return
-	m_context << dupInstruction(_varDecl.annotation().type->sizeOnStack() + 1);
+	m_context << AssemblyItem::dup(_varDecl.annotation().type->sizeOnStack() + 1);
 	m_context.appendJump(evmasm::AssemblyItem::JumpType::OutOfFunction);
 }
 
@@ -227,9 +227,9 @@ void ExpressionCompiler::appendStateVariableAccessor(VariableDeclaration const& 
 		m_context << Instruction::SWAP2 << Instruction::POP << Instruction::SWAP1;
 	else if (paramTypes.size() >= 2)
 	{
-		m_context << swapInstruction(static_cast<unsigned>(paramTypes.size()));
+		m_context << AssemblyItem::swap(static_cast<unsigned>(paramTypes.size()));
 		m_context << Instruction::POP;
-		m_context << swapInstruction(static_cast<unsigned>(paramTypes.size()));
+		m_context << AssemblyItem::swap(static_cast<unsigned>(paramTypes.size()));
 		utils().popStackSlots(paramTypes.size() - 1);
 	}
 	unsigned retSizeOnStack = 0;
@@ -281,7 +281,7 @@ void ExpressionCompiler::appendStateVariableAccessor(VariableDeclaration const& 
 			errinfo_sourceLocation(_varDecl.location()) <<
 			util::errinfo_comment(util::stackTooDeepString)
 		);
-	m_context << dupInstruction(retSizeOnStack + 1);
+	m_context << AssemblyItem::dup(retSizeOnStack + 1);
 	m_context.appendJump(evmasm::AssemblyItem::JumpType::OutOfFunction);
 }
 
@@ -365,7 +365,7 @@ bool ExpressionCompiler::visit(Assignment const& _assignment)
 				);
 			// value [lvalue_ref] updated_value
 			for (unsigned i = 0; i < itemSize; ++i)
-				m_context << swapInstruction(itemSize + lvalueSize) << Instruction::POP;
+				m_context << AssemblyItem::swap(itemSize + lvalueSize) << Instruction::POP;
 		}
 		m_currentLValue->storeValue(*_assignment.annotation().type, _assignment.location());
 	}
@@ -489,7 +489,7 @@ bool ExpressionCompiler::visit(UnaryOperation const& _unaryOperation)
 			m_context << Instruction::DUP1;
 			if (m_currentLValue->sizeOnStack() > 0)
 				for (unsigned i = 1 + m_currentLValue->sizeOnStack(); i > 0; --i)
-					m_context << swapInstruction(i);
+					m_context << AssemblyItem::swap(i);
 		}
 		if (_unaryOperation.getOperator() == Token::Inc)
 		{
@@ -514,7 +514,7 @@ bool ExpressionCompiler::visit(UnaryOperation const& _unaryOperation)
 		// Stack for prefix: [ref...] (*ref)+-1
 		// Stack for postfix: *ref [ref...] (*ref)+-1
 		for (unsigned i = m_currentLValue->sizeOnStack(); i > 0; --i)
-			m_context << swapInstruction(i);
+			m_context << AssemblyItem::swap(i);
 		m_currentLValue->storeValue(
 			*_unaryOperation.annotation().type, _unaryOperation.location(),
 			!_unaryOperation.isPrefixOperation());
@@ -770,7 +770,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 
 			if (function.saltSet())
 			{
-				m_context << dupInstruction(2 + (function.valueSet() ? 1 : 0));
+				m_context << AssemblyItem::dup(2 + (function.valueSet() ? 1 : 0));
 				m_context << Instruction::SWAP1;
 			}
 
@@ -779,7 +779,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 
 			// now: [salt], [value], [salt], size, offset
 			if (function.valueSet())
-				m_context << dupInstruction(3 + (function.saltSet() ? 1 : 0));
+				m_context << AssemblyItem::dup(3 + (function.saltSet() ? 1 : 0));
 			else
 				m_context << u256(0);
 
@@ -792,9 +792,9 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 			// now: [salt], [value], address
 
 			if (function.valueSet())
-				m_context << swapInstruction(1) << Instruction::POP;
+				m_context << AssemblyItem::swap(1) << Instruction::POP;
 			if (function.saltSet())
-				m_context << swapInstruction(1) << Instruction::POP;
+				m_context << AssemblyItem::swap(1) << Instruction::POP;
 
 			// Check if zero (reverted)
 			m_context << Instruction::DUP1 << Instruction::ISZERO;
@@ -820,7 +820,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 			// Its values of gasSet and valueSet is equal to the original function's though.
 			unsigned stackDepth = (function.gasSet() ? 1u : 0u) + (function.valueSet() ? 1u : 0u);
 			if (stackDepth > 0)
-				m_context << swapInstruction(stackDepth);
+				m_context << AssemblyItem::swap(stackDepth);
 			if (function.gasSet())
 				m_context << Instruction::POP;
 			break;
@@ -886,7 +886,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 				solAssert(function.parameterTypes().size() == 1, "");
 				if (m_context.revertStrings() == RevertStrings::Strip)
 				{
-					if (!*arguments.front()->annotation().isPure)
+					if (!*arguments.front()->annotation().isRuntimeConstant)
 					{
 						arguments.front()->accept(*this);
 						utils().popStackElement(*arguments.front()->annotation().type);
@@ -1126,7 +1126,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 			};
 			m_context << contractAddresses.at(function.kind());
 			for (unsigned i = function.sizeOnStack(); i > 0; --i)
-				m_context << swapInstruction(i);
+				m_context << AssemblyItem::swap(i);
 			solAssert(!_functionCall.annotation().tryCall, "");
 			appendExternalFunctionCall(function, arguments, false);
 			break;
@@ -1361,7 +1361,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 
 				if (m_context.revertStrings() == RevertStrings::Strip)
 				{
-					if (!*arguments.at(1)->annotation().isPure)
+					if (!*arguments.at(1)->annotation().isRuntimeConstant)
 					{
 						arguments.at(1)->accept(*this);
 						utils().popStackElement(*arguments.at(1)->annotation().type);
@@ -1754,7 +1754,7 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 	}
 	// Another special case for `this.f.selector` and for ``C.f.selector`` which do not need the address.
 	// There are other uses of `.selector` which do need the address, but we want these
-	// specific uses to be pure expressions.
+	// specific uses to be runtime constants.
 	if (
 		auto const* functionType = dynamic_cast<FunctionType const*>(_memberAccess.expression().annotation().type);
 		functionType && member == "selector"
@@ -2095,7 +2095,7 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 				{
 					solAssert(memberType->calldataEncodedSize() > 0, "");
 					solAssert(memberType->storageBytes() <= 32, "");
-					if (memberType->storageBytes() < 32 && m_context.useABICoderV2())
+					if (memberType->storageBytes() < 32)
 					{
 						m_context << u256(32);
 						CompilerUtils(m_context).abiDecodeV2({memberType}, false);
@@ -2505,15 +2505,8 @@ void ExpressionCompiler::appendCompareOperatorCode(Token _operator, Type const& 
 		}
 		else
 		{
+			solAssert(!functionType, "Comparison of internal function pointers.");
 			solAssert(_type.sizeOnStack() == 1, "Comparison of multi-slot types.");
-			if (functionType && functionType->kind() == FunctionType::Kind::Internal)
-			{
-				// We have to remove the upper bits (construction time value) because they might
-				// be "unknown" in one of the operands and not in the other.
-				m_context << ((u256(1) << 32) - 1) << Instruction::AND;
-				m_context << Instruction::SWAP1;
-				m_context << ((u256(1) << 32) - 1) << Instruction::AND;
-			}
 			m_context << Instruction::EQ;
 		}
 		if (_operator == Token::NotEqual)
@@ -2674,42 +2667,10 @@ void ExpressionCompiler::appendShiftOperatorCode(Token _operator, Type const& _v
 	switch (_operator)
 	{
 	case Token::SHL:
-		if (m_context.evmVersion().hasBitwiseShifting())
-			m_context << Instruction::SHL;
-		else
-			m_context << u256(2) << Instruction::EXP << Instruction::MUL;
+		m_context << Instruction::SHL;
 		break;
 	case Token::SAR:
-		if (m_context.evmVersion().hasBitwiseShifting())
-			m_context << (c_valueSigned ? Instruction::SAR : Instruction::SHR);
-		else
-		{
-			if (c_valueSigned)
-				// In the following assembly snippet, xor_mask will be zero, if value_to_shift is positive.
-				// Therefore xor'ing with xor_mask is the identity and the computation reduces to
-				// div(value_to_shift, exp(2, shift_amount)), which is correct, since for positive values
-				// arithmetic right shift is dividing by a power of two (which, as a bitwise operation, results
-				// in discarding bits on the right and filling with zeros from the left).
-				// For negative values arithmetic right shift, viewed as a bitwise operation, discards bits to the
-				// right and fills in ones from the left. This is achieved as follows:
-				// If value_to_shift is negative, then xor_mask will have all bits set, so xor'ing with xor_mask
-				// will flip all bits. First all bits in value_to_shift are flipped. As for the positive case,
-				// dividing by a power of two using integer arithmetic results in discarding bits to the right
-				// and filling with zeros from the left. Flipping all bits in the result again, turns all zeros
-				// on the left to ones and restores the non-discarded, shifted bits to their original value (they
-				// have now been flipped twice). In summary we now have discarded bits to the right and filled with
-				// ones from the left, i.e. we have performed an arithmetic right shift.
-				m_context.appendInlineAssembly(R"({
-					let xor_mask := sub(0, slt(value_to_shift, 0))
-					value_to_shift := xor(div(xor(value_to_shift, xor_mask), exp(2, shift_amount)), xor_mask)
-				})", {"value_to_shift", "shift_amount"});
-			else
-				m_context.appendInlineAssembly(R"({
-					value_to_shift := div(value_to_shift, exp(2, shift_amount))
-				})", {"value_to_shift", "shift_amount"});
-			m_context << Instruction::POP;
-
-		}
+		m_context << (c_valueSigned ? Instruction::SAR : Instruction::SHR);
 		break;
 	case Token::SHR:
 	default:
@@ -2763,13 +2724,11 @@ void ExpressionCompiler::appendExternalFunctionCall(
 
 	auto funKind = _functionType.kind();
 
-	solAssert(funKind != FunctionType::Kind::BareStaticCall || m_context.evmVersion().hasStaticCall(), "");
-
 	solAssert(funKind != FunctionType::Kind::BareCallCode, "Callcode has been removed.");
 
 	bool returnSuccessConditionAndReturndata = funKind == FunctionType::Kind::BareCall || funKind == FunctionType::Kind::BareDelegateCall || funKind == FunctionType::Kind::BareStaticCall;
 	bool isDelegateCall = funKind == FunctionType::Kind::BareDelegateCall || funKind == FunctionType::Kind::DelegateCall;
-	bool useStaticCall = funKind == FunctionType::Kind::BareStaticCall || (_functionType.stateMutability() <= StateMutability::View && m_context.evmVersion().hasStaticCall());
+	bool useStaticCall = funKind == FunctionType::Kind::BareStaticCall || _functionType.stateMutability() <= StateMutability::View;
 
 	if (_tryCall)
 	{
@@ -2777,8 +2736,7 @@ void ExpressionCompiler::appendExternalFunctionCall(
 		solAssert(!_functionType.isBareCall(), "");
 	}
 
-	ReturnInfo const returnInfo{m_context.evmVersion(), _functionType};
-	bool const haveReturndatacopy = m_context.evmVersion().supportsReturndata();
+	ReturnInfo const returnInfo{_functionType};
 	unsigned const retSize = returnInfo.estimatedReturnSize;
 	bool const dynamicReturnSize = returnInfo.dynamicReturnSize;
 	TypePointers const& returnTypes = returnInfo.returnTypes;
@@ -2810,26 +2768,11 @@ void ExpressionCompiler::appendExternalFunctionCall(
 		utils().storeFreeMemoryPointer();
 	}
 
-	if (!m_context.evmVersion().canOverchargeGasForCall())
-	{
-		// Touch the end of the output area so that we do not pay for memory resize during the call
-		// (which we would have to subtract from the gas left)
-		// We could also just use MLOAD; POP right before the gas calculation, but the optimizer
-		// would remove that, so we use MSTORE here.
-		if (!_functionType.gasSet() && retSize > 0)
-		{
-			m_context << u256(0);
-			utils().fetchFreeMemoryPointer();
-			// This touches too much, but that way we save some rounding arithmetic
-			m_context << u256(retSize) << Instruction::ADD << Instruction::MSTORE;
-		}
-	}
-
 	// Copy function identifier to memory.
 	utils().fetchFreeMemoryPointer();
 	if (!_functionType.isBareCall())
 	{
-		m_context << dupInstruction(2 + gasValueSize + CompilerUtils::sizeOnStack(argumentTypes));
+		m_context << AssemblyItem::dup(2 + gasValueSize + CompilerUtils::sizeOnStack(argumentTypes));
 		utils().storeInMemoryDynamic(IntegerType(8 * CompilerUtils::dataStartOffset), false);
 	}
 
@@ -2884,12 +2827,11 @@ void ExpressionCompiler::appendExternalFunctionCall(
 	else if (useStaticCall)
 		solAssert(!_functionType.valueSet(), "Value set for staticcall");
 	else if (_functionType.valueSet())
-		m_context << dupInstruction(m_context.baseToCurrentStackOffset(valueStackPos));
+		m_context << AssemblyItem::dup(m_context.baseToCurrentStackOffset(valueStackPos));
 	else
 		m_context << u256(0);
-	m_context << dupInstruction(m_context.baseToCurrentStackOffset(contractStackPos));
+	m_context << AssemblyItem::dup(m_context.baseToCurrentStackOffset(contractStackPos));
 
-	bool existenceChecked = false;
 	// Check the target contract exists (has code) for non-low-level calls.
 	if (funKind == FunctionType::Kind::External || funKind == FunctionType::Kind::DelegateCall)
 	{
@@ -2900,32 +2842,19 @@ void ExpressionCompiler::appendExternalFunctionCall(
 		// code, the call will return empty data and the ABI decoder will revert.
 		if (
 			encodedHeadSize == 0 ||
-			!haveReturndatacopy ||
 			m_context.revertStrings() >= RevertStrings::Debug
 		)
 		{
 			m_context << Instruction::DUP1 << Instruction::EXTCODESIZE << Instruction::ISZERO;
 			m_context.appendConditionalRevert(false, "Target contract does not contain code");
-			existenceChecked = true;
 		}
 	}
 
 	if (_functionType.gasSet())
-		m_context << dupInstruction(m_context.baseToCurrentStackOffset(gasStackPos));
-	else if (m_context.evmVersion().canOverchargeGasForCall())
+		m_context << AssemblyItem::dup(m_context.baseToCurrentStackOffset(gasStackPos));
+	else
 		// Send all gas (requires tangerine whistle EVM)
 		m_context << Instruction::GAS;
-	else
-	{
-		// send all gas except the amount needed to execute "SUB" and "CALL"
-		// @todo this retains too much gas for now, needs to be fine-tuned.
-		u256 gasNeededByCaller = evmasm::GasCosts::callGas(m_context.evmVersion()) + 10;
-		if (_functionType.valueSet())
-			gasNeededByCaller += evmasm::GasCosts::callValueTransferGas;
-		if (!existenceChecked)
-			gasNeededByCaller += evmasm::GasCosts::callNewAccountGas; // we never know
-		m_context << gasNeededByCaller << Instruction::GAS << Instruction::SUB;
-	}
 	// Order is important here, STATICCALL might overlap with DELEGATECALL.
 	if (isDelegateCall)
 		m_context << Instruction::DELEGATECALL;
@@ -2949,7 +2878,7 @@ void ExpressionCompiler::appendExternalFunctionCall(
 		m_context.appendConditionalRevert(true);
 	}
 	else
-		m_context << swapInstruction(remainsSize);
+		m_context << AssemblyItem::swap(remainsSize);
 	utils().popStackSlots(remainsSize);
 
 	// Only success flag is remaining on stack.
@@ -2989,36 +2918,21 @@ void ExpressionCompiler::appendExternalFunctionCall(
 	{
 		utils().fetchFreeMemoryPointer();
 		// Stack: return_data_start
-
-		// The old decoder did not allocate any memory (i.e. did not touch the free
-		// memory pointer), but kept references to the return data for
-		// (statically-sized) arrays
-		bool needToUpdateFreeMemoryPtr = false;
-		if (dynamicReturnSize || m_context.useABICoderV2())
-			needToUpdateFreeMemoryPtr = true;
-		else
-			for (auto const& retType: returnTypes)
-				if (dynamic_cast<ReferenceType const*>(retType))
-					needToUpdateFreeMemoryPtr = true;
-
-		// Stack: return_data_start
 		if (dynamicReturnSize)
 		{
-			solAssert(haveReturndatacopy, "");
 			m_context.appendInlineAssembly("{ returndatacopy(return_data_start, 0, returndatasize()) }", {"return_data_start"});
 		}
 		else
 			solAssert(retSize > 0, "");
-		// Always use the actual return length, and not our calculated expected length, if returndatacopy is supported.
+		// Always use the actual return length, and not our calculated expected length.
 		// This ensures it can catch badly formatted input from external calls.
-		m_context << (haveReturndatacopy ? evmasm::AssemblyItem(Instruction::RETURNDATASIZE) : u256(retSize));
+		m_context << evmasm::AssemblyItem(Instruction::RETURNDATASIZE);
 		// Stack: return_data_start return_data_size
-		if (needToUpdateFreeMemoryPtr)
-			m_context.appendInlineAssembly(R"({
-				// round size to the next multiple of 32
-				let newMem := add(start, and(add(size, 0x1f), not(0x1f)))
-				mstore(0x40, newMem)
-			})", {"start", "size"});
+		m_context.appendInlineAssembly(R"({
+			// round size to the next multiple of 32
+			let newMem := add(start, and(add(size, 0x1f), not(0x1f)))
+			mstore(0x40, newMem)
+		})", {"start", "size"});
 
 		utils().abiDecode(returnTypes, true);
 	}

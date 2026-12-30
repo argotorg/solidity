@@ -22,6 +22,7 @@
 #include <libyul/backends/evm/EthAssemblyAdapter.h>
 
 #include <libyul/backends/evm/AbstractAssembly.h>
+#include <libyul/backends/evm/EVMBuiltins.h>
 #include <libyul/Exceptions.h>
 
 #include <libevmasm/Assembly.h>
@@ -63,6 +64,16 @@ void EthAssemblyAdapter::appendInstruction(evmasm::Instruction _instruction)
 	m_assembly.append(_instruction);
 }
 
+void EthAssemblyAdapter::appendSwap(size_t _depth)
+{
+	m_assembly.append(evmasm::AssemblyItem::swap(_depth));
+}
+
+void EthAssemblyAdapter::appendDup(size_t _depth)
+{
+	m_assembly.append(evmasm::AssemblyItem::dup(_depth));
+}
+
 void EthAssemblyAdapter::appendConstant(u256 const& _constant)
 {
 	m_assembly.append(_constant);
@@ -96,6 +107,16 @@ void EthAssemblyAdapter::appendLinkerSymbol(std::string const& _linkerSymbol)
 void EthAssemblyAdapter::appendVerbatim(bytes _data, size_t _arguments, size_t _returnVariables)
 {
 	m_assembly.appendVerbatim(std::move(_data), _arguments, _returnVariables);
+}
+
+void EthAssemblyAdapter::appendBuiltinCall(
+	BuiltinFunctionForEVM const& _builtin,
+	FunctionCall const& _call,
+	BuiltinContext& _context
+)
+{
+	yulAssert(_builtin.generateCode);
+	_builtin.generateCode(_call, *this, _context);
 }
 
 void EthAssemblyAdapter::appendJump(int _stackDiffAfter, JumpType _jumpType)

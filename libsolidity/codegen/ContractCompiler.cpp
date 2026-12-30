@@ -128,7 +128,6 @@ void ContractCompiler::initializeContext(
 	std::map<ContractDefinition const*, std::shared_ptr<Compiler const>> const& _otherCompilers
 )
 {
-	m_context.setUseABICoderV2(*_contract.sourceUnit().annotation().useABICoderV2);
 	m_context.setOtherCompilers(_otherCompilers);
 	m_context.setMostDerivedContract(_contract);
 	if (m_runtimeCompiler)
@@ -365,7 +364,7 @@ void ContractCompiler::appendInternalSelector(
 	{
 		size_t pivotIndex = _ids.size() / 2;
 		FixedHash<4> pivot{_ids.at(pivotIndex)};
-		m_context << dupInstruction(1) << u256(FixedHash<4>::Arith(pivot)) << Instruction::GT;
+		m_context << AssemblyItem::dup(1) << u256(FixedHash<4>::Arith(pivot)) << Instruction::GT;
 		evmasm::AssemblyItem lessTag{m_context.appendConditionalJump()};
 		// Here, we have funid >= pivot
 		std::vector<FixedHash<4>> larger{_ids.begin() + static_cast<ptrdiff_t>(pivotIndex), _ids.end()};
@@ -379,33 +378,11 @@ void ContractCompiler::appendInternalSelector(
 	{
 		for (auto const& id: _ids)
 		{
-			m_context << dupInstruction(1) << u256(FixedHash<4>::Arith(id)) << Instruction::EQ;
+			m_context << AssemblyItem::dup(1) << u256(FixedHash<4>::Arith(id)) << Instruction::EQ;
 			m_context.appendConditionalJumpTo(_entryPoints.at(id));
 		}
 		m_context.appendJumpTo(_notFoundTag);
 	}
-}
-
-namespace
-{
-
-// Helper function to check if any function is payable
-bool hasPayableFunctions(ContractDefinition const& _contract)
-{
-	if (_contract.receiveFunction())
-		return true;
-
-	FunctionDefinition const* fallback = _contract.fallbackFunction();
-	if (fallback && fallback->isPayable())
-		return true;
-
-	for (auto const& it: _contract.interfaceFunctions())
-		if (it.second->isPayable())
-			return true;
-
-	return false;
-}
-
 }
 
 void ContractCompiler::appendFunctionSelector(ContractDefinition const& _contract)
@@ -518,7 +495,7 @@ void ContractCompiler::appendFunctionSelector(ContractDefinition const& _contrac
 		{
 			// If the function is not a view function and is called without DELEGATECALL,
 			// we revert.
-			m_context << dupInstruction(2);
+			m_context << AssemblyItem::dup(2);
 			m_context.appendConditionalRevert(false, "Non-view function of library called without DELEGATECALL");
 		}
 		m_context.setStackOffset(0);
@@ -686,7 +663,7 @@ bool ContractCompiler::visit(FunctionDefinition const& _function)
 		}
 		else
 		{
-			m_context << swapInstruction(static_cast<unsigned>(stackLayout.size()) - static_cast<unsigned>(stackLayout.back()) - 1u);
+			m_context << AssemblyItem::swap(static_cast<unsigned>(stackLayout.size()) - static_cast<unsigned>(stackLayout.back()) - 1u);
 			std::swap(stackLayout[static_cast<size_t>(stackLayout.back())], stackLayout.back());
 		}
 	for (size_t i = 0; i < stackLayout.size(); ++i)
@@ -848,7 +825,7 @@ bool ContractCompiler::visit(InlineAssembly const& _inlineAssembly)
 							errinfo_sourceLocation(_inlineAssembly.location()) <<
 							util::errinfo_comment(util::stackTooDeepString)
 						);
-					_assembly.appendInstruction(dupInstruction(stackDiff));
+					_assembly.appendDup(stackDiff);
 				}
 				else
 					solAssert(false, "");
@@ -922,7 +899,7 @@ bool ContractCompiler::visit(InlineAssembly const& _inlineAssembly)
 					errinfo_sourceLocation(_inlineAssembly.location()) <<
 					util::errinfo_comment(util::stackTooDeepString)
 				);
-			_assembly.appendInstruction(swapInstruction(stackDiff));
+			_assembly.appendSwap(stackDiff);
 			_assembly.appendInstruction(Instruction::POP);
 		}
 	};
@@ -1046,8 +1023,6 @@ void ContractCompiler::handleCatch(std::vector<ASTPointer<TryCatchClause>> const
 			*error->parameters()->parameters().front()->annotation().type == *TypeProvider::stringMemory(),
 			""
 		);
-		solAssert(m_context.evmVersion().supportsReturndata(), "");
-
 		// stack: <selector>
 		m_context << Instruction::DUP1 << util::selectorFromSignatureU32("Error(string)") << Instruction::EQ;
 		m_context << Instruction::ISZERO;
@@ -1078,8 +1053,6 @@ void ContractCompiler::handleCatch(std::vector<ASTPointer<TryCatchClause>> const
 			*panic->parameters()->parameters().front()->annotation().type == *TypeProvider::uint256(),
 			""
 		);
-		solAssert(m_context.evmVersion().supportsReturndata(), "");
-
 		// stack: <selector>
 		m_context << util::selectorFromSignatureU32("Panic(uint256)") << Instruction::EQ;
 		m_context << Instruction::ISZERO;
@@ -1105,7 +1078,6 @@ void ContractCompiler::handleCatch(std::vector<ASTPointer<TryCatchClause>> const
 	{
 		if (fallback->parameters())
 		{
-			solAssert(m_context.evmVersion().supportsReturndata(), "");
 			solAssert(
 				fallback->parameters()->parameters().size() == 1 &&
 				fallback->parameters()->parameters().front() &&
@@ -1120,14 +1092,10 @@ void ContractCompiler::handleCatch(std::vector<ASTPointer<TryCatchClause>> const
 	else
 	{
 		// re-throw
-		if (m_context.evmVersion().supportsReturndata())
-			m_context.appendInlineAssembly(R"({
-				returndatacopy(0, 0, returndatasize())
-				revert(0, returndatasize())
-			})");
-		else
-			// Since both returndata and revert are >=byzantium, this should be unreachable.
-			solAssert(false, "");
+		m_context.appendInlineAssembly(R"({
+			returndatacopy(0, 0, returndatasize())
+			revert(0, returndatasize())
+		})");
 	}
 	m_context << endTag;
 }
@@ -1463,15 +1431,9 @@ void ContractCompiler::appendModifierOrFunctionCode()
 			appendModifierOrFunctionCode();
 		else
 		{
-			ModifierDefinition const& referencedModifier = dynamic_cast<ModifierDefinition const&>(
+			ModifierDefinition const& modifier = dynamic_cast<ModifierDefinition const&>(
 				*modifierInvocation->name().annotation().referencedDeclaration
 			);
-			VirtualLookup lookup = *modifierInvocation->name().annotation().requiredLookup;
-			solAssert(lookup == VirtualLookup::Virtual || lookup == VirtualLookup::Static, "");
-			ModifierDefinition const& modifier =
-				lookup == VirtualLookup::Virtual ?
-				referencedModifier.resolveVirtual(m_context.mostDerivedContract()) :
-				referencedModifier;
 
 			CompilerContext::LocationSetter locationSetter(m_context, modifier);
 			std::vector<ASTPointer<Expression>> const& modifierArguments =
@@ -1497,13 +1459,8 @@ void ContractCompiler::appendModifierOrFunctionCode()
 	{
 		m_context.setArithmetic(Arithmetic::Checked);
 
-		bool coderV2Outside = m_context.useABICoderV2();
-		m_context.setUseABICoderV2(*codeBlock->sourceUnit().annotation().useABICoderV2);
-
 		m_returnTags.emplace_back(m_context.newTag(), m_context.stackHeight());
 		codeBlock->accept(*this);
-
-		m_context.setUseABICoderV2(coderV2Outside);
 
 		solAssert(!m_returnTags.empty(), "");
 		m_context << m_returnTags.back().first;

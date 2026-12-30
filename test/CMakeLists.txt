@@ -54,6 +54,7 @@ set(libevmasm_sources
     libevmasm/Assembler.cpp
     libevmasm/EVMAssemblyTest.cpp
     libevmasm/EVMAssemblyTest.h
+    libevmasm/GasMeter.cpp
     libevmasm/Optimiser.cpp
     libevmasm/PlainAssemblyParser.cpp
     libevmasm/PlainAssemblyParser.h
@@ -62,8 +63,10 @@ detect_stray_source_files("${libevmasm_sources}" "libevmasm/")
 
 set(liblangutil_sources
     liblangutil/CharStream.cpp
+    liblangutil/EVMVersion.cpp
     liblangutil/EthdebugResourcesTest.cpp
     liblangutil/EthdebugResourcesTest.h
+    liblangutil/JSONValidation.cpp
     liblangutil/Scanner.cpp
     liblangutil/SourceLocation.cpp
 )

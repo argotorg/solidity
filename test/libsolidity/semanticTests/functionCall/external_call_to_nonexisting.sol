@@ -28,8 +28,8 @@ contract C {
 // gas legacy code: 334400
 // gas legacyOptimized: 91499
 // gas legacyOptimized code: 196400
-// gas ssaCFGOptimized: 87373
-// gas ssaCFGOptimized code: 148000
+// gas ssaCFGOptimized: 86438
+// gas ssaCFGOptimized code: 136600
 // f(uint256): 0 -> FAILURE
 // f(uint256): 1 -> FAILURE
 // f(uint256): 2 -> FAILURE

@@ -47,6 +47,7 @@
 #include <fstream>
 #include <limits>
 #include <iterator>
+#include <set>
 #include <stack>
 
 using namespace solidity;
@@ -106,6 +107,11 @@ std::map<std::string, std::shared_ptr<std::string const>> Assembly::s_sharedSour
 
 AssemblyItem const& Assembly::append(AssemblyItem _i)
 {
+	// DUPN/SWAPN are not Yul builtins, so AsmAnalyzer cannot reject them for older EVM versions.
+	// AssemblyItem::swap()/dup() choose them by depth alone, so they must not reach an assembly
+	// for an EVM version without EIP-8024.
+	solAssert(m_evmVersion.hasDupSwapN() || (_i.type() != SwapN && _i.type() != DupN));
+
 	assertThrow(m_deposit >= 0, AssemblyException, "Stack underflow.");
 	m_deposit += static_cast<int>(_i.deposit());
 	m_items.emplace_back(std::move(_i));
@@ -239,36 +245,52 @@ AssemblyItem Assembly::createAssemblyItemFromJSON(Json const& _json, std::vector
 	if (srcIndex != -1)
 		location.sourceName = sharedSourceName(_sourceList[static_cast<size_t>(srcIndex)]);
 
+	solRequire(
+		jumpType.empty() || name == "JUMP" || name == "JUMPI",
+		AssemblyImportException,
+		"Member 'jumpType' set on instruction different from JUMP or JUMPI (was set on instruction '" + name + "')"
+	);
+
 	AssemblyItem result(0);
 
 	if (c_instructions.count(name))
 	{
-		AssemblyItem item{c_instructions.at(name), langutil::DebugData::create(location)};
-		if (!jumpType.empty())
+		if (name == "SWAPN" || name == "DUPN")
 		{
-			if (item.instruction() == Instruction::JUMP || item.instruction() == Instruction::JUMPI)
+			solRequire(
+				m_evmVersion.hasDupSwapN(),
+				AssemblyImportException,
+				"Instruction '" + name + "' is only available starting from the \"amsterdam\" EVM version."
+			);
+			requireValueDefinedForInstruction(name, value);
+
+			std::optional<uint8_t> const depth = parseArithmetic<uint8_t>(value);
+			solRequire(
+				depth.has_value() && isValidDupSwapNDepth(*depth),
+				AssemblyImportException,
+				"Invalid depth for instruction '" + name + "'."
+			);
+			if (name == "SWAPN")
+				result = AssemblyItem::swap(*depth);
+			else
+				result = AssemblyItem::dup(*depth);
+		}
+		else
+		{
+			AssemblyItem item{c_instructions.at(name), langutil::DebugData::create(location)};
+			if (!jumpType.empty())
 			{
 				std::optional<AssemblyItem::JumpType> parsedJumpType = AssemblyItem::parseJumpType(jumpType);
 				if (!parsedJumpType.has_value())
 					solThrow(AssemblyImportException, "Invalid jump type.");
 				item.setJumpType(parsedJumpType.value());
 			}
-			else
-				solThrow(
-					AssemblyImportException,
-					"Member 'jumpType' set on instruction different from JUMP or JUMPI (was set on instruction '" + name + "')"
-				);
+			requireValueUndefinedForInstruction(name, value);
+			result = item;
 		}
-		requireValueUndefinedForInstruction(name, value);
-		result = item;
 	}
 	else
 	{
-		solRequire(
-			jumpType.empty(),
-			AssemblyImportException,
-			"Member 'jumpType' set on instruction different from JUMP or JUMPI (was set on instruction '" + name + "')"
-		);
 		if (name == "PUSH")
 		{
 			requireValueDefinedForInstruction(name, value);
@@ -910,7 +932,10 @@ std::map<u256, u256> const& Assembly::optimiseInternal(
 			isCreation(),
 			isCreation() ? 1 : _settings.expectedExecutionsPerDeployment,
 			m_evmVersion,
-			*this
+			*this,
+			_settings.computeShiftedMasks ?
+				ConstantOptimisationMethod::ShiftedMasks::Enabled :
+				ConstantOptimisationMethod::ShiftedMasks::Disabled
 		);
 
 	m_tagReplacements = std::move(tagReplacements);
@@ -1071,8 +1096,16 @@ LinkerObject const& Assembly::assembleLegacy() const
 		}
 
 	unsigned bytesRequiredIncludingData = bytesRequiredForCode + 1 + static_cast<unsigned>(m_auxiliaryData.size());
-	for (auto const& sub: m_subs)
-		bytesRequiredIncludingData += static_cast<unsigned>(sub->assemble().bytecode.size());
+	// Count the subassemblies that are actually appended. These are the referenced ones, which can be nested
+	// and are not always in m_subs. Identical ones are appended only once.
+	std::set<LinkerObject> appendedSubObjects;
+	for (AssemblyItem const& item: m_items)
+		if (item.type() == PushSub)
+		{
+			LinkerObject const& subObject = subAssemblyById(SubAssemblyID{item.data()})->assemble();
+			if (auto [_, inserted] = appendedSubObjects.insert(subObject); inserted)
+				bytesRequiredIncludingData += static_cast<unsigned>(subObject.bytecode.size());
+		}
 
 	unsigned bytesPerDataRef = numberEncodingSize(bytesRequiredIncludingData);
 	ret.bytecode.reserve(bytesRequiredIncludingData);
@@ -1099,6 +1132,12 @@ LinkerObject const& Assembly::assembleLegacy() const
 		{
 		case Operation:
 			ret.bytecode += assembleOperation(item);
+			break;
+		case SwapN:
+		case DupN:
+			solAssert(m_evmVersion.hasDupSwapN());
+			ret.bytecode.push_back(static_cast<uint8_t>(item.instruction()));
+			ret.bytecode.push_back(encodeDupSwapNImmediate(item.depth()));
 			break;
 		case Push:
 			ret.bytecode += assemblePush(item);
@@ -1220,20 +1259,19 @@ LinkerObject const& Assembly::assembleLegacy() const
 	for (auto const& [subIdPath, bytecodeOffset]: subRefs)
 	{
 		LinkerObject subObject = subAssemblyById(subIdPath)->assemble();
-		bytesRef r(ret.bytecode.data() + bytecodeOffset, bytesPerDataRef);
-
 		// In order for de-duplication to kick in, not only must the bytecode be identical, but
 		// link and immutables references as well.
-		if (size_t* subAssemblyOffset = util::valueOrNullptr(subAssemblyOffsets, subObject))
-			toBigEndian(*subAssemblyOffset, r);
-		else
+		if (!subAssemblyOffsets.count(subObject))
 		{
-			toBigEndian(ret.bytecode.size(), r);
 			subAssemblyOffsets[subObject] = ret.bytecode.size();
 			ret.bytecode += subObject.bytecode;
 		}
+		size_t const subAssemblyOffset = subAssemblyOffsets.at(subObject);
+		solAssert(numberEncodingSize(subAssemblyOffset) <= bytesPerDataRef, "Sub assembly offset too large for reserved space.");
+		bytesRef r(ret.bytecode.data() + bytecodeOffset, bytesPerDataRef);
+		toBigEndian(subAssemblyOffset, r);
 		for (auto const& ref: subObject.linkReferences)
-			ret.linkReferences[ref.first + subAssemblyOffsets[subObject]] = ref.second;
+			ret.linkReferences[ref.first + subAssemblyOffset] = ref.second;
 	}
 	for (auto const& i: tagRefs)
 	{
@@ -1276,6 +1314,7 @@ LinkerObject const& Assembly::assembleLegacy() const
 			continue;
 		for (auto ref = references.first; ref != references.second; ++ref)
 		{
+			solAssert(numberEncodingSize(ret.bytecode.size()) <= bytesPerDataRef, "Data offset too large for reserved space.");
 			bytesRef r(ret.bytecode.data() + ref->second, bytesPerDataRef);
 			toBigEndian(ret.bytecode.size(), r);
 		}
@@ -1286,6 +1325,7 @@ LinkerObject const& Assembly::assembleLegacy() const
 
 	for (unsigned pos: sizeRefs)
 	{
+		solAssert(numberEncodingSize(ret.bytecode.size()) <= bytesPerDataRef, "Program size too large for reserved space.");
 		bytesRef r(ret.bytecode.data() + pos, bytesPerDataRef);
 		toBigEndian(ret.bytecode.size(), r);
 	}
@@ -1342,7 +1382,7 @@ Assembly const* Assembly::subAssemblyById(SubAssemblyID const _subId) const
 Assembly::OptimiserSettings Assembly::OptimiserSettings::translateSettings(frontend::OptimiserSettings const& _settings)
 {
 	// Constructing it this way so that we notice changes in the fields.
-	OptimiserSettings asmSettings{false,  false, false, false, false, false, 0};
+	OptimiserSettings asmSettings{false,  false, false, false, false, false, false, 0};
 	asmSettings.runInliner = _settings.runInliner;
 	asmSettings.runJumpdestRemover = _settings.runJumpdestRemover;
 	asmSettings.runPeephole = _settings.runPeephole;

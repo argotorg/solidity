@@ -9,12 +9,12 @@ contract B is A {
 }
 // ----
 // constructor() ->
-// gas irOptimized: 99420
-// gas irOptimized code: 20000
+// gas irOptimized: 99030
+// gas irOptimized code: 15200
 // gas legacy: 100973
 // gas legacy code: 32600
 // gas legacyOptimized: 99137
 // gas legacyOptimized code: 16200
-// gas ssaCFGOptimized: 99321
-// gas ssaCFGOptimized code: 18600
+// gas ssaCFGOptimized: 98937
+// gas ssaCFGOptimized code: 13800
 // y() -> 42

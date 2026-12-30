@@ -23,30 +23,25 @@
 using namespace solidity;
 using namespace solidity::frontend;
 
-std::string test::withPreamble(std::string const& _sourceCode, bool _addAbicoderV1Pragma)
+std::string test::withPreamble(std::string const& _sourceCode)
 {
 	static std::string const versionPragma = "pragma solidity >=0.0;\n";
 	static std::string const licenseComment = "// SPDX-License-Identifier: GPL-3.0\n";
-	static std::string const abicoderPragma = "pragma abicoder v1;\n";
 
-	// NOTE: These checks are intentionally loose to match weird cases.
+	// NOTE: This check is intentionally loose to match weird cases.
 	// We can manually adjust a test case where this causes problem.
 	bool licenseMissing = _sourceCode.find("SPDX-License-Identifier:") == std::string::npos;
-	bool abicoderMissing =
-		_sourceCode.find("pragma experimental ABIEncoderV2;") == std::string::npos &&
-		_sourceCode.find("pragma abicoder") == std::string::npos;
 
 	return
 		versionPragma +
 		(licenseMissing ? licenseComment : "") +
-		(abicoderMissing && _addAbicoderV1Pragma ? abicoderPragma : "") +
 		_sourceCode;
 }
 
-StringMap test::withPreamble(StringMap _sources, bool _addAbicoderV1Pragma)
+StringMap test::withPreamble(StringMap _sources)
 {
 	for (auto&& [sourceName, source]: _sources)
-		source = withPreamble(source, _addAbicoderV1Pragma);
+		source = withPreamble(source);
 
 	return _sources;
 }
@@ -63,4 +58,20 @@ std::string test::stripPreReleaseWarning(std::string const& _stderrContent)
 
 	std::string output = std::regex_replace(_stderrContent, preReleaseWarningRegex, "");
 	return std::regex_replace(std::move(output), noOutputRegex, "");
+}
+
+void test::eachInstruction(bytes const& _mem, langutil::EVMVersion _evmVersion, std::function<void(evmasm::Instruction)> const& _onInstruction)
+{
+	for (auto it = _mem.begin(); it < _mem.end(); ++it)
+	{
+		evmasm::Instruction const instr{*it};
+		_onInstruction(instr);
+		if (isValidInstruction(instr) && _evmVersion.hasOpcode(instr))
+		{
+			it += std::min(
+				std::distance(it, _mem.end()) - 1,
+				static_cast<bytes::difference_type>(instructionInfo(instr, _evmVersion).additional)
+			);
+		}
+	}
 }

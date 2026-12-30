@@ -44,6 +44,8 @@ public:
 	int stackHeight() const override;
 	void setStackHeight(int height) override;
 	void appendInstruction(evmasm::Instruction _instruction) override;
+	void appendSwap(size_t _depth) override;
+	void appendDup(size_t _depth) override;
 	void appendConstant(u256 const& _constant) override;
 	void appendLabel(LabelID _labelId) override;
 	void appendLabelReference(LabelID _labelId) override;
@@ -51,6 +53,7 @@ public:
 	size_t namedLabel(std::string const& _name, size_t _params, size_t _returns, std::optional<size_t> _sourceID) override;
 	void appendLinkerSymbol(std::string const& _linkerSymbol) override;
 	void appendVerbatim(bytes _data, size_t _arguments, size_t _returnVariables) override;
+	void appendBuiltinCall(BuiltinFunctionForEVM const& _builtin, FunctionCall const& _call, BuiltinContext& _context) override;
 	void appendJump(int _stackDiffAfter, JumpType _jumpType) override;
 	void appendJumpTo(LabelID _labelId, int _stackDiffAfter, JumpType _jumpType) override;
 	void appendJumpToIf(LabelID _labelId, JumpType _jumpType) override;

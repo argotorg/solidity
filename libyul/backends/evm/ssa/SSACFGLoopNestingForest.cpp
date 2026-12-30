@@ -48,6 +48,9 @@ void SSACFGLoopNestingForest::findLoop(BlockId const _potentialHeader)
 {
 	if (m_dfsTree.backEdgeTargets().contains(_potentialHeader))
 	{
+		// Ramalingam, Section 3: every target of a back edge is a loop header, also if its loop has no other block
+		m_loopNodes.insert(_potentialHeader);
+
 		std::set<BlockId::ValueType> loopBody;
 		std::set<BlockId::ValueType> workList;
 		for (auto const pred: m_cfg.block(_potentialHeader).entries)
@@ -88,5 +91,4 @@ void SSACFGLoopNestingForest::collapse(std::set<BlockId::ValueType> const& _loop
 		m_vertexPartition.merge(_loopHeader, z, false);  // don't merge by size, loop header should be representative
 	}
 	yulAssert(m_vertexPartition.find(_loopHeader) == _loopHeader);  // representative was preserved
-	m_loopNodes.insert(BlockId{_loopHeader});
 }

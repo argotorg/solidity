@@ -1,0 +1,9 @@
+
+======= input.sol:C =======
+Gas estimation:
+construction:
+   73 + 24200 = 24273
+external:
+   f():	310
+Function signatures:
+26121ff0: f()

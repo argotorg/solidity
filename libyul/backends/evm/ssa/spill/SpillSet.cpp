@@ -24,9 +24,8 @@
 #include <libyul/backends/evm/ssa/StackLayout.h>
 #include <libyul/backends/evm/ssa/StackUtils.h>
 
+#include <range/v3/algorithm/sort.hpp>
 #include <range/v3/view/zip.hpp>
-
-#include <deque>
 
 using namespace solidity::yul::ssa;
 using namespace solidity::yul::ssa::spill;
@@ -62,114 +61,79 @@ StackData computeOperationOut(
 	solidity::util::unreachable();
 }
 
-/// The Inst behind which the value `_value` is stored.
-/// For projections right behind their operation.
+/// The Inst behind which the value `_value` is stored (see `SpillStoreSite`)
 InstId storeSiteOf(SSACFG const& _cfg, InstId const _value)
 {
+	// all arguments are on the stack on entry; sharing a site lets them be stored topmost first
+	if (_cfg.isFunctionArg(_value))
+		return _cfg.arguments.back();
 	return _cfg.isProjection(_value) ? _cfg.inst(_value).inputs.front() : _value;
 }
 
-struct DefSite
-{
-	SpillStoreSite site;
-	/// the symbolic stack at the site
-	StackData stack;
-};
-
-/// The sites at which the spilled variable `_key` is stored (see `SpillStoreSite`)
-std::vector<DefSite> defSitesFor(
+/// The spilled variables by the site at which they are stored
+std::map<SpillStoreSite, std::vector<SpillKey>> keysByStoreSite(
 	SSACFG const& _cfg,
 	SSACFGStackLayout const& _layout,
-	SpillKey const _key
+	SpillSet const& _spillSet
 )
 {
-	if (_key.isValue())
-	{
-		InstId const site = storeSiteOf(_cfg, _key.value());
-		return {{.site = site, .stack = computeOperationOut(_cfg, _layout, site)}};
-	}
+	std::map<SpillStoreSite, std::vector<SpillKey>> keysBySite;
+	for (SpillKey const key: _spillSet.spilledValues())
+		if (key.isValue())
+			keysBySite[storeSiteOf(_cfg, key.value())].push_back(key);
 
-	std::vector<DefSite> sites;
 	for (SSACFG::BlockId const blockId: _cfg.liveBlocks())
 		if (_layout[blockId])
 			_cfg.forEachUpsilon(_cfg.block(blockId), [&](InstId const _upsilon, SSACFG::Inst const&) {
-				if (_cfg.upsilonPhi(_upsilon) == _key.shadowPhi())
-					sites.push_back({.site = _upsilon, .stack = computeOperationOut(_cfg, _layout, _upsilon)});
+				StackSlot const shadowSlot = StackSlot::makeShadow(_cfg, _cfg.upsilonPhi(_upsilon));
+				if (_spillSet.isSpilled(shadowSlot))
+					keysBySite[_upsilon].push_back(shadowSlot);
 			});
-	return sites;
+	return keysBySite;
 }
 
 }
 
-void SpillSet::closeUnderReachabilityConstraints(SSACFG const& _cfg, SSACFGStackLayout const& _layout, std::size_t const _reachableStackDepth, SpillStoreTraces* _storeTraces)
+SpillStoreTraces SpillSet::planStores(SSACFG const& _cfg, SSACFGStackLayout const& _layout, std::size_t const _reachableStackDepth)
 {
-	if (_storeTraces)
-		_storeTraces->clear();
-
-	// work queue over variables that are marked for spillage
-	std::deque<SpillKey> queue;
-	for (SpillKey const key: spilledValues())
-		queue.push_back(key);
-
-	while (!queue.empty())
+	SpillStoreTraces traces;
+	// What a store may drop and reload: the spilled variables, less those of its site that are not stored yet. The
+	// shuffler adds what it has to spill.
+	SpillSet inMemory = *this;
+	for (auto& [site, keys]: keysByStoreSite(_cfg, _layout, *this))
 	{
-		SpillKey const key = queue.front();
-		queue.pop_front();
+		StackData stack = computeOperationOut(_cfg, _layout, site);
+		// Topmost first: reaching a variable drops what lies above it, and a variable of this site can be reloaded
+		// only once it is stored.
+		ranges::sort(keys, {}, [&](SpillKey const& _key) {
+			auto const depth = Stack(stack, _reachableStackDepth).findSlotDepth(_key);
+			yulAssert(depth, fmt::format("{} is not on the stack where it is stored", _key));
+			return *depth;
+		});
+		for (SpillKey const key: keys)
+			inMemory.m_values.erase(key);
 
-		for (auto const& [site, defStack]: defSitesFor(_cfg, _layout, key))
-			ensureDefSiteFeasible(key, site, defStack, queue, _reachableStackDepth, _storeTraces);
+		ShuffleTrace& trace = traces[site];
+		for (SpillKey const key: keys)
+		{
+			// [... stack ..., key]
+			StackData target = stack;
+			target.push_back(key);
+			stack::ShuffleResult const result = stack::shuffle(stack, target, inMemory, true, _reachableStackDepth);
+			yulAssert(
+				result.status == stack::ShuffleResult::Status::Admissible,
+				fmt::format("store of {} infeasible (status={})", key, static_cast<int>(result.status))
+			);
+			// neither its own store nor that of a variable above it may have spilled `key`, as it is not in memory yet
+			yulAssert(!inMemory.isSpilled(key), fmt::format("{} was spilled before its store", key));
+
+			trace.insert(trace.end(), result.trace.begin(), result.trace.end());
+			// the `mstore` consumes the variable from the top
+			trace.push_back(ShuffleOp::store(key));
+			stack.pop_back();
+			inMemory.add(key);
+		}
 	}
-}
-
-void SpillSet::ensureDefSiteFeasible(
-	SpillKey const _key,
-	SpillStoreSite const _site,
-	StackData const& _defStack,
-	std::deque<SpillKey>& _workQueue,
-	std::size_t const _reachableStackDepth,
-	SpillStoreTraces* _storeTraces)
-{
-	// predicate = spill set minus the owner; the shuffle accumulates discovered culprits here.
-	SpillSet spillSetWithoutOwner = without(_key);
-	// [... defStack ..., _key]
-	StackData const target = [&]{
-		StackData result;
-		result.reserve(_defStack.size() + 1);
-		result.insert(result.end(), _defStack.begin(), _defStack.end());
-		result.push_back(_key);
-		return result;
-	}();
-	StackData workStack = _defStack;
-	stack::ShuffleResult result = stack::shuffle(workStack, target, spillSetWithoutOwner, true, _reachableStackDepth);
-	yulAssert(
-		result.status == stack::ShuffleResult::Status::Admissible,
-		fmt::format("def-site store for {} infeasible even after spilling siblings (status={})", _key, static_cast<int>(result.status))
-	);
-
-	// - if `_key` is reachable, it can be just DUPed and there shouldn't have been a stack too deep with it
-	// - if `_key` is unreachable, there are > reachable stack depth distinct slots strictly above it and the
-	//   shuffler heuristics should not pick anything that is already too deep as culprit
-	yulAssert(!spillSetWithoutOwner.isSpilled(_key), "spill-aware shuffle reported the owner as its own blocker");
-
-	if (_storeTraces)
-	{
-		// the `mstore` consuming the variable from the top concludes the def-site trace
-		result.trace.push_back(ShuffleOp::store(_key));
-		(*_storeTraces)[_site][_key] = std::move(result.trace);
-	}
-
-	for (SpillKey const culprit: spillSetWithoutOwner.spilledValues())
-	{
-		if (isSpilled(culprit))
-			continue;
-		add(culprit);
-		_workQueue.push_back(culprit);
-	}
-}
-
-SpillSet SpillSet::without(SpillKey const _key) const
-{
-	SpillSet result = *this;
-	result.m_values.erase(_key);
-	return result;
+	*this = std::move(inMemory);
+	return traces;
 }

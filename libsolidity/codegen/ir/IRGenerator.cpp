@@ -26,6 +26,7 @@
 #include <libsolidity/codegen/ir/IRGeneratorForStatements.h>
 
 #include <libsolidity/ast/AST.h>
+#include <libsolidity/ast/ASTUtils.h>
 #include <libsolidity/ast/ASTVisitor.h>
 #include <libsolidity/codegen/ABIFunctions.h>
 #include <libsolidity/codegen/CompilerUtils.h>
@@ -442,18 +443,6 @@ std::string IRGenerator::generateModifier(
 			dispenseLocationComment(m_context.mostDerivedContract())
 		);
 
-		switch (*_modifierInvocation.name().annotation().requiredLookup)
-		{
-		case VirtualLookup::Virtual:
-			modifier = &modifier->resolveVirtual(m_context.mostDerivedContract());
-			solAssert(modifier, "");
-			break;
-		case VirtualLookup::Static:
-			break;
-		case VirtualLookup::Super:
-			solAssert(false, "");
-		}
-
 		solAssert(
 			modifier->parameters().empty() ==
 			(!_modifierInvocation.arguments() || _modifierInvocation.arguments()->empty()),
@@ -723,25 +712,33 @@ std::string IRGenerator::generateGetter(VariableDeclaration const& _varDecl)
 	});
 }
 
-std::string IRGenerator::generateExternalFunction(ContractDefinition const& _contract, FunctionType const& _functionType)
+std::string IRGenerator::generateExternalFunction(
+	ContractDefinition const& _contract,
+	FunctionType const& _functionType,
+	bool _checkCallValue
+)
 {
 	std::string functionName = IRNames::externalFunctionABIWrapper(_functionType.declaration());
 	return m_context.functionCollector().createFunction(functionName, [&](std::vector<std::string>&, std::vector<std::string>&) -> std::string {
 		Whiskers t(R"X(
 			<callValueCheck>
-			<?+params>let <params> := </+params> <abiDecode>(4, calldatasize())
+			<?+params>let <params> := <abiDecode>(4, calldatasize())</+params>
 			<?+retParams>let <retParams> := </+retParams> <function>(<params>)
 			let memPos := <allocateUnbounded>()
 			let memEnd := <abiEncode>(memPos <?+retParams>,</+retParams> <retParams>)
 			return(memPos, sub(memEnd, memPos))
 		)X");
-		t("callValueCheck", (_functionType.isPayable() || _contract.isLibrary()) ? "" : callValueCheck());
+		t("callValueCheck", (!_checkCallValue || _functionType.isPayable() || _contract.isLibrary()) ? "" : callValueCheck());
 
 		unsigned paramVars = std::make_shared<TupleType>(_functionType.parameterTypes())->sizeOnStack();
 		unsigned retVars = std::make_shared<TupleType>(_functionType.returnParameterTypes())->sizeOnStack();
 
 		ABIFunctions abiFunctions(m_evmVersion, m_context.revertStrings(), m_context.functionCollector());
-		t("abiDecode", abiFunctions.tupleDecoder(_functionType.parameterTypes()));
+		solAssert((paramVars > 0) == !_functionType.parameterTypes().empty());
+		// Without parameters, the decoder only checks that the calldata contains the 4-byte
+		// selector, which the dispatcher already ensures (see dispatchRoutine()).
+		if (paramVars > 0)
+			t("abiDecode", abiFunctions.tupleDecoder(_functionType.parameterTypes()));
 		t("params",  suffixedVariableNameList("param_", 0, paramVars));
 		t("retParams",  suffixedVariableNameList("ret_", 0, retVars));
 
@@ -997,7 +994,18 @@ std::string IRGenerator::callValueCheck()
 
 std::string IRGenerator::dispatchRoutine(ContractDefinition const& _contract)
 {
+	std::map<util::FixedHash<4>, FunctionTypePointer> const interfaceFunctions = _contract.interfaceFunctions();
+
+	// If nothing in the contract accepts Ether (this includes receive and fallback),
+	// every call with value reverts anyway, so check for it once up front instead of
+	// in every function. Same condition as the legacy code generator.
+	bool const singleCallValueCheck =
+		!hasPayableFunctions(_contract) &&
+		!interfaceFunctions.empty() &&
+		!_contract.isLibrary();
+
 	Whiskers t(R"X(
+		<singleCallValueCheck>
 		<?+cases>if gt(calldatasize(), 3)
 		{
 			let selector := <shr224>(calldataload(0))
@@ -1015,9 +1023,10 @@ std::string IRGenerator::dispatchRoutine(ContractDefinition const& _contract)
 		<?+receiveEther>if iszero(calldatasize()) { <receiveEther> }</+receiveEther>
 		<fallback>
 	)X");
+	t("singleCallValueCheck", singleCallValueCheck ? callValueCheck() : "");
 	t("shr224", m_utils.shiftRightFunction(224));
 	std::vector<std::map<std::string, std::string>> functions;
-	for (auto const& function: _contract.interfaceFunctions())
+	for (auto const& function: interfaceFunctions)
 	{
 		functions.emplace_back();
 		std::map<std::string, std::string>& templ = functions.back();
@@ -1038,7 +1047,7 @@ std::string IRGenerator::dispatchRoutine(ContractDefinition const& _contract)
 		}
 		templ["delegatecallCheck"] = delegatecallCheck;
 
-		templ["externalFunction"] = generateExternalFunction(_contract, *type);
+		templ["externalFunction"] = generateExternalFunction(_contract, *type, !singleCallValueCheck);
 	}
 	t("cases", functions);
 	FunctionDefinition const* etherReceiver = _contract.receiveFunction();
@@ -1053,7 +1062,7 @@ std::string IRGenerator::dispatchRoutine(ContractDefinition const& _contract)
 	{
 		solAssert(!_contract.isLibrary(), "");
 		std::string fallbackCode;
-		if (!fallback->isPayable())
+		if (!fallback->isPayable() && !singleCallValueCheck)
 			fallbackCode += callValueCheck() + "\n";
 		if (fallback->parameters().empty())
 			fallbackCode += m_context.enqueueFunctionForCodeGeneration(*fallback) + "() stop()";

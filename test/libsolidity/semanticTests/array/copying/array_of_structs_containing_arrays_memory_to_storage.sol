@@ -26,5 +26,5 @@ contract C {
 // compileViaYul: true
 // ----
 // f() -> 3, 3, 3, 1
-// gas irOptimized: 181925
-// gas ssaCFGOptimized: 182507
+// gas irOptimized: 181896
+// gas ssaCFGOptimized: 182591

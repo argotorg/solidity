@@ -1,0 +1,11 @@
+{
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "\"settings.viaSSACFG\" cannot be used with \"settings.optimizer.details.yulDetails.stackAllocation\" disabled.",
+            "message": "\"settings.viaSSACFG\" cannot be used with \"settings.optimizer.details.yulDetails.stackAllocation\" disabled.",
+            "severity": "error",
+            "type": "JSONError"
+        }
+    ]
+}

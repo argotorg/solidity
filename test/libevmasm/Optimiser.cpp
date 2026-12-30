@@ -319,32 +319,26 @@ BOOST_AUTO_TEST_CASE(cse_associativity2)
 
 BOOST_AUTO_TEST_CASE(cse_double_shift_right_overflow)
 {
-	if (solidity::test::CommonOptions::get().evmVersion().hasBitwiseShifting())
-	{
-		AssemblyItems input{
-			Instruction::CALLVALUE,
-			u256(2),
-			Instruction::SHR,
-			u256(-1),
-			Instruction::SHR
-		};
-		checkCSE(input, {u256(0)});
-	}
+	AssemblyItems input{
+		Instruction::CALLVALUE,
+		u256(2),
+		Instruction::SHR,
+		u256(-1),
+		Instruction::SHR
+	};
+	checkCSE(input, {u256(0)});
 }
 
 BOOST_AUTO_TEST_CASE(cse_double_shift_left_overflow)
 {
-	if (solidity::test::CommonOptions::get().evmVersion().hasBitwiseShifting())
-	{
-		AssemblyItems input{
-			Instruction::DUP1,
-			u256(2),
-			Instruction::SHL,
-			u256(-1),
-			Instruction::SHL
-		};
-		checkCSE(input, {u256(0)});
-	}
+	AssemblyItems input{
+		Instruction::DUP1,
+		u256(2),
+		Instruction::SHL,
+		u256(-1),
+		Instruction::SHL
+	};
+	checkCSE(input, {u256(0)});
 }
 
 BOOST_AUTO_TEST_CASE(cse_byte_ordering_bug)
@@ -1210,6 +1204,48 @@ BOOST_AUTO_TEST_CASE(peephole_noncommutative_swap1)
 	}
 }
 
+BOOST_AUTO_TEST_CASE(peephole_dupn_pop)
+{
+	AssemblyItems items{AssemblyItem::dup(20), Instruction::POP};
+	PeepholeOptimiser peepOpt(items, EVMVersion::amsterdam());
+	BOOST_REQUIRE(peepOpt.optimise());
+	BOOST_CHECK(items.empty());
+}
+
+BOOST_AUTO_TEST_CASE(peephole_double_swapn)
+{
+	AssemblyItems items{AssemblyItem::swap(20), AssemblyItem::swap(20)};
+	PeepholeOptimiser peepOpt(items, EVMVersion::amsterdam());
+	BOOST_REQUIRE(peepOpt.optimise());
+	BOOST_CHECK(items.empty());
+
+	// Swaps of different depths must not cancel out.
+	AssemblyItems const different{AssemblyItem::swap(20), AssemblyItem::swap(21)};
+	items = different;
+	PeepholeOptimiser peepOptDifferent(items, EVMVersion::amsterdam());
+	BOOST_CHECK(!peepOptDifferent.optimise());
+	BOOST_CHECK_EQUAL_COLLECTIONS(items.begin(), items.end(), different.begin(), different.end());
+}
+
+BOOST_AUTO_TEST_CASE(peephole_dupn_swapn)
+{
+	// SWAPN n after DUPN n swaps two copies of the same value, so it can be removed.
+	AssemblyItems items{AssemblyItem::dup(20), AssemblyItem::swap(20)};
+	AssemblyItems const expectation{AssemblyItem::dup(20)};
+	PeepholeOptimiser peepOpt(items, EVMVersion::amsterdam());
+	BOOST_REQUIRE(peepOpt.optimise());
+	BOOST_CHECK_EQUAL_COLLECTIONS(items.begin(), items.end(), expectation.begin(), expectation.end());
+
+	for (auto const& [dupDepth, swapDepth]: std::vector<std::pair<unsigned, unsigned>>{{20, 21}, {21, 20}, {16, 17}})
+	{
+		AssemblyItems const different{AssemblyItem::dup(dupDepth), AssemblyItem::swap(swapDepth)};
+		items = different;
+		PeepholeOptimiser peepOptDifferent(items, EVMVersion::amsterdam());
+		BOOST_CHECK(!peepOptDifferent.optimise());
+		BOOST_CHECK_EQUAL_COLLECTIONS(items.begin(), items.end(), different.begin(), different.end());
+	}
+}
+
 BOOST_AUTO_TEST_CASE(peephole_swap_comparison)
 {
 	std::map<Instruction, Instruction> swappableOps{
@@ -1549,9 +1585,6 @@ BOOST_AUTO_TEST_CASE(verbatim_knownstate)
 
 BOOST_AUTO_TEST_CASE(cse_remove_redundant_shift_masking)
 {
-	if (!solidity::test::CommonOptions::get().evmVersion().hasBitwiseShifting())
-		return;
-
 	for (unsigned i = 1; i < 256; i++)
 	{
 		checkCSE({
@@ -1697,9 +1730,6 @@ BOOST_AUTO_TEST_CASE(cse_remove_unwanted_masking_of_address)
 
 BOOST_AUTO_TEST_CASE(cse_replace_too_large_shift)
 {
-	if (!solidity::test::CommonOptions::get().evmVersion().hasBitwiseShifting())
-		return;
-
 	checkCSE({
 		Instruction::CALLVALUE,
 		u256(299),

@@ -147,7 +147,7 @@ The full contract
     :force:
 
     // SPDX-License-Identifier: GPL-3.0
-    pragma solidity >=0.7.0 <0.9.0;
+    pragma solidity >=0.7.0 <0.10.0;
 
     contract Owned {
         address payable owner;
@@ -185,7 +185,7 @@ The full contract
             // this recreates the message that was signed on the client
             bytes32 message = prefixed(keccak256(abi.encodePacked(msg.sender, amount, nonce, this)));
             require(recoverSigner(message, signature) == owner);
-            (bool success, ) = payable(msg.sender).call{value: amount}("");
+            (bool success, ) = msg.sender.call{value: amount}("");
             require(success);
         }
 
@@ -196,7 +196,7 @@ The full contract
         {
             require(msg.sender == owner);
             freeze();
-            (bool success, ) = payable(msg.sender).call{value: address(this).balance}("");
+            (bool success, ) = msg.sender.call{value: address(this).balance}("");
             require(success);
         }
 
@@ -370,7 +370,7 @@ The full contract
     :force:
 
     // SPDX-License-Identifier: GPL-3.0
-    pragma solidity >=0.7.0 <0.9.0;
+    pragma solidity >=0.7.0 <0.10.0;
 
     contract Freezable {
         bool private _frozen = false;

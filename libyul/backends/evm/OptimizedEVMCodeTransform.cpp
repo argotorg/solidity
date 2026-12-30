@@ -137,9 +137,9 @@ void OptimizedEVMCodeTransform::operator()(CFG::BuiltinCall const& _call)
 	// Emit code.
 	{
 		m_assembly.setSourceLocation(originLocationOf(_call));
-		static_cast<BuiltinFunctionForEVM const&>(_call.builtin.get()).generateCode(
+		m_assembly.appendBuiltinCall(
+			static_cast<BuiltinFunctionForEVM const&>(_call.builtin.get()),
 			_call.functionCall,
-			m_assembly,
 			m_builtinContext
 		);
 	}
@@ -374,18 +374,14 @@ void OptimizedEVMCodeTransform::createStackLayout(langutil::DebugData::ConstPtr 
 
 void OptimizedEVMCodeTransform::appendSwap(size_t _depth)
 {
-	if (_depth <= 16)
-		m_assembly.appendInstruction(evmasm::swapInstruction(static_cast<unsigned>(_depth)));
-	else
-		yulAssert(false, "Unreachable stack depth");
+	yulAssert(_depth <= m_reachableStackDepth, "Unreachable stack depth");
+	m_assembly.appendSwap(static_cast<unsigned>(_depth));
 }
 
 void OptimizedEVMCodeTransform::appendDup(size_t _depth)
 {
-	if (_depth <= 16)
-		m_assembly.appendInstruction(evmasm::dupInstruction(static_cast<unsigned>(_depth)));
-	else
-		yulAssert(false, "Unreachable stack depth");
+	yulAssert(_depth <= m_reachableStackDepth, "Unreachable stack depth");
+	m_assembly.appendDup(static_cast<unsigned>(_depth));
 }
 
 void OptimizedEVMCodeTransform::operator()(CFG::BasicBlock const& _block)

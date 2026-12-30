@@ -54,15 +54,15 @@ contract C {
 // EVMVersion: >=constantinople
 // ----
 // testMul(int32,int32): 42, 10 -> 420
-// gas irOptimized: 54778
-// gas irOptimized code: 40400
+// gas irOptimized: 54764
+// gas irOptimized code: 39600
 // gas legacy: 57117
 // gas legacy code: 127000
 // gas legacyOptimized: 55246
 // gas legacyOptimized code: 68400
 // testInc(int32): 42 -> 43
-// gas irOptimized: 54615
-// gas irOptimized code: 40400
+// gas irOptimized: 54601
+// gas irOptimized code: 39600
 // gas legacy: 56378
 // gas legacy code: 127000
 // gas legacyOptimized: 54943

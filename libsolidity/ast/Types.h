@@ -392,7 +392,7 @@ public:
 	/// when used for e.g. abi.encode(...) or the empty pointer if the object
 	/// cannot be encoded.
 	/// This is different from encodingType since it takes implicit conversions into account.
-	Type const* fullEncodingType(bool _inLibraryCall, bool _encoderV2, bool _packed) const;
+	Type const* fullEncodingType(bool _inLibraryCall) const;
 	/// @returns a (simpler) type that is used when decoding this type in calldata.
 	virtual Type const* decodingType() const { return encodingType(); }
 	/// @returns a type that will be used outside of Solidity for e.g. function signatures.
@@ -820,11 +820,6 @@ public:
 	/// never change the contents of the original value.
 	bool isPointer() const;
 
-	/// @returns true if this is valid to be stored in data location _loc
-	/// The function mostly checks sizes. For calldata, this should only be called
-	/// if the type has an interfaceType.
-	virtual BoolResult validForLocation(DataLocation _loc) const = 0;
-
 	bool equals(ReferenceType const& _other) const
 	{
 		return location() == _other.location() && isPointer() == _other.isPointer();
@@ -899,8 +894,10 @@ public:
 	Type const* encodingType() const override;
 	Type const* decodingType() const override;
 	TypeResult interfaceType(bool _inLibrary) const override;
-
-	BoolResult validForLocation(DataLocation _loc) const override;
+	/// @returns true if this type itself is valid to be stored in data location _loc.
+	/// The function mostly checks sizes and does not descend into nested types.
+	/// For calldata, this should only be called if the type has an interfaceType.
+	BoolResult sizeValidForLocation(DataLocation _loc) const;
 
 	/// @returns true if this is a byte array.
 	bool isByteArray() const { return m_arrayKind == ArrayKind::Bytes; }
@@ -959,8 +956,6 @@ public:
 	std::string toString(bool _withoutDataLocation) const override;
 	std::string humanReadableName() const override;
 	Type const* mobileType() const override;
-
-	BoolResult validForLocation(DataLocation _loc) const override { return m_arrayType.validForLocation(_loc); }
 
 	ArrayType const& arrayType() const { return m_arrayType; }
 	u256 memoryDataSize() const override { solAssert(false, ""); }
@@ -1075,7 +1070,10 @@ public:
 
 	Declaration const* typeDefinition() const override;
 
-	BoolResult validForLocation(DataLocation _loc) const override;
+	/// @returns true if this type itself is valid to be stored in data location _loc.
+	/// The function mostly checks sizes and does not descend into nested types.
+	/// For calldata, this should only be called if the type has an interfaceType.
+	BoolResult sizeValidForLocation(DataLocation _loc) const;
 
 	bool recursive() const;
 
@@ -1433,9 +1431,6 @@ public:
 	TypePointers const& parameterTypesIncludingSelf() const;
 	std::vector<std::string> parameterNames() const;
 	TypePointers const& returnParameterTypes() const { return m_returnParameterTypes; }
-	/// @returns the list of return parameter types. All dynamically-sized types (this excludes
-	/// storage pointers) are replaced by InaccessibleDynamicType instances.
-	TypePointers returnParameterTypesWithoutDynamicTypes() const;
 	std::vector<std::string> const& returnParameterNames() const { return m_returnParameterNames; }
 	/// @returns the "self" parameter type for an attached function
 	Type const* selfType() const;
@@ -1501,10 +1496,10 @@ public:
 		return *m_declaration;
 	}
 	bool hasDeclaration() const { return !!m_declaration; }
-	/// @returns true if the result of this function only depends on its arguments,
-	/// does not modify the state and is a compile-time constant.
+	/// @returns true if a call to this function is a runtime constant whenever its arguments are,
+	/// i.e. the result only depends on the arguments and the call does not modify the state.
 	/// Currently, this will only return true for internal functions like keccak and ecrecover.
-	bool isPure() const;
+	bool returnsRuntimeConstant() const;
 	bool isPayable() const { return m_stateMutability == StateMutability::Payable; }
 	/// @return A shared pointer of StructuredDocumentation.
 	/// Can contain a nullptr in which case indicates absence of documentation.
@@ -1762,5 +1757,14 @@ public:
 	std::string toString(bool) const override { return "inaccessible dynamic type"; }
 	Type const* decodingType() const override;
 };
+
+/// @returns true if @a _type and every type nested in it are valid to be stored in data location @a _loc
+/// Descends into array base types, struct members and mapping value types.
+/// Types containing (nested) mappings are only accepted for storage.
+/// For calldata, this should only be called if the type does not contain internal function types.
+BoolResult validForLocation(Type const* _type, DataLocation _loc);
+
+/// @returns true if @a _type is an internal function type or contains one nested in arrays or structs.
+bool containsInternalFunctionType(Type const* _type);
 
 }

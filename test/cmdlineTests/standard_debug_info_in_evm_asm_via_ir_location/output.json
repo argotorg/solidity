@@ -77,37 +77,36 @@ stop
 sub_0: assembly {
         /* \"C\":79:503  contract C... */
       mstore(0x40, 0x80)
-      jumpi(tag_2, gt(calldatasize, 0x03))
+      jumpi(tag_24, callvalue)
+      jumpi(tag_4, gt(calldatasize, 0x03))
       0x00
       dup1
       revert
-    tag_2:
+    tag_4:
       shr(0xe0, calldataload(0x00))
       dup1
       0x26121ff0
       eq
-      tag_4
+      tag_6
       jumpi
       dup1
       0x793816ec
       eq
-      tag_6
+      tag_8
       jumpi
       0x9942ec6f
       eq
-      tag_8
+      tag_10
       jumpi
       0x00
       dup1
       revert
-    tag_8:
-      jumpi(tag_26, callvalue)
-      jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
+    tag_10:
       sload(0x00)
       sub(shl(0xff, 0x01), 0x01)
       dup2
       eq
-      tag_14
+      tag_12
       jumpi
       0x01
       add
@@ -126,7 +125,9 @@ sub_0: assembly {
       0x20
         /* \"C\":79:503  contract C... */
       dup3
+        /* \"C\":475:483  this.f() */
       0x04
+        /* \"C\":79:503  contract C... */
       dup2
         /* \"C\":475:479  this */
       address
@@ -136,34 +137,34 @@ sub_0: assembly {
       swap2
       dup3
       iszero
-      tag_16
+      tag_14
       jumpi
         /* \"C\":79:503  contract C... */
       0x00
         /* \"C\":475:483  this.f() */
       swap3
-      tag_18
+      tag_16
       jumpi
         /* \"C\":79:503  contract C... */
-    tag_19:
+    tag_17:
         /* \"C\":475:483  this.f() */
       0x20
         /* \"C\":464:494  stateVar + this.f() + immutVar */
-      tag_20
+      tag_18
         /* \"C\":464:483  stateVar + this.f() */
-      tag_21
+      tag_19
       dup6
       dup6
       tag_1
       jump\t// in
-    tag_21:
+    tag_19:
         /* \"C\":486:494  immutVar */
       immutable(\"0xe4b1702d9298fee62dfeccc57d322a463ad55ca201256d01f62b45b2e1c21c10\")
         /* \"C\":464:494  stateVar + this.f() + immutVar */
       swap1
       tag_1
       jump\t// in
-    tag_20:
+    tag_18:
         /* \"C\":79:503  contract C... */
       mload(0x40)
       swap1
@@ -171,12 +172,12 @@ sub_0: assembly {
       mstore
       return
         /* \"C\":475:483  this.f() */
-    tag_18:
+    tag_16:
       swap2
       pop
       0x20
-      jumpi(tag_22, gt(0x20, returndatasize))
-    tag_23:
+      jumpi(tag_20, gt(0x20, returndatasize))
+    tag_21:
         /* \"C\":79:503  contract C... */
       0x1f
       dup2
@@ -192,7 +193,7 @@ sub_0: assembly {
       dup3
       lt
       or
-      tag_24
+      tag_22
       jumpi
         /* \"C\":475:483  this.f() */
       0x20
@@ -208,34 +209,38 @@ sub_0: assembly {
         /* \"C\":79:503  contract C... */
       sub
       slt
-      tag_26
+      tag_24
       jumpi
       swap1
       mload
       swap1
         /* \"C\":464:483  stateVar + this.f() */
-      tag_21
+      tag_19
         /* \"C\":475:483  this.f() */
-      jump(tag_19)
+      jump(tag_17)
         /* \"C\":79:503  contract C... */
-    tag_26:
+    tag_24:
       0x00
       dup1
       revert
-    tag_24:
+    tag_22:
         /* \"C\":120:122  41 */
       shl(0xe0, 0x4e487b71)
         /* \"C\":79:503  contract C... */
       0x00
       mstore
-      mstore(0x04, 0x41)
+      0x41
+        /* \"C\":475:483  this.f() */
+      0x04
+        /* \"C\":79:503  contract C... */
+      mstore
       revert(0x00, 0x24)
         /* \"C\":475:483  this.f() */
-    tag_22:
+    tag_20:
       pop
       returndatasize
-      jump(tag_23)
-    tag_16:
+      jump(tag_21)
+    tag_14:
         /* \"C\":79:503  contract C... */
       mload(0x40)
       returndatasize
@@ -245,27 +250,21 @@ sub_0: assembly {
       returndatasize
       swap1
       revert
-    tag_14:
+    tag_12:
         /* \"C\":120:122  41 */
       shl(0xe0, 0x4e487b71)
         /* \"C\":79:503  contract C... */
       0x00
         /* \"C\":120:122  41 */
       mstore
-      0x11
-        /* \"C\":79:503  contract C... */
-      0x04
-        /* \"C\":120:122  41 */
-      mstore
+      mstore(0x04, 0x11)
       0x24
         /* \"C\":79:503  contract C... */
       0x00
         /* \"C\":120:122  41 */
       revert
         /* \"C\":79:503  contract C... */
-    tag_6:
-      jumpi(tag_26, callvalue)
-      jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
+    tag_8:
       0x20
       sload(0x00)
       mload(0x40)
@@ -273,9 +272,7 @@ sub_0: assembly {
       dup2
       mstore
       return
-    tag_4:
-      jumpi(tag_26, callvalue)
-      jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
+    tag_6:
         /* \"C\":326:334  immutVar */
       immutable(\"0xe4b1702d9298fee62dfeccc57d322a463ad55ca201256d01f62b45b2e1c21c10\")
         /* \"C\":120:122  41 */
@@ -287,7 +284,7 @@ sub_0: assembly {
       slt
       0x01
       and
-      tag_14
+      tag_12
       jumpi
         /* \"C\":79:503  contract C... */
       0x20
@@ -320,7 +317,7 @@ sub_0: assembly {
       iszero
       and
       or
-      tag_14
+      tag_12
       jumpi
       jump\t// out
 
@@ -423,37 +420,36 @@ stop
 sub_0: assembly {
         /* \"D\":91:181  contract D is C(3)... */
       mstore(0x40, 0x80)
-      jumpi(tag_2, gt(calldatasize, 0x03))
+      jumpi(tag_24, callvalue)
+      jumpi(tag_4, gt(calldatasize, 0x03))
       0x00
       dup1
       revert
-    tag_2:
+    tag_4:
       shr(0xe0, calldataload(0x00))
       dup1
       0x26121ff0
       eq
-      tag_4
+      tag_6
       jumpi
       dup1
       0x793816ec
       eq
-      tag_6
+      tag_8
       jumpi
       0x9942ec6f
       eq
-      tag_8
+      tag_10
       jumpi
       0x00
       dup1
       revert
-    tag_8:
-      jumpi(tag_26, callvalue)
-      jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
+    tag_10:
       sload(0x00)
       sub(shl(0xff, 0x01), 0x01)
       dup2
       eq
-      tag_14
+      tag_12
       jumpi
       0x01
       add
@@ -472,7 +468,9 @@ sub_0: assembly {
       0x20
         /* \"D\":91:181  contract D is C(3)... */
       dup3
+        /* \"C\":475:483  this.f() */
       0x04
+        /* \"D\":91:181  contract D is C(3)... */
       dup2
         /* \"C\":475:479  this */
       address
@@ -482,34 +480,34 @@ sub_0: assembly {
       swap2
       dup3
       iszero
-      tag_16
+      tag_14
       jumpi
         /* \"D\":91:181  contract D is C(3)... */
       0x00
         /* \"C\":475:483  this.f() */
       swap3
-      tag_18
+      tag_16
       jumpi
         /* \"D\":91:181  contract D is C(3)... */
-    tag_19:
+    tag_17:
         /* \"C\":475:483  this.f() */
       0x20
         /* \"C\":464:494  stateVar + this.f() + immutVar */
-      tag_20
+      tag_18
         /* \"C\":464:483  stateVar + this.f() */
-      tag_21
+      tag_19
       dup6
       dup6
       tag_1
       jump\t// in
-    tag_21:
+    tag_19:
         /* \"C\":486:494  immutVar */
       immutable(\"0xe4b1702d9298fee62dfeccc57d322a463ad55ca201256d01f62b45b2e1c21c10\")
         /* \"C\":464:494  stateVar + this.f() + immutVar */
       swap1
       tag_1
       jump\t// in
-    tag_20:
+    tag_18:
         /* \"D\":91:181  contract D is C(3)... */
       mload(0x40)
       swap1
@@ -517,12 +515,12 @@ sub_0: assembly {
       mstore
       return
         /* \"C\":475:483  this.f() */
-    tag_18:
+    tag_16:
       swap2
       pop
       0x20
-      jumpi(tag_22, gt(0x20, returndatasize))
-    tag_23:
+      jumpi(tag_20, gt(0x20, returndatasize))
+    tag_21:
         /* \"D\":91:181  contract D is C(3)... */
       0x1f
       dup2
@@ -538,7 +536,7 @@ sub_0: assembly {
       dup3
       lt
       or
-      tag_24
+      tag_22
       jumpi
         /* \"C\":475:483  this.f() */
       0x20
@@ -554,34 +552,38 @@ sub_0: assembly {
         /* \"D\":91:181  contract D is C(3)... */
       sub
       slt
-      tag_26
+      tag_24
       jumpi
       swap1
       mload
       swap1
         /* \"C\":464:483  stateVar + this.f() */
-      tag_21
+      tag_19
         /* \"C\":475:483  this.f() */
-      jump(tag_19)
+      jump(tag_17)
         /* \"D\":91:181  contract D is C(3)... */
-    tag_26:
+    tag_24:
       0x00
       dup1
       revert
-    tag_24:
+    tag_22:
         /* \"C\":120:122  41 */
       shl(0xe0, 0x4e487b71)
         /* \"D\":91:181  contract D is C(3)... */
       0x00
       mstore
-      mstore(0x04, 0x41)
+      0x41
+        /* \"C\":475:483  this.f() */
+      0x04
+        /* \"D\":91:181  contract D is C(3)... */
+      mstore
       revert(0x00, 0x24)
         /* \"C\":475:483  this.f() */
-    tag_22:
+    tag_20:
       pop
       returndatasize
-      jump(tag_23)
-    tag_16:
+      jump(tag_21)
+    tag_14:
         /* \"D\":91:181  contract D is C(3)... */
       mload(0x40)
       returndatasize
@@ -591,27 +593,21 @@ sub_0: assembly {
       returndatasize
       swap1
       revert
-    tag_14:
+    tag_12:
         /* \"C\":120:122  41 */
       shl(0xe0, 0x4e487b71)
         /* \"D\":91:181  contract D is C(3)... */
       0x00
         /* \"C\":120:122  41 */
       mstore
-      0x11
-        /* \"D\":91:181  contract D is C(3)... */
-      0x04
-        /* \"C\":120:122  41 */
-      mstore
+      mstore(0x04, 0x11)
       0x24
         /* \"D\":91:181  contract D is C(3)... */
       0x00
         /* \"C\":120:122  41 */
       revert
         /* \"D\":91:181  contract D is C(3)... */
-    tag_6:
-      jumpi(tag_26, callvalue)
-      jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
+    tag_8:
       0x20
       sload(0x00)
       mload(0x40)
@@ -619,9 +615,7 @@ sub_0: assembly {
       dup2
       mstore
       return
-    tag_4:
-      jumpi(tag_26, callvalue)
-      jumpi(tag_26, slt(add(not(0x03), calldatasize), 0x00))
+    tag_6:
         /* \"C\":326:334  immutVar */
       immutable(\"0xe4b1702d9298fee62dfeccc57d322a463ad55ca201256d01f62b45b2e1c21c10\")
         /* \"C\":120:122  41 */
@@ -633,7 +627,7 @@ sub_0: assembly {
       slt
       0x01
       and
-      tag_14
+      tag_12
       jumpi
         /* \"D\":91:181  contract D is C(3)... */
       0x20
@@ -666,7 +660,7 @@ sub_0: assembly {
       iszero
       and
       or
-      tag_14
+      tag_12
       jumpi
       jump\t// out
 

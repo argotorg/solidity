@@ -30,21 +30,8 @@ bool EVMVersion::hasOpcode(Instruction _opcode) const
 {
 	switch (_opcode)
 	{
-	case Instruction::RETURNDATACOPY:
-	case Instruction::RETURNDATASIZE:
-		return supportsReturndata();
-	case Instruction::STATICCALL:
-		return hasStaticCall();
-	case Instruction::SHL:
-	case Instruction::SHR:
-	case Instruction::SAR:
-		return hasBitwiseShifting();
 	case Instruction::CLZ:
 		return hasCLZ();
-	case Instruction::CREATE2:
-		return hasCreate2();
-	case Instruction::EXTCODEHASH:
-		return hasExtCodeHash();
 	case Instruction::CHAINID:
 		return hasChainID();
 	case Instruction::SELFBALANCE:
@@ -57,11 +44,16 @@ bool EVMVersion::hasOpcode(Instruction _opcode) const
 		return hasBlobBaseFee();
 	case Instruction::SLOTNUM:
 		return hasSlotNum();
+	case Instruction::PUSH0:
+		return hasPush0();
 	case Instruction::MCOPY:
 		return hasMcopy();
 	case Instruction::TSTORE:
 	case Instruction::TLOAD:
 		return supportsTransientStorage();
+	case Instruction::DUPN:
+	case Instruction::SWAPN:
+		return hasDupSwapN();
 	default:
 		return true;
 	}

@@ -7,23 +7,23 @@
 #     - ems: Emscripten
 version: 2.1
 parameters:
-  ubuntu-2404-docker-image:
+  ubuntu-2604-docker-image:
     type: string
-    # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2404-8
-    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:2a8487a3f031000004dda3f16ac82115dd29f91b2dc91ff4f47cd6156ce5786c"
-  ubuntu-2404-arm-docker-image:
+    # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2604-1
+    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:468f50517423ebd371500bc6ebd30a92857170938743af1c71b6678aa3030bb1"
+  ubuntu-2604-arm-docker-image:
     type: string
-    # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2404.arm-4
-    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:68c1a86e0ff47c53a2bef9f6a3674ddea7d243a6c0a34f35d9d6321984364dfb"
-  ubuntu-2404-clang-docker-image:
+    # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2604.arm-1
+    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:67e57f94ebd2bfcae2dc0674b55dea0a8fad7d1cf211dd70ef7f2b4e38758da7"
+  ubuntu-2604-clang-docker-image:
     type: string
-    # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2404.clang-10
-    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:6cc6a569ae3d8bda8a7a18296b8713d853d2702cb6ef5c6618d9020937c2cf48"
+    # ghcr.io/argotorg/solidity-buildpack-deps:ubuntu2604.clang-1
+    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:c65d577a004c86cf2caf9fc980275ec2f85eb7eedf22624eb42cc39487f02732"
   emscripten-docker-image:
     type: string
     # NOTE: Please remember to update the `scripts/build_emscripten.sh` whenever the hash of this image changes.
-    # ghcr.io/argotorg/solidity-buildpack-deps:emscripten-28
-    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:f9ae0968000ca367ad2c3743a1e6b72c9f3bf32ad42960dab4ee1686d67dc259"
+    # ghcr.io/argotorg/solidity-buildpack-deps:emscripten-29
+    default: "ghcr.io/argotorg/solidity-buildpack-deps@sha256:7e43a04609392822db885a0c794cbb04429c250befbb523c0c4ed812164cf8eb"
   evm-version:
     type: string
     default: osaka
@@ -532,71 +532,71 @@ defaults:
         MAKEFLAGS: -j8
         CPUs: 8
 
-  - base_ubuntu2404: &base_ubuntu2404
+  - base_ubuntu2604: &base_ubuntu2604
       docker:
-        - image: << pipeline.parameters.ubuntu-2404-docker-image >>
-      environment: &base_ubuntu2404_env
+        - image: << pipeline.parameters.ubuntu-2604-docker-image >>
+      environment: &base_ubuntu2604_env
         TERM: xterm
         MAKEFLAGS: -j 3
         CPUs: 3
 
-  - base_ubuntu2404_clang: &base_ubuntu2404_clang
+  - base_ubuntu2604_clang: &base_ubuntu2604_clang
       docker:
-        - image: << pipeline.parameters.ubuntu-2404-clang-docker-image >>
-      environment: &base_ubuntu2404_clang_env
+        - image: << pipeline.parameters.ubuntu-2604-clang-docker-image >>
+      environment: &base_ubuntu2604_clang_env
         TERM: xterm
         CC: clang
         CXX: clang++
         MAKEFLAGS: -j 3
         CPUs: 3
 
-  - base_ubuntu2404_clang_large: &base_ubuntu2404_clang_large
-      <<: *base_ubuntu2404_clang
+  - base_ubuntu2604_clang_large: &base_ubuntu2604_clang_large
+      <<: *base_ubuntu2604_clang
       resource_class: large
-      environment: &base_ubuntu2404_clang_large_env
-        <<: *base_ubuntu2404_clang_env
+      environment: &base_ubuntu2604_clang_large_env
+        <<: *base_ubuntu2604_clang_env
         MAKEFLAGS: -j 5
         CPUs: 5
 
-  - base_ubuntu2404_small: &base_ubuntu2404_small
-      <<: *base_ubuntu2404
+  - base_ubuntu2604_small: &base_ubuntu2604_small
+      <<: *base_ubuntu2604
       resource_class: small
-      environment: &base_ubuntu2404_small_env
-        <<: *base_ubuntu2404_env
+      environment: &base_ubuntu2604_small_env
+        <<: *base_ubuntu2604_env
         MAKEFLAGS: -j 2
         CPUs: 2
 
-  - base_ubuntu2404_large: &base_ubuntu2404_large
-      <<: *base_ubuntu2404
+  - base_ubuntu2604_large: &base_ubuntu2604_large
+      <<: *base_ubuntu2604
       resource_class: large
-      environment: &base_ubuntu2404_large_env
-        <<: *base_ubuntu2404_env
+      environment: &base_ubuntu2604_large_env
+        <<: *base_ubuntu2604_env
         MAKEFLAGS: -j 5
         CPUs: 5
 
-  - base_ubuntu2404_arm_medium: &base_ubuntu2404_arm_medium
+  - base_ubuntu2604_arm_medium: &base_ubuntu2604_arm_medium
       docker:
-        - image: << pipeline.parameters.ubuntu-2404-arm-docker-image >>
+        - image: << pipeline.parameters.ubuntu-2604-arm-docker-image >>
       resource_class: arm.medium
-      environment: &base_ubuntu2404_arm_medium_env
+      environment: &base_ubuntu2604_arm_medium_env
         TERM: xterm
         MAKEFLAGS: -j 2
         CPUs: 2
 
-  - base_ubuntu2404_arm_large: &base_ubuntu2404_arm_large
+  - base_ubuntu2604_arm_large: &base_ubuntu2604_arm_large
       docker:
-        - image: << pipeline.parameters.ubuntu-2404-arm-docker-image >>
+        - image: << pipeline.parameters.ubuntu-2604-arm-docker-image >>
       resource_class: arm.large
-      environment: &base_ubuntu2404_arm_large_env
+      environment: &base_ubuntu2604_arm_large_env
         TERM: xterm
         MAKEFLAGS: -j 7
         CPUs: 7
 
-  - base_ubuntu2404_xlarge: &base_ubuntu2404_xlarge
-      <<: *base_ubuntu2404
+  - base_ubuntu2604_xlarge: &base_ubuntu2604_xlarge
+      <<: *base_ubuntu2604
       resource_class: xlarge
-      environment: &base_ubuntu2404_xlarge_env
-        <<: *base_ubuntu2404_env
+      environment: &base_ubuntu2604_xlarge_env
+        <<: *base_ubuntu2604_env
         MAKEFLAGS: -j 10
         CPUs: 10
 
@@ -851,7 +851,7 @@ defaults:
 jobs:
 
   chk_spelling:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     steps:
       - checkout
       - attach_workspace:
@@ -881,7 +881,7 @@ jobs:
 
 
   chk_errorcodes:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     steps:
       - checkout
       - run:
@@ -890,7 +890,7 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   chk_pylint:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     steps:
       - install_python3:
           packages: pyyaml jsonschema
@@ -931,21 +931,21 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   chk_proofs:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     steps:
       - checkout
       - run_proofs
       - matrix_notify_failure_unless_pr
 
   chk_docs_pragma_min_version:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     steps:
       - checkout
       - run_docs_pragma_min_version
       - matrix_notify_failure_unless_pr
 
   t_ubu_pyscripts:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     steps:
       - install_python3:
           packages: pyyaml jsonschema
@@ -974,7 +974,7 @@ jobs:
   b_ubu: &b_ubu
     # this runs 2x faster on xlarge but takes 4x more resources (compared to medium).
     # Enough other jobs depend on it that it's worth it though.
-    <<: *base_ubuntu2404_xlarge
+    <<: *base_ubuntu2604_xlarge
     steps:
       - build
       - run: cat prerelease.txt
@@ -982,9 +982,9 @@ jobs:
   # x64 ASAN build, for testing for memory related bugs
   b_ubu_asan: &b_ubu_asan
     # Runs slightly faster on large and xlarge but we only run it nightly so efficiency matters more.
-    <<: *base_ubuntu2404
+    <<: *base_ubuntu2604
     environment:
-      <<: *base_ubuntu2404_env
+      <<: *base_ubuntu2604_env
       # NOTE: Sanitizers may alter the intermediate code, potentially causing false warnings.
       # As a result, treating warnings as errors in instrumented builds can lead to build failures due to these false positives.
       # Therefore, we disable pedantic builds in such cases.
@@ -997,9 +997,9 @@ jobs:
       - build
 
   b_ubu_clang: &b_ubu_clang
-    <<: *base_ubuntu2404_clang_large
+    <<: *base_ubuntu2604_clang_large
     environment:
-      <<: *base_ubuntu2404_clang_large_env
+      <<: *base_ubuntu2604_clang_large_env
       MAKEFLAGS: -j 10
     steps:
       - build
@@ -1009,9 +1009,9 @@ jobs:
     parameters:
       cmake_options:
         type: string
-    <<: *base_ubuntu2404_clang
+    <<: *base_ubuntu2604_clang
     environment:
-      <<: *base_ubuntu2404_clang_env
+      <<: *base_ubuntu2604_clang_env
       # NOTE: Disabled pedantic builds to avoid false positives, see b_ubu_asan for a more detailed explanation.
       CMAKE_OPTIONS: -DPEDANTIC=OFF << parameters.cmake_options >>
     steps:
@@ -1020,14 +1020,14 @@ jobs:
   b_ubu_force_release: &b_ubu_force_release
     <<: *b_ubu
     environment:
-      <<: *base_ubuntu2404_xlarge_env
+      <<: *base_ubuntu2604_xlarge_env
       FORCE_RELEASE: ON
 
   b_ubu_static:
     # On large runs 2x faster than on medium. 3x on xlarge.
-    <<: *base_ubuntu2404_xlarge
+    <<: *base_ubuntu2604_xlarge
     environment:
-      <<: *base_ubuntu2404_xlarge_env
+      <<: *base_ubuntu2604_xlarge_env
       CMAKE_OPTIONS: -DCMAKE_BUILD_TYPE=Release -DSOLC_LINK_STATIC=ON
     steps:
       - checkout
@@ -1046,9 +1046,9 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   b_ubu_static_arm: &b_ubu_static_arm
-    <<: *base_ubuntu2404_arm_large
+    <<: *base_ubuntu2604_arm_large
     environment:
-      <<: *base_ubuntu2404_arm_large_env
+      <<: *base_ubuntu2604_arm_large_env
       CMAKE_OPTIONS: -DCMAKE_BUILD_TYPE=Release -DSOLC_LINK_STATIC=ON
     steps:
       - checkout
@@ -1066,7 +1066,13 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   b_ubu_min_req:
-    <<: *base_ubuntu2404_large
+    <<: *base_ubuntu2604_large
+    environment:
+      <<: *base_ubuntu2604_large_env
+      CC: gcc-13
+      CXX: g++-13
+      # Boost 1.83 from Ubuntu 26.04 is built with GCC 15 and needs symbols missing from libstdc++ 13.
+      LDFLAGS: -L/usr/lib/gcc/x86_64-linux-gnu/15
     steps:
       - checkout
       - install_and_check_minimum_requirements:
@@ -1078,9 +1084,15 @@ jobs:
       - build
 
   b_ubu_min_req_clang:
-    <<: *base_ubuntu2404_clang_large
+    <<: *base_ubuntu2604_clang_large
     environment:
-      <<: *base_ubuntu2404_clang_large_env
+      <<: *base_ubuntu2604_clang_large_env
+      CC: clang-19
+      CXX: clang++-19
+      # Clang would otherwise use the newest libstdc++ available in the image.
+      CXXFLAGS: --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13
+      # Boost 1.83 from Ubuntu 26.04 is built with GCC 15 and needs symbols missing from libstdc++ 13.
+      LDFLAGS: -L/usr/lib/gcc/x86_64-linux-gnu/15
       MAKEFLAGS: -j 10
     steps:
       - checkout
@@ -1090,17 +1102,17 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   t_ubu_min_req_soltest:
-    <<: *base_ubuntu2404_large
+    <<: *base_ubuntu2604_large
     parallelism: 20
     environment:
-      <<: *base_ubuntu2404_large_env
+      <<: *base_ubuntu2604_large_env
       EVM: << pipeline.parameters.evm-version >>
       OPTIMIZE: 0
     steps:
       - soltest
 
   b_ubu_property_tests: &b_ubu_property_tests
-    <<: *base_ubuntu2404_large
+    <<: *base_ubuntu2604_large
     steps:
       - checkout
       - run_build_property_tests
@@ -1204,7 +1216,7 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   b_docs:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     steps:
       - checkout
       - setup_prerelease
@@ -1222,20 +1234,20 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   t_ubu_soltest: &t_ubu_soltest
-    <<: *base_ubuntu2404_large
+    <<: *base_ubuntu2604_large
     parallelism: 20
     environment:
-      <<: *base_ubuntu2404_large_env
+      <<: *base_ubuntu2604_large_env
       EVM: << pipeline.parameters.evm-version >>
       OPTIMIZE: 0
     steps:
       - soltest
 
   t_ubu_arm_soltest: &t_ubu_arm_soltest
-    <<: *base_ubuntu2404_arm_medium
+    <<: *base_ubuntu2604_arm_medium
     parallelism: 20
     environment:
-      <<: *base_ubuntu2404_arm_medium_env
+      <<: *base_ubuntu2604_arm_medium_env
       EVM: << pipeline.parameters.evm-version >>
       OPTIMIZE: 0
     steps:
@@ -1253,8 +1265,8 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   t_ubu_soltest_low_priority_evm_versions: &t_ubu_soltest_low_priority_evm_versions
-    <<: *base_ubuntu2404_large
-    parallelism: 50
+    <<: *base_ubuntu2604_large
+    parallelism: 20
     steps:
       - checkout
       - attach_workspace:
@@ -1262,16 +1274,10 @@ jobs:
       - run_soltest_all:
           # We test most EVM versions on every PR. The ones below are the exceptions.
           #
-          # We do not test these at all. We were never doing that and no point starting now since
-          # they are deprecated anyway:
-          # - tangerineWhistle
-          # - spuriousDragon
-          #
           # These have a low chance of breaking so we only run them in nightly to save credits:
-          # - byzantium: deprecated, if it breaks, homestead likely will as well
           # - petersburg: no changes compared to constantinople
           # - prague: no changes compared to cancun
-          evm_versions: byzantium petersburg prague
+          evm_versions: petersburg prague
       - store_test_results:
           path: test_results/
       - store_artifacts_test_results
@@ -1295,10 +1301,10 @@ jobs:
       - soltest
 
   t_ubu_clang_soltest: &t_ubu_clang_soltest
-    <<: *base_ubuntu2404_clang
+    <<: *base_ubuntu2604_clang
     parallelism: 20
     environment:
-      <<: *base_ubuntu2404_clang_env
+      <<: *base_ubuntu2604_clang_env
       EVM: << pipeline.parameters.evm-version >>
       OPTIMIZE: 0
       # The high parallelism in this job is causing the SMT tests to run out of memory,
@@ -1308,19 +1314,19 @@ jobs:
       - soltest
 
   t_ubu_force_release_soltest_all: &t_ubu_force_release_soltest_all
-    <<: *base_ubuntu2404_large
-    parallelism: 50
+    <<: *base_ubuntu2604_large
+    parallelism: 20
     steps:
       - soltest_all
 
   t_ubu_cli: &t_ubu_cli
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     parallelism: 8 # Should match number of tests in .circleci/parallel_cli_tests.py
     steps:
       - cmdline_tests
 
   t_ubu_arm_cli: &t_ubu_arm_cli
-    <<: *base_ubuntu2404_arm_medium
+    <<: *base_ubuntu2604_arm_medium
     parallelism: 8 # Should match number of tests in .circleci/parallel_cli_tests.py
     steps:
       - checkout
@@ -1338,7 +1344,7 @@ jobs:
     <<: *t_ubu_cli
 
   t_ubu_locale:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     steps:
       - checkout
       - attach_workspace:
@@ -1348,10 +1354,10 @@ jobs:
 
   t_ubu_asan_cli:
     # Runs slightly faster on medium but we only run it nightly so efficiency matters more.
-    <<: *base_ubuntu2404
+    <<: *base_ubuntu2604
     parallelism: 8 # Should match number of tests in .circleci/parallel_cli_tests.py
     environment:
-      <<: *base_ubuntu2404_env
+      <<: *base_ubuntu2604_env
       ASAN_OPTIONS: check_initialization_order=true:detect_stack_use_after_return=true:strict_init_order=true:strict_string_checks=true:detect_invalid_pointer_pairs=2
       # Suppress CLN memory leak.
       # See: https://github.com/argotorg/solidity/issues/13891 for details.
@@ -1360,10 +1366,10 @@ jobs:
       - cmdline_tests
 
   t_ubu_asan_soltest:
-    <<: *base_ubuntu2404
+    <<: *base_ubuntu2604
     parallelism: 20
     environment:
-      <<: *base_ubuntu2404_env
+      <<: *base_ubuntu2604_env
       EVM: << pipeline.parameters.evm-version >>
       OPTIMIZE: 0
       SOLTEST_FLAGS: --no-smt
@@ -1375,10 +1381,10 @@ jobs:
       - soltest
 
   t_ubu_asan_clang_soltest:
-    <<: *base_ubuntu2404_clang
+    <<: *base_ubuntu2604_clang
     parallelism: 20
     environment:
-      <<: *base_ubuntu2404_clang_env
+      <<: *base_ubuntu2604_clang_env
       EVM: << pipeline.parameters.evm-version >>
       OPTIMIZE: 0
       SOLTEST_FLAGS: --no-smt
@@ -1387,24 +1393,24 @@ jobs:
       - soltest
 
   t_ubu_ubsan_clang_soltest:
-    <<: *base_ubuntu2404_clang
+    <<: *base_ubuntu2604_clang
     parallelism: 20
     environment:
-      <<: *base_ubuntu2404_clang_env
+      <<: *base_ubuntu2604_clang_env
       EVM: << pipeline.parameters.evm-version >>
       SOLTEST_FLAGS: --no-smt
     steps:
       - soltest
 
   t_ubu_ubsan_clang_cli:
-    <<: *base_ubuntu2404_clang
+    <<: *base_ubuntu2604_clang
     parallelism: 8 # Should match number of tests in .circleci/parallel_cli_tests.py
     steps:
       - cmdline_tests
 
   t_ems_solcjs:
     # Unlike other t_ems jobs this one actually runs 2x faster on medium (compared to small).
-    <<: *base_ubuntu2404
+    <<: *base_ubuntu2604
     steps:
       - checkout
       - attach_workspace:
@@ -1425,11 +1431,11 @@ jobs:
 
   t_ems_ext_edr:
     # Runs out of memory on the small instance
-    <<: *base_ubuntu2404
+    <<: *base_ubuntu2604
     docker:
       - image: cimg/rust:1.85.0-node
     environment:
-      <<: *base_ubuntu2404_env
+      <<: *base_ubuntu2604_env
       EDR_TESTS_SOLC_PATH: /tmp/workspace/soljson.js
     steps:
       - checkout
@@ -1462,6 +1468,15 @@ jobs:
           command: |
             cd edr
             pnpm install --no-frozen-lockfile
+      - run:
+          name: Patch to allow 0.9 compiler. #TODO: Remove when EDR supports it properly
+          command: |
+            cd edr/hardhat-tests
+            sed -i 's/semver.satisfies(customSolcVersion, "^0.8.0")/semver.satisfies(customSolcVersion, ">=0.8.0")/' test/internal/hardhat-network/stack-traces/test.ts
+            find test/internal/hardhat-network/stack-traces/test-files/0_8 -name '*.sol' -exec sed -i 's/pragma solidity \^0\.8\./pragma solidity >=0.8./' {} +
+            find test/internal/hardhat-network/stack-traces/test-files/0_8 -name 'test.json' -exec sed -i '/"solc"/s/\^0\.8/>=0.8/' {} +
+            # TODO: Remove once EDR's copy of Hardhat's console.sol allows 0.9.
+            sed -i 's/pragma solidity >=0\.4\.22 <0\.9\.0;/pragma solidity >=0.4.22;/' console.sol
       - run:
           name: Run hardhat-tests in EDR repo
           command: |
@@ -1701,7 +1716,7 @@ jobs:
     parameters:
       preset:
         type: string
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     parallelism: 2 # For prepare_bytecode_report
     steps:
       - checkout
@@ -1717,7 +1732,7 @@ jobs:
     parameters:
       preset:
         type: string
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     parallelism: 2 # For prepare_bytecode_report
     steps:
       - checkout
@@ -1792,7 +1807,7 @@ jobs:
     parameters:
       preset:
         type: string
-    <<: *base_ubuntu2404_arm_medium
+    <<: *base_ubuntu2604_arm_medium
     parallelism: 2 # For prepare_bytecode_report
     steps:
       - checkout
@@ -1824,9 +1839,9 @@ jobs:
           preset: "<< parameters.preset >>"
 
   t_bytecode_compare:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     environment:
-      <<: *base_ubuntu2404_small_env
+      <<: *base_ubuntu2604_small_env
       <<: *bytecode_compare_env_presets
     steps:
       - checkout
@@ -1840,7 +1855,7 @@ jobs:
       - matrix_notify_failure_unless_pr
 
   c_release_binaries:
-    <<: *base_ubuntu2404
+    <<: *base_ubuntu2604
     steps:
       - checkout
       - attach_workspace:
@@ -1883,7 +1898,7 @@ jobs:
       - matrix_notify_release_unless_pr
 
   c_source_tarball:
-    <<: *base_ubuntu2404_small
+    <<: *base_ubuntu2604_small
     steps:
       - checkout
       - setup_prerelease

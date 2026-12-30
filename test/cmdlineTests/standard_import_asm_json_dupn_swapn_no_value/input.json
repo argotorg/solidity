@@ -1,0 +1,28 @@
+{
+    "language": "EVMAssembly",
+    "sources": {
+        "A": {
+            "assemblyJson": {
+                ".code": [
+                    {
+                        "name": "SWAPN"
+                    }
+                ],
+                "sourceList": [
+                    "<stdin>"
+                ]
+            }
+        }
+    },
+    "settings": {
+        "experimental": true,
+        "evmVersion": "amsterdam",
+        "outputSelection": {
+            "*": {
+                "": [
+                    "evm.bytecode.object"
+                ]
+            }
+        }
+    }
+}

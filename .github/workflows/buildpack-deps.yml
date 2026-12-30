@@ -9,10 +9,9 @@ on:
     branches: [ develop ]
     paths:
       - 'scripts/docker/buildpack-deps/Dockerfile.emscripten'
-      - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2404'
-      - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2404.clang'
-      - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2404.arm'
       - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2604'
+      - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2604.clang'
+      - 'scripts/docker/buildpack-deps/Dockerfile.ubuntu2604.arm'
 
 jobs:
   buildpack-deps:
@@ -29,14 +28,12 @@ jobs:
         include:
           - image_variant: emscripten
             runs-on: ubuntu-latest
-          - image_variant: ubuntu2404
-            runs-on: ubuntu-latest
-          - image_variant: ubuntu2404.clang
-            runs-on: ubuntu-latest
-          - image_variant: ubuntu2404.arm
-            runs-on: ubuntu-24.04-arm
           - image_variant: ubuntu2604
             runs-on: ubuntu-latest
+          - image_variant: ubuntu2604.clang
+            runs-on: ubuntu-latest
+          - image_variant: ubuntu2604.arm
+            runs-on: ubuntu-26.04-arm
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0

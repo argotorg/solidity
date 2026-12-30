@@ -32,12 +32,14 @@ fuzztest_setup_fuzzing_flags()
 set(yul_fuzztest_sources
 	libyul/DataFlowAnalyzerPropertyTest.cpp
 	libyul/DominatorTreePropertyTest.cpp
+	libyul/OptimizerStepPropertyTest.cpp
 	libyul/OptimizerStepSequence.cpp
 	libyul/OptimizerStepSequence.h
 	libyul/StackLimitEvaderPropertyTest.cpp
 	libyul/StackShufflerPropertyTest.cpp
 	libyul/TarjanSCCPropertyTest.cpp
 	libyul/TLSFFreeListPropertyTest.cpp
+	libyul/UnusedStoreEliminatorPropertyTest.cpp
 	libyul/YulProgramGenerator.cpp
 	libyul/YulProgramGenerator.h
 )

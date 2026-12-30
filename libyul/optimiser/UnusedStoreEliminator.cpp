@@ -26,6 +26,7 @@
 #include <libyul/optimiser/OptimizerUtilities.h>
 #include <libyul/optimiser/Semantics.h>
 #include <libyul/optimiser/SSAValueTracker.h>
+#include <libyul/optimiser/NameCollector.h>
 #include <libyul/optimiser/DataFlowAnalyzer.h>
 #include <libyul/optimiser/KnowledgeBase.h>
 #include <libyul/ControlFlowSideEffectsCollector.h>
@@ -55,7 +56,18 @@ void UnusedStoreEliminator::run(OptimiserStepContext& _context, Block& _ast)
 	ssaValues(_ast);
 	std::map<YulName, AssignedValue> values;
 	for (auto const& [name, expression]: ssaValues.values())
-		values[name] = AssignedValue{expression, {}};
+	{
+		// The knowledge base is constructed in SSA mode, so it is never notified of reassignments and
+		// assumes that every variable it relates values through has a single value. A variable that is
+		// reassigned somewhere breaks this assumption. Values computed from it before and after the
+		// reassignment would be compared as if derived from the same base. So we treat values that
+		// reference such variables as unknown.
+		bool const referencesOnlySSAVariables = !expression || ranges::all_of(
+			VariableReferencesCounter::countReferences(*expression),
+			[&](auto const& _reference) { return ssaValues.values().contains(_reference.first); }
+		);
+		values[name] = AssignedValue{referencesOnlySSAVariables ? expression : nullptr, {}};
+	}
 
 	bool const ignoreMemory = MSizeFinder::containsMSize(_context.dialect, _ast);
 	UnusedStoreEliminator rse{
@@ -125,6 +137,37 @@ void UnusedStoreEliminator::operator()(FunctionDefinition const& _functionDefini
 {
 	ScopedSaveAndRestore storeOperations(m_storeOperations, {});
 	UnusedStoreBase::operator()(_functionDefinition);
+}
+
+void UnusedStoreEliminator::atLoopBackEdge(ForLoop const& _forLoop)
+{
+	if (activeMemoryStores().empty() && activeStorageStores().empty())
+		return;
+
+	// Variables declared inside the loop have the same name but a different value in each iteration.
+	// The offset or length of a store that is still active at the back edge might refer to such a variable.
+	// It was valid in the iteration in which the store was executed, but cannot be compared to the
+	// operations of the following iterations, so we have to assume that the store is used.
+	std::set<YulName> const varsDeclaredInLoop =
+		NameCollector(_forLoop.body, NameCollector::OnlyVariables).names() +
+		NameCollector(_forLoop.post, NameCollector::OnlyVariables).names();
+	auto const refersToLoopVariable = [&](Operation const& _operation) {
+		if (_operation.start && varsDeclaredInLoop.contains(*_operation.start))
+			return true;
+		if (_operation.length)
+			if (YulName const* storeLengthVar = std::get_if<YulName>(&*_operation.length))
+				return varsDeclaredInLoop.contains(*storeLengthVar);
+		return false;
+	};
+	for (auto const storeLocation: {UnusedStoreEliminatorKey::Memory, UnusedStoreEliminatorKey::Storage})
+		for (auto it = m_activeStores[storeLocation].begin(); it != m_activeStores[storeLocation].end();)
+			if (refersToLoopVariable(m_storeOperations.at(*it)))
+			{
+				m_usedStores.insert(*it);
+				it = m_activeStores[storeLocation].erase(it);
+			}
+			else
+				++it;
 }
 
 

@@ -27,7 +27,6 @@
 #include <libyul/AST.h>
 #include <libyul/optimiser/Semantics.h>
 
-#include <libsmtutil/SMTPortfolio.h>
 #include <libsmtutil/Helpers.h>
 
 #include <liblangutil/CharStreamProvider.h>
@@ -181,7 +180,7 @@ void SMTEncoder::visitFunctionOrModifier()
 		auto refDecl = modifierInvocation->name().annotation().referencedDeclaration;
 		if (dynamic_cast<ContractDefinition const*>(refDecl))
 			visitFunctionOrModifier();
-		else if (auto modifier = resolveModifierInvocation(*modifierInvocation, m_currentContract))
+		else if (auto modifier = resolveModifierInvocation(*modifierInvocation))
 		{
 			m_scopes.push_back(modifier);
 			inlineModifierInvocation(modifierInvocation.get(), modifier);
@@ -215,8 +214,7 @@ void SMTEncoder::inlineModifierInvocation(ModifierInvocation const* _invocation,
 	pushInlineFrame(*_definition);
 	if (auto modifier = dynamic_cast<ModifierDefinition const*>(_definition))
 	{
-		if (modifier->isImplemented())
-			modifier->body().accept(*this);
+		modifier->body().accept(*this);
 		popCallStack();
 	}
 	else if (auto function = dynamic_cast<FunctionDefinition const*>(_definition))
@@ -226,45 +224,6 @@ void SMTEncoder::inlineModifierInvocation(ModifierInvocation const* _invocation,
 		// Functions are popped from the callstack in endVisit(FunctionDefinition)
 	}
 	popInlineFrame(*_definition);
-}
-
-void SMTEncoder::inlineConstructorHierarchy(ContractDefinition const& _contract)
-{
-	auto const& hierarchy = m_currentContract->annotation().linearizedBaseContracts;
-	auto it = find(begin(hierarchy), end(hierarchy), &_contract);
-	solAssert(it != end(hierarchy), "");
-
-	auto nextBase = it + 1;
-	// Initialize the base contracts here as long as their constructors are implicit,
-	// stop when the first explicit constructor is found.
-	while (nextBase != end(hierarchy))
-	{
-		if (auto baseConstructor = (*nextBase)->constructor())
-		{
-			createLocalVariables(*baseConstructor);
-			// If any subcontract explicitly called baseConstructor, use those arguments.
-			if (m_baseConstructorCalls.count(*nextBase))
-				inlineModifierInvocation(m_baseConstructorCalls.at(*nextBase), baseConstructor);
-			else if (baseConstructor->isImplemented())
-			{
-				// The first constructor found is handled like a function
-				// and its pushed into the callstack there.
-				// This if avoids duplication in the callstack.
-				if (!m_callStack.empty())
-					pushCallStack({baseConstructor, nullptr});
-				baseConstructor->accept(*this);
-				// popped by endVisit(FunctionDefinition)
-			}
-			break;
-		}
-		else
-		{
-			initializeStateVariables(**nextBase);
-			++nextBase;
-		}
-	}
-
-	initializeStateVariables(_contract);
 }
 
 bool SMTEncoder::visit(PlaceholderStatement const&)
@@ -770,7 +729,6 @@ void SMTEncoder::initFunction(FunctionDefinition const& _function)
 	m_uninterpretedTerms.clear();
 	createStateVariables(*m_currentContract);
 	createLocalVariables(_function);
-	m_arrayAssignmentHappened = false;
 	clearIndices(m_currentContract, &_function);
 	m_checked = true;
 }
@@ -1630,11 +1588,6 @@ void SMTEncoder::endVisit(IndexRangeAccess const& _indexRangeAccess)
 	/// The actual slice is created by CHC which also assigns the length.
 }
 
-void SMTEncoder::arrayAssignment()
-{
-	m_arrayAssignmentHappened = true;
-}
-
 void SMTEncoder::indexOrMemberAssignment(Expression const& _expr, smtutil::Expression const& _rightHandSide)
 {
 	auto toStore = _rightHandSide;
@@ -2309,9 +2262,6 @@ void SMTEncoder::assignment(VariableDeclaration const& _variable, Expression con
 
 void SMTEncoder::assignment(VariableDeclaration const& _variable, smtutil::Expression const& _value)
 {
-	Type const* type = _variable.type();
-	if (type->category() == Type::Category::Mapping)
-		arrayAssignment();
 	assignment(*m_context.variable(_variable), _value);
 }
 
@@ -2351,15 +2301,11 @@ void SMTEncoder::initializeFunctionCallParameters(CallableDeclaration const& _fu
 	solAssert(funParams.size() == _callArgs.size(), "");
 	for (unsigned i = 0; i < funParams.size(); ++i)
 		if (createVariable(*funParams[i]))
-		{
 			m_context.addAssertion(_callArgs[i] == m_context.newValue(*funParams[i]));
-			if (funParams[i]->annotation().type->category() == Type::Category::Mapping)
-				m_arrayAssignmentHappened = true;
-		}
 
 	std::vector<VariableDeclaration const*> localVars;
 	if (auto const* fun = dynamic_cast<FunctionDefinition const*>(&_function))
-		localVars = localVariablesIncludingModifiers(*fun, m_currentContract);
+		localVars = localVariablesIncludingModifiers(*fun);
 	else
 		localVars = _function.localVariables();
 	for (auto const& variable: localVars)
@@ -2402,7 +2348,7 @@ void SMTEncoder::initializeStateVariables(ContractDefinition const& _contract)
 
 void SMTEncoder::createLocalVariables(FunctionDefinition const& _function)
 {
-	for (auto const& variable: localVariablesIncludingModifiers(_function, m_currentContract))
+	for (auto const& variable: localVariablesIncludingModifiers(_function))
 		createVariable(*variable);
 
 	for (auto const& param: _function.parameters())
@@ -2415,7 +2361,7 @@ void SMTEncoder::createLocalVariables(FunctionDefinition const& _function)
 
 void SMTEncoder::initializeLocalVariables(FunctionDefinition const& _function)
 {
-	for (auto const& variable: localVariablesIncludingModifiers(_function, m_currentContract))
+	for (auto const& variable: localVariablesIncludingModifiers(_function))
 	{
 		solAssert(m_context.knownVariable(*variable), "");
 		m_context.setZeroValue(*variable);
@@ -2433,11 +2379,6 @@ void SMTEncoder::initializeLocalVariables(FunctionDefinition const& _function)
 			solAssert(m_context.knownVariable(*retParam), "");
 			m_context.setZeroValue(*retParam);
 		}
-}
-
-void SMTEncoder::resetStateVariables()
-{
-	m_context.resetVariables([&](VariableDeclaration const& _variable) { return _variable.isStateVariable(); });
 }
 
 void SMTEncoder::resetMemoryVariables()
@@ -2629,30 +2570,11 @@ void SMTEncoder::pushPathCondition(smtutil::Expression const& _e)
 	m_pathConditions.push_back(currentPathConditions() && _e);
 }
 
-void SMTEncoder::setPathCondition(smtutil::Expression const& _e)
-{
-	if (m_pathConditions.empty())
-		m_pathConditions.push_back(_e);
-	else
-		m_pathConditions.back() = _e;
-}
-
 smtutil::Expression SMTEncoder::currentPathConditions()
 {
 	if (m_pathConditions.empty())
 		return smtutil::Expression(true);
 	return m_pathConditions.back();
-}
-
-SecondarySourceLocation SMTEncoder::callStackMessage(std::vector<CallStackEntry> const& _callStack)
-{
-	SecondarySourceLocation callStackLocation;
-	solAssert(!_callStack.empty(), "");
-	callStackLocation.append("Callstack:", SourceLocation());
-	for (auto const& call: _callStack | ranges::views::reverse)
-		if (call.second)
-			callStackLocation.append("", call.second->location());
-	return callStackLocation;
 }
 
 std::pair<CallableDeclaration const*, ASTNode const*> SMTEncoder::popCallStack()
@@ -2671,19 +2593,6 @@ void SMTEncoder::pushCallStack(CallStackEntry _entry)
 void SMTEncoder::addPathImpliedExpression(smtutil::Expression const& _e)
 {
 	m_context.addAssertion(smtutil::Expression::implies(currentPathConditions(), _e));
-}
-
-bool SMTEncoder::isRootFunction()
-{
-	return m_callStack.size() == 1;
-}
-
-bool SMTEncoder::visitedFunction(FunctionDefinition const* _funDef)
-{
-	for (auto const& call: m_callStack)
-		if (call.first == _funDef)
-			return true;
-	return false;
 }
 
 ContractDefinition const* SMTEncoder::currentScopeContract()
@@ -2717,7 +2626,7 @@ void SMTEncoder::clearIndices(ContractDefinition const* _contract, FunctionDefin
 	{
 		for (auto const& var: _function->parameters() + _function->returnParameters())
 			m_context.variable(*var)->resetIndex();
-		for (auto const& var: localVariablesIncludingModifiers(*_function, _contract))
+		for (auto const& var: localVariablesIncludingModifiers(*_function))
 			m_context.variable(*var)->resetIndex();
 	}
 	state().reset();
@@ -2891,18 +2800,6 @@ bool SMTEncoder::isExternalCallToThis(Expression const* _expr) {
 	;
 }
 
-std::string SMTEncoder::extraComment()
-{
-	std::string extra;
-	if (m_arrayAssignmentHappened)
-		extra +=
-			"\nNote that array aliasing is not supported,"
-			" therefore all mapping information is erased after"
-			" a mapping local variable/parameter is assigned.\n"
-			"You can re-introduce information using require().";
-	return extra;
-}
-
 FunctionDefinition const* SMTEncoder::functionCallToDefinition(
 	FunctionCall const& _funCall,
 	ContractDefinition const* _scopeContract,
@@ -2967,9 +2864,9 @@ std::vector<VariableDeclaration const*> SMTEncoder::stateVariablesIncludingInher
 	return {};
 }
 
-std::vector<VariableDeclaration const*> SMTEncoder::localVariablesIncludingModifiers(FunctionDefinition const& _function, ContractDefinition const* _contract)
+std::vector<VariableDeclaration const*> SMTEncoder::localVariablesIncludingModifiers(FunctionDefinition const& _function)
 {
-	return _function.localVariables() + tryCatchVariables(_function) + modifiersVariables(_function, _contract);
+	return _function.localVariables() + tryCatchVariables(_function) + modifiersVariables(_function);
 }
 
 std::vector<VariableDeclaration const*> SMTEncoder::tryCatchVariables(FunctionDefinition const& _function)
@@ -2994,7 +2891,7 @@ std::vector<VariableDeclaration const*> SMTEncoder::tryCatchVariables(FunctionDe
 	return tryCatchVarsVisitor.vars;
 }
 
-std::vector<VariableDeclaration const*> SMTEncoder::modifiersVariables(FunctionDefinition const& _function, ContractDefinition const* _contract)
+std::vector<VariableDeclaration const*> SMTEncoder::modifiersVariables(FunctionDefinition const& _function)
 {
 	struct BlockVars: ASTConstVisitor
 	{
@@ -3009,32 +2906,20 @@ std::vector<VariableDeclaration const*> SMTEncoder::modifiersVariables(FunctionD
 	{
 		if (!invok)
 			continue;
-		auto const* modifier = resolveModifierInvocation(*invok, _contract);
+		auto const* modifier = resolveModifierInvocation(*invok);
 		if (!modifier || visited.count(modifier))
 			continue;
 
 		visited.insert(modifier);
-		if (modifier->isImplemented())
-		{
-			vars += applyMap(modifier->parameters(), [](auto _var) { return _var.get(); });
-			vars += BlockVars(modifier->body()).vars;
-		}
+		vars += applyMap(modifier->parameters(), [](auto _var) { return _var.get(); });
+		vars += BlockVars(modifier->body()).vars;
 	}
 	return vars;
 }
 
-ModifierDefinition const* SMTEncoder::resolveModifierInvocation(ModifierInvocation const& _invocation, ContractDefinition const* _contract)
+ModifierDefinition const* SMTEncoder::resolveModifierInvocation(ModifierInvocation const& _invocation)
 {
-	auto const* modifier = dynamic_cast<ModifierDefinition const*>(_invocation.name().annotation().referencedDeclaration);
-	if (modifier)
-	{
-		VirtualLookup lookup = *_invocation.name().annotation().requiredLookup;
-		solAssert(lookup == VirtualLookup::Virtual || lookup == VirtualLookup::Static, "");
-		solAssert(_contract || lookup == VirtualLookup::Static, "No contract context provided for modifier lookup resolution!");
-		if (lookup == VirtualLookup::Virtual)
-			modifier = &modifier->resolveVirtual(*_contract);
-	}
-	return modifier;
+	return dynamic_cast<ModifierDefinition const*>(_invocation.name().annotation().referencedDeclaration);
 }
 
 std::set<FunctionDefinition const*, ASTNode::CompareByID> const& SMTEncoder::contractFunctions(ContractDefinition const& _contract)

@@ -25,7 +25,7 @@ to receive their Ether - contracts cannot activate themselves.
 .. code-block:: solidity
 
     // SPDX-License-Identifier: GPL-3.0
-    pragma solidity ^0.8.4;
+    pragma solidity >=0.8.4 <0.10.0;
     contract SimpleAuction {
         // Parameters of the auction. Times are either
         // absolute unix timestamps (seconds since 1970-01-01)
@@ -101,7 +101,7 @@ to receive their Ether - contracts cannot activate themselves.
 
             if (highestBid != 0) {
                 // Sending back the Ether by simply using
-                // highestBidder.send(highestBid) is a security risk
+                // highestBidder.call{value: highestBid}("") is a security risk
                 // because it could execute an untrusted contract.
                 // It is always safer to let the recipients
                 // withdraw their Ether themselves.
@@ -121,10 +121,7 @@ to receive their Ether - contracts cannot activate themselves.
                 // before `call` returns.
                 pendingReturns[msg.sender] = 0;
 
-                // msg.sender is not of type `address payable` and must be
-                // explicitly converted using `payable(msg.sender)` in order
-                // use the member function `call()`.
-                (bool success, ) = payable(msg.sender).call{value: amount}("");
+                (bool success, ) = msg.sender.call{value: amount}("");
                 if (!success) {
                     // No need to call throw here, just reset the amount owing
                     pendingReturns[msg.sender] = amount;
@@ -200,7 +197,7 @@ invalid bids.
     :force:
 
     // SPDX-License-Identifier: GPL-3.0
-    pragma solidity ^0.8.4;
+    pragma solidity >=0.8.4 <0.10.0;
     contract BlindAuction {
         struct Bid {
             bytes32 blindedBid;
@@ -312,7 +309,7 @@ invalid bids.
                 // the same deposit.
                 bidToCheck.blindedBid = bytes32(0);
             }
-            (bool success, ) = payable(msg.sender).call{value: refund}("");
+            (bool success, ) = msg.sender.call{value: refund}("");
             require(success);
         }
 
@@ -326,7 +323,7 @@ invalid bids.
                 // conditions -> effects -> interaction).
                 pendingReturns[msg.sender] = 0;
 
-                (bool success, ) = payable(msg.sender).call{value: amount}("");
+                (bool success, ) = msg.sender.call{value: amount}("");
                 require(success);
             }
         }

@@ -17,7 +17,7 @@ contract C {
 }
 // ----
 // getX() -> 0
-// gas irOptimized: 23308
+// gas irOptimized: 23279
 // gas legacy: 23473
 // gas legacyOptimized: 23309
 // setX(int256): 5 ->
@@ -25,7 +25,7 @@ contract C {
 // gas legacy: 43718
 // gas legacyOptimized: 43513
 // getX() -> 5
-// gas irOptimized: 23308
+// gas irOptimized: 23279
 // gas legacy: 23473
 // gas legacyOptimized: 23309
 // add(int256,int256): 200, 99 -> 299

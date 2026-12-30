@@ -21,13 +21,13 @@ contract sender {
 // gas irOptimized: 110732
 // gas legacy: 111388
 // gas legacyOptimized: 111066
-// gas ssaCFGOptimized: 110713
+// gas ssaCFGOptimized: 110855
 // val() -> 0
 // forward(bool): true -> true
-// gas irOptimized: 49567
+// gas irOptimized: 49565
 // val() -> 0x80
 // forward(bool): false -> true
-// gas irOptimized: 31405
+// gas irOptimized: 31404
 // val() -> 0x80
 // forward(bool): true -> true
 // val() -> 0x80

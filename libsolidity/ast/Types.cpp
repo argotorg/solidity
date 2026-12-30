@@ -63,6 +63,29 @@ using namespace solidity::frontend;
 namespace
 {
 
+/// @returns the total amount of bytes in memory taken by type @a _type
+bigint memorySizeInBytes(Type const* _type)
+{
+	solAssert(!dynamic_cast<MappingType const*>(_type), "Mappings are only allowed in storage");
+
+	if (
+		auto const* arrayType = dynamic_cast<ArrayType const*>(_type);
+		arrayType && !arrayType->isDynamicallySized()
+	)
+		return bigint(arrayType->length()) * memorySizeInBytes(arrayType->baseType());
+
+	if (auto const* structType = dynamic_cast<StructType const*>(_type))
+	{
+		bigint size = 0;
+		for (auto const& member: structType->structDefinition().members())
+			size += memorySizeInBytes(member->annotation().type);
+		return size;
+	}
+
+	// value types and dynamically sized arrays
+	return _type->memoryHeadSize();
+}
+
 /// Checks whether _mantissa * (10 ** _expBase10) fits into 4096 bits.
 bool fitsPrecisionBase10(bigint const& _mantissa, uint32_t _expBase10)
 {
@@ -313,30 +336,13 @@ MemberList const& Type::members(ASTNode const* _currentScope) const
 	return *m_members[_currentScope];
 }
 
-Type const* Type::fullEncodingType(bool _inLibraryCall, bool _encoderV2, bool) const
+Type const* Type::fullEncodingType(bool _inLibraryCall) const
 {
 	Type const* encodingType = mobileType();
 	if (encodingType)
 		encodingType = encodingType->interfaceType(_inLibraryCall);
 	if (encodingType)
 		encodingType = encodingType->encodingType();
-	// Structs are fine in the following circumstances:
-	// - ABIv2 or,
-	// - storage struct for a library
-	if (_inLibraryCall && encodingType && encodingType->dataStoredIn(DataLocation::Storage))
-		return encodingType;
-	Type const* baseType = encodingType;
-	while (auto const* arrayType = dynamic_cast<ArrayType const*>(baseType))
-	{
-		baseType = arrayType->baseType();
-
-		auto const* baseArrayType = dynamic_cast<ArrayType const*>(baseType);
-		if (!_encoderV2 && baseArrayType && baseArrayType->isDynamicallySized())
-			return nullptr;
-	}
-	if (!_encoderV2 && dynamic_cast<StructType const*>(baseType))
-		return nullptr;
-
 	return encodingType;
 }
 
@@ -1754,37 +1760,15 @@ bool ArrayType::operator==(ArrayType const& _other) const
 	return isDynamicallySized() || length() == _other.length();
 }
 
-BoolResult ArrayType::validForLocation(DataLocation _loc) const
+BoolResult ArrayType::sizeValidForLocation(DataLocation _loc) const
 {
-	if (auto arrayBaseType = dynamic_cast<ArrayType const*>(baseType()))
-	{
-		BoolResult result = arrayBaseType->validForLocation(_loc);
-		if (!result)
-			return result;
-	}
 	if (isDynamicallySized())
 		return true;
 	switch (_loc)
 	{
 		case DataLocation::Memory:
 		{
-			bigint size = bigint(length());
-			auto type = m_baseType;
-			while (auto arrayType = dynamic_cast<ArrayType const*>(type))
-			{
-				if (arrayType->isDynamicallySized())
-					break;
-				else
-				{
-					size *= arrayType->length();
-					type = arrayType->baseType();
-				}
-			}
-			if (type->isDynamicallySized())
-				size *= type->memoryHeadSize();
-			else
-				size *= type->memoryDataSize();
-			if (size >= std::numeric_limits<unsigned>::max())
+			if (memorySizeInBytes(this) >= std::numeric_limits<unsigned>::max())
 				return BoolResult::err("Type too large for memory.");
 			break;
 		}
@@ -2122,6 +2106,7 @@ Type const* ArraySliceType::mobileType() const
 	if (
 		m_arrayType.dataStoredIn(DataLocation::CallData) &&
 		m_arrayType.isDynamicallySized() &&
+		m_arrayType.baseType()->interfaceType(false) &&
 		!m_arrayType.baseType()->isDynamicallyEncoded()
 	)
 		return &m_arrayType;
@@ -2524,23 +2509,114 @@ Declaration const* StructType::typeDefinition() const
 	return &structDefinition();
 }
 
-BoolResult StructType::validForLocation(DataLocation _loc) const
+BoolResult StructType::sizeValidForLocation(DataLocation _loc) const
 {
-	for (auto const& member: m_struct.members())
-		if (auto referenceType = dynamic_cast<ReferenceType const*>(member->annotation().type))
+	switch (_loc)
+	{
+		case DataLocation::Storage:
 		{
-			BoolResult result = referenceType->validForLocation(_loc);
-			if (!result)
-				return result;
+			if (storageSizeUpperBound() >= bigint(1) << 256)
+				return BoolResult::err("Type too large for storage.");
+			break;
 		}
+		case DataLocation::Memory:
+		{
+			if (memorySizeInBytes(this) >= std::numeric_limits<unsigned>::max())
+				return BoolResult::err("Type too large for memory.");
+			break;
+		}
+		case DataLocation::CallData:
+		{
+			bigint size = 0;
+			for (auto const& member: members(nullptr))
+				size += member.type->calldataHeadSize();
 
-	if (
-		_loc == DataLocation::Storage &&
-		storageSizeUpperBound() >= bigint(1) << 256
-	)
-		return BoolResult::err("Type too large for storage.");
+			if (size >= std::numeric_limits<unsigned>::max())
+				return BoolResult::err("Type too large for calldata.");
+			break;
+		}
+		case DataLocation::Transient:
+			solUnimplemented("Transient data location is only supported for value types.");
+			break;
+	}
 
 	return true;
+}
+
+namespace
+{
+
+using VisitedStructs = std::set<std::pair<StructDefinition const*, DataLocation>>;
+
+BoolResult validForLocationRecursive(Type const* _type, DataLocation _loc, VisitedStructs& _visitedStructs)
+{
+	if (auto const* mappingType = dynamic_cast<MappingType const*>(_type))
+	{
+		solAssert(_loc == DataLocation::Storage);
+		return validForLocationRecursive(mappingType->valueType(), _loc, _visitedStructs);
+	}
+
+	if (auto const* arrayType = dynamic_cast<ArrayType const*>(_type))
+	{
+		if (
+			BoolResult result = validForLocationRecursive(arrayType->baseType(), _loc, _visitedStructs);
+			!result
+		)
+			return result;
+		return arrayType->sizeValidForLocation(_loc);
+	}
+
+	if (auto const* structType = dynamic_cast<StructType const*>(_type))
+	{
+		if (!_visitedStructs.emplace(&structType->structDefinition(), _loc).second)
+			return true;
+		for (auto const& member: structType->structDefinition().members())
+			if (
+				BoolResult result = validForLocationRecursive(member->annotation().type, _loc, _visitedStructs);
+				!result
+			)
+				return result;
+		return structType->sizeValidForLocation(_loc);
+	}
+
+	solAssert(!dynamic_cast<ReferenceType const*>(_type), "Validation not implemented for this reference type");
+
+	return true;
+}
+
+bool containsInternalFunctionTypeRecursive(Type const* _type, std::set<StructDefinition const*>& _visitedStructs)
+{
+	if (auto const* arrayType = dynamic_cast<ArrayType const*>(_type))
+		return containsInternalFunctionTypeRecursive(arrayType->baseType(), _visitedStructs);
+
+	if (auto const* structType = dynamic_cast<StructType const*>(_type))
+	{
+		if (!_visitedStructs.insert(&structType->structDefinition()).second)
+			return false;
+		for (auto const& member: structType->structDefinition().members())
+			if (containsInternalFunctionTypeRecursive(member->annotation().type, _visitedStructs))
+				return true;
+		return false;
+	}
+
+	auto const* functionType = dynamic_cast<FunctionType const*>(_type);
+	return functionType && functionType->kind() == FunctionType::Kind::Internal;
+}
+
+}
+
+bool solidity::frontend::containsInternalFunctionType(Type const* _type)
+{
+	solAssert(_type);
+	std::set<StructDefinition const*> visitedStructs;
+	return containsInternalFunctionTypeRecursive(_type, visitedStructs);
+}
+
+BoolResult solidity::frontend::validForLocation(Type const* _type, DataLocation _loc)
+{
+	solAssert(_type);
+	VisitedStructs visitedStructs;
+	return validForLocationRecursive(_type, _loc, visitedStructs);
 }
 
 bool StructType::recursive() const
@@ -3074,28 +3150,6 @@ std::vector<std::string> FunctionType::parameterNames() const
 	if (!hasBoundFirstArgument())
 		return m_parameterNames;
 	return std::vector<std::string>(m_parameterNames.cbegin() + 1, m_parameterNames.cend());
-}
-
-TypePointers FunctionType::returnParameterTypesWithoutDynamicTypes() const
-{
-	TypePointers returnParameterTypes = m_returnParameterTypes;
-
-	if (
-		m_kind == Kind::External ||
-		m_kind == Kind::DelegateCall ||
-		m_kind == Kind::BareCall ||
-		m_kind == Kind::BareCallCode ||
-		m_kind == Kind::BareDelegateCall ||
-		m_kind == Kind::BareStaticCall
-	)
-		for (auto& param: returnParameterTypes)
-		{
-			solAssert(param->decodingType(), "");
-			if (param->decodingType()->isDynamicallyEncoded())
-				param = TypeProvider::inaccessibleDynamic();
-		}
-
-	return returnParameterTypes;
 }
 
 TypePointers FunctionType::parameterTypes() const
@@ -3726,10 +3780,10 @@ std::string FunctionType::externalIdentifierHex() const
 	return util::selectorFromSignatureH32(externalSignature()).hex();
 }
 
-bool FunctionType::isPure() const
+bool FunctionType::returnsRuntimeConstant() const
 {
-	// TODO: replace this with m_stateMutability == StateMutability::Pure once
-	//       the callgraph analyzer is in place
+	// TODO: extend this to user-defined functions once the callgraph analyzer is in place.
+	//       Being `pure` is not enough: pure functions can read e.g. `msg.data`.
 	return
 		m_kind == Kind::KECCAK256 ||
 		m_kind == Kind::ECRecover ||

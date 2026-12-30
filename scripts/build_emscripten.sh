@@ -33,9 +33,9 @@ if (( $# != 0 )); then
     params="$(printf "%q " "${@}")"
 fi
 
-# ghcr.io/argotorg/solidity-buildpack-deps:emscripten-28
+# ghcr.io/argotorg/solidity-buildpack-deps:emscripten-29
 # NOTE: Without `safe.directory` git would assume it's not safe to operate on /root/project since it's owned by a different user.
 # See https://github.blog/2022-04-12-git-security-vulnerability-announced/
 docker run -v "$(pwd):/root/project" -w /root/project \
-    ghcr.io/argotorg/solidity-buildpack-deps@sha256:f9ae0968000ca367ad2c3743a1e6b72c9f3bf32ad42960dab4ee1686d67dc259 \
+    ghcr.io/argotorg/solidity-buildpack-deps@sha256:7e43a04609392822db885a0c794cbb04429c250befbb523c0c4ed812164cf8eb \
     /bin/bash -c "git config --global --add safe.directory /root/project && ./scripts/ci/build_emscripten.sh ${params}"

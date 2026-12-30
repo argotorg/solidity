@@ -69,7 +69,7 @@
 #include <libyul/AST.h>
 #include <libyul/Object.h>
 
-#include <libyul/backends/evm/NoOutputAssembly.h>
+#include <libyul/backends/evm/EVMDialect.h>
 
 #include <libsolutil/CommonData.h>
 #include <libsolutil/Profiler.h>
@@ -105,7 +105,6 @@ void OptimiserSuite::run(
 	bool usesOptimizedCodeGenerator =
 		_optimizeStackAllocation &&
 		evmDialect &&
-		evmDialect->evmVersion().canOverchargeGasForCall() &&
 		evmDialect->providesObjectAccess();
 	bool usesSSACFGCodeGenerator = usesOptimizedCodeGenerator && _viaSSACFG;
 	std::set<YulName> reservedIdentifiers = _externallyUsedIdentifiers;
@@ -121,7 +120,13 @@ void OptimiserSuite::run(
 	}
 
 	NameDispenser dispenser{dialect, astRoot, reservedIdentifiers};
-	OptimiserStepContext context{dialect, dispenser, reservedIdentifiers, _expectedExecutionsPerDeployment};
+	OptimiserStepContext context{
+		dialect,
+		dispenser,
+		reservedIdentifiers,
+		_expectedExecutionsPerDeployment,
+		usesSSACFGCodeGenerator ? TargetCodeTransform::SSACFG : TargetCodeTransform::Classic
+	};
 
 	OptimiserSuite suite(context, Debug::None);
 

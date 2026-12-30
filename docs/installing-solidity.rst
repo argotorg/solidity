@@ -323,7 +323,7 @@ The following are dependencies for all builds of Solidity:
 +-----------------------------------+-------------------------------------------------------+
 | Software                          | Notes                                                 |
 +===================================+=======================================================+
-| `CMake`_ (version 3.21.3+)        | Cross-platform build file generator.                  |
+| `CMake`_ (version 3.28+)          | Cross-platform build file generator.                  |
 +-----------------------------------+-------------------------------------------------------+
 | `Boost`_ (version 1.83+)          | C++ libraries.                                        |
 +-----------------------------------+-------------------------------------------------------+
@@ -370,10 +370,8 @@ Minimum Compiler Versions
 
 The following C++ compilers and their minimum versions can build the Solidity codebase:
 
-.. Note: Minimum versions for GCC and Clang are based on availability in Ubuntu 24.04.
-
-- `GCC <https://gcc.gnu.org>`_, version 13.3+
-- `Clang <https://clang.llvm.org/>`_, version 19.1.1+
+- `GCC <https://gcc.gnu.org>`_, version 13.4+
+- `Clang <https://clang.llvm.org/>`_, version 19.1.7+
 - `MSVC <https://visualstudio.microsoft.com/vs/>`_, version 2022+
 
 Prerequisites - macOS
@@ -527,7 +525,7 @@ If you are interested what CMake options are available run ``cmake .. -LH``.
 
 SMT Solvers
 -----------
-Solidity can optionally use SMT solvers, namely ``z3``, ``cvc5`` and ``Eldarica``,
+Solidity can optionally use SMT solvers, namely ``z3``, and ``Eldarica``,
 but their presence is checked only at runtime, they are not needed for the build to succeed.
 
 .. note::

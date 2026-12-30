@@ -33,6 +33,8 @@
 #include <libsolutil/Exceptions.h>
 
 #include <map>
+#include <optional>
+#include <vector>
 
 namespace solidity::yul
 {
@@ -110,6 +112,8 @@ struct InterpreterState
 	u256 slotnum = 0xaaaaaaaa;
 	/// Log of changes / effects. Sholud be structured data in the future.
 	std::vector<std::string> trace;
+	/// If set, collects the results of mload, sload and keccak256 in execution order.
+	std::optional<std::vector<u256>> loadedValues;
 	/// This is actually an input parameter that more or less limits the runtime.
 	size_t maxTraceSize = 0;
 	size_t maxSteps = 0;

@@ -31,27 +31,25 @@ contract D {
         return (CPure(address(new C()))).f();
     }
 }
-// ====
-// EVMVersion: >=byzantium
 // ----
 // f() -> 0x1 # This should work, next should throw #
 // gas legacy: 76495
 // gas legacy code: 25600
 // fview() -> FAILURE
-// gas irOptimized: 98425585
-// gas irOptimized code: 13000
+// gas irOptimized: 98427553
+// gas irOptimized code: 11000
 // gas legacy: 98413173
 // gas legacy code: 25600
 // gas legacyOptimized: 98425379
 // gas legacyOptimized code: 13200
-// gas ssaCFGOptimized: 98426960
-// gas ssaCFGOptimized code: 11600
+// gas ssaCFGOptimized: 98428925
+// gas ssaCFGOptimized code: 9600
 // fpure() -> FAILURE
-// gas irOptimized: 98425585
-// gas irOptimized code: 13000
+// gas irOptimized: 98427554
+// gas irOptimized code: 11000
 // gas legacy: 98413173
 // gas legacy code: 25600
 // gas legacyOptimized: 98425379
 // gas legacyOptimized code: 13200
-// gas ssaCFGOptimized: 98426960
-// gas ssaCFGOptimized code: 11600
+// gas ssaCFGOptimized: 98428926
+// gas ssaCFGOptimized code: 9600
