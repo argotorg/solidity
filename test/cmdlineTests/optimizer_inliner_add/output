@@ -53,13 +53,12 @@ sub_0: assembly {
         /* "input.sol":217:297  for(uint x = 0; x < 10; x = unsafe_add(x, unsafe_add(x, 1)))... */
     tag_7:
         /* "input.sol":237:239  10 */
-      0x0a
+      0x09
         /* "input.sol":233:234  x */
       dup2
         /* "input.sol":233:239  x < 10 */
-      lt
+      gt
         /* "input.sol":217:297  for(uint x = 0; x < 10; x = unsafe_add(x, unsafe_add(x, 1)))... */
-      iszero
       tag_8
       jumpi
         /* "input.sol":149:154  x + y */

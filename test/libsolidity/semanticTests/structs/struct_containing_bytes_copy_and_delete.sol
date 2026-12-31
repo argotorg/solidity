@@ -24,8 +24,8 @@ contract c {
 // storageEmpty -> 1
 // set(uint256,bytes,uint256): 12, 0x60, 13, 33, "12345678901234567890123456789012", "3" -> true
 // gas irOptimized: 133554
-// gas legacy: 134624
-// gas legacyOptimized: 133857
+// gas legacy: 134621
+// gas legacyOptimized: 133854
 // gas ssaCFGOptimized: 133578
 // test(uint256): 32 -> "3"
 // storageEmpty -> 0
@@ -33,8 +33,8 @@ contract c {
 // storageEmpty -> 1
 // set(uint256,bytes,uint256): 12, 0x60, 13, 33, "12345678901234567890123456789012", "3" -> true
 // gas irOptimized: 133554
-// gas legacy: 134624
-// gas legacyOptimized: 133857
+// gas legacy: 134621
+// gas legacyOptimized: 133854
 // gas ssaCFGOptimized: 133578
 // storageEmpty -> 0
 // del() -> true

@@ -48,14 +48,14 @@ contract test {
 }
 // ----
 // constructor()
-// gas irOptimized: 177136
-// gas irOptimized code: 1665200
-// gas legacy: 209723
-// gas legacy code: 2205000
-// gas legacyOptimized: 178012
-// gas legacyOptimized code: 1669600
-// gas ssaCFGOptimized: 171088
-// gas ssaCFGOptimized code: 1588400
+// gas irOptimized: 177168
+// gas irOptimized code: 1664400
+// gas legacy: 209707
+// gas legacy code: 2204800
+// gas legacyOptimized: 178020
+// gas legacyOptimized code: 1669400
+// gas ssaCFGOptimized: 171008
+// gas ssaCFGOptimized code: 1587400
 // div(int256,int256): 3141592653589793238, 88714123 -> 35412542528203691288251815328
 // gas irOptimized: 22042
 // gas legacy: 22736
@@ -69,17 +69,17 @@ contract test {
 // gas legacy: 24787
 // gas legacyOptimized: 24105
 // gm(int256,int256): 3141592653589793238, 88714123 -> 16694419339601
-// gas irOptimized: 22802
+// gas irOptimized: 22799
 // gas legacy: 23202
 // gas legacyOptimized: 22685
 // log10(int256): 3141592653589793238 -> 4971498726941338506
-// gas irOptimized: 30297
-// gas legacy: 32841
-// gas legacyOptimized: 30249
+// gas irOptimized: 30284
+// gas legacy: 32721
+// gas legacyOptimized: 30129
 // log2(int256): 3141592653589793238 -> 1651496129472318782
-// gas irOptimized: 28563
-// gas legacy: 30979
-// gas legacyOptimized: 28357
+// gas irOptimized: 28552
+// gas legacy: 30859
+// gas legacyOptimized: 28237
 // mul(int256,int256): 3141592653589793238, 88714123 -> 278703637
 // gas irOptimized: 22144
 // gas legacy: 22775
@@ -89,10 +89,10 @@ contract test {
 // gas legacy: 23453
 // gas legacyOptimized: 22921
 // sqrt(int256): 3141592653589793238 -> 1772453850905516027
-// gas irOptimized: 22455
+// gas irOptimized: 22452
 // gas legacy: 22784
 // gas legacyOptimized: 22420
 // benchmark(int256): 3141592653589793238 -> 998882724338592125, 1000000000000000000, 1000000000000000000
-// gas irOptimized: 34890
-// gas legacy: 35244
-// gas legacyOptimized: 33996
+// gas irOptimized: 34857
+// gas legacy: 35205
+// gas legacyOptimized: 33957

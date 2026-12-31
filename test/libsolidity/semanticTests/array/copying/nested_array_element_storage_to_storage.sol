@@ -68,18 +68,18 @@ contract C {
 }
 // ----
 // test1() ->
-// gas irOptimized: 150417
+// gas irOptimized: 150378
 // gas legacy: 156275
 // gas legacyOptimized: 150983
-// gas ssaCFGOptimized: 150510
+// gas ssaCFGOptimized: 150471
 // test2() ->
-// gas irOptimized: 147310
+// gas irOptimized: 147286
 // gas legacy: 153508
 // gas legacyOptimized: 148067
-// gas ssaCFGOptimized: 147488
+// gas ssaCFGOptimized: 147464
 // test3() ->
-// gas irOptimized: 124268
+// gas irOptimized: 124256
 // gas legacy: 130649
-// gas legacyOptimized: 125142
-// gas ssaCFGOptimized: 124180
+// gas legacyOptimized: 125133
+// gas ssaCFGOptimized: 124168
 // test4() ->

@@ -16,9 +16,9 @@ contract C {
 // constructor() ->
 // gas irOptimized: 70036
 // gas irOptimized code: 82600
-// gas legacy: 82688
+// gas legacy: 82665
 // gas legacy code: 153800
-// gas legacyOptimized: 69675
+// gas legacyOptimized: 69640
 // gas legacyOptimized code: 79200
 // gas ssaCFGOptimized: 69663
 // gas ssaCFGOptimized code: 81000

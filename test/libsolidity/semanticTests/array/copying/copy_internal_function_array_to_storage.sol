@@ -18,6 +18,6 @@ contract C {
 }
 // ----
 // one() -> 3
-// gas legacy: 142687
-// gas legacyOptimized: 135991
+// gas legacy: 142612
+// gas legacyOptimized: 135898
 // two() -> FAILURE, hex"4e487b71", 0x51

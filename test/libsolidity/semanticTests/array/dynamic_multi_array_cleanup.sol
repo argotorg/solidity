@@ -16,10 +16,10 @@ contract c {
 // ----
 // storageEmpty -> 1
 // fill() -> 8
-// gas irOptimized: 122953
+// gas irOptimized: 122830
 // gas legacy: 121602
-// gas legacyOptimized: 120589
-// gas ssaCFGOptimized: 123097
+// gas legacyOptimized: 120577
+// gas ssaCFGOptimized: 122941
 // storageEmpty -> 0
 // clear() ->
 // storageEmpty -> 1

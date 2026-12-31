@@ -53,13 +53,12 @@ sub_0: assembly {
         /* "input.sol":209:271  for(uint x = 0; x < 10; x = unsafe_inc(x))... */
     tag_7:
         /* "input.sol":229:231  10 */
-      0x0a
+      0x09
         /* "input.sol":225:226  x */
       dup2
         /* "input.sol":225:231  x < 10 */
-      lt
+      gt
         /* "input.sol":209:271  for(uint x = 0; x < 10; x = unsafe_inc(x))... */
-      iszero
       tag_8
       jumpi
         /* "input.sol":145:146  1 */

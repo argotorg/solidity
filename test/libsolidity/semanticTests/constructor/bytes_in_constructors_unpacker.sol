@@ -10,9 +10,9 @@ contract Test {
 // constructor(): 7, 0x40, 78, "abcdefghijklmnopqrstuvwxyzabcdef", "ghijklmnopqrstuvwxyzabcdefghijkl", "mnopqrstuvwxyz" ->
 // gas irOptimized: 181223
 // gas irOptimized code: 72800
-// gas legacy: 195484
+// gas legacy: 195449
 // gas legacy code: 109400
-// gas legacyOptimized: 181853
+// gas legacyOptimized: 181818
 // gas legacyOptimized code: 71400
 // gas ssaCFGOptimized: 180833
 // gas ssaCFGOptimized code: 71200

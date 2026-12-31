@@ -20,6 +20,6 @@ contract C {
 // ----
 // g() -> 2, 6
 // gas irOptimized: 178131
-// gas legacy: 181357
-// gas legacyOptimized: 179055
-// gas ssaCFGOptimized: 178228
+// gas legacy: 181354
+// gas legacyOptimized: 179037
+// gas ssaCFGOptimized: 178216

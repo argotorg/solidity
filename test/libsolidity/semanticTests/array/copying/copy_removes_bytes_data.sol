@@ -8,8 +8,8 @@ contract c {
 // ----
 // set(): 1, 2, 3, 4, 5 -> true
 // gas irOptimized: 177312
-// gas legacy: 177953
-// gas legacyOptimized: 177551
+// gas legacy: 177950
+// gas legacyOptimized: 177548
 // gas ssaCFGOptimized: 177333
 // storageEmpty -> 0
 // reset() -> true

@@ -201,7 +201,7 @@ EVM assembly:
                     "end": 563,
                     "name": "PUSH",
                     "source": -1,
-                    "value": "4"
+                    "value": "3"
                 },
                 {
                     "begin": 546,
@@ -212,13 +212,7 @@ EVM assembly:
                 {
                     "begin": 543,
                     "end": 564,
-                    "name": "LT",
-                    "source": -1
-                },
-                {
-                    "begin": 536,
-                    "end": 565,
-                    "name": "ISZERO",
+                    "name": "GT",
                     "source": -1
                 },
                 {

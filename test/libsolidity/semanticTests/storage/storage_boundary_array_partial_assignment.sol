@@ -28,10 +28,10 @@ contract C {
 // ----
 // x() -> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 // fillArray()
-// gas irOptimized: 220695
-// gas legacy: 221456
-// gas legacyOptimized: 220893
-// gas ssaCFGOptimized: 220694
+// gas irOptimized: 220665
+// gas legacy: 221426
+// gas legacyOptimized: 220863
+// gas ssaCFGOptimized: 220664
 // x() -> 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 // partialAssignArrayCrossStorageBoundary()
 // x() -> 11, 12, 13, 14, 15, 16, 17, 0, 0, 0
@@ -39,4 +39,4 @@ contract C {
 // x() -> 21, 22, 23, 0, 0, 0, 0, 0, 0, 0
 // gas irOptimized: 44151
 // gas legacy: 46012
-// gas legacyOptimized: 43907
+// gas legacyOptimized: 43874

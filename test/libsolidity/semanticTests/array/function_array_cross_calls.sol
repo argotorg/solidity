@@ -42,11 +42,11 @@ contract C {
 }
 // ----
 // test() -> 5, 6, 7
-// gas irOptimized: 86257
-// gas irOptimized code: 161000
+// gas irOptimized: 86251
+// gas irOptimized code: 160600
 // gas legacy: 97551
 // gas legacy code: 342800
-// gas legacyOptimized: 87808
-// gas legacyOptimized code: 193000
-// gas ssaCFGOptimized: 86268
-// gas ssaCFGOptimized code: 152800
+// gas legacyOptimized: 87788
+// gas legacyOptimized code: 192800
+// gas ssaCFGOptimized: 86250
+// gas ssaCFGOptimized code: 152200

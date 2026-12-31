@@ -33,5 +33,5 @@ contract C {
 // compileViaYul: true
 // ----
 // f() -> 42, 2, 99, 99
-// gas irOptimized: 116407
-// gas ssaCFGOptimized: 116354
+// gas irOptimized: 116398
+// gas ssaCFGOptimized: 116345

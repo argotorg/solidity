@@ -48,14 +48,14 @@ contract test {
 }
 // ----
 // constructor()
-// gas irOptimized: 169847
-// gas irOptimized code: 1568200
-// gas legacy: 195206
-// gas legacy code: 1999000
-// gas legacyOptimized: 168857
-// gas legacyOptimized code: 1556200
-// gas ssaCFGOptimized: 163987
-// gas ssaCFGOptimized code: 1497200
+// gas irOptimized: 169764
+// gas irOptimized code: 1567400
+// gas legacy: 195178
+// gas legacy code: 1998800
+// gas legacyOptimized: 168841
+// gas legacyOptimized code: 1556000
+// gas ssaCFGOptimized: 163895
+// gas ssaCFGOptimized code: 1496200
 // div(uint256,uint256): 3141592653589793238, 88714123 -> 35412542528203691288251815328
 // gas irOptimized: 21909
 // gas legacy: 22475
@@ -69,15 +69,15 @@ contract test {
 // gas legacy: 24738
 // gas legacyOptimized: 24058
 // gm(uint256,uint256): 3141592653589793238, 88714123 -> 16694419339601
-// gas irOptimized: 22783
+// gas irOptimized: 22780
 // gas legacy: 23244
 // gas legacyOptimized: 22727
 // log10(uint256): 3141592653589793238 -> 0x44fe4fc084a52b8a
-// gas irOptimized: 30076
+// gas irOptimized: 30067
 // gas legacy: 32808
 // gas legacyOptimized: 29912
 // log2(uint256): 3141592653589793238 -> 1651496129472318782
-// gas irOptimized: 28104
+// gas irOptimized: 28095
 // gas legacy: 30900
 // gas legacyOptimized: 27994
 // mul(uint256,uint256): 3141592653589793238, 88714123 -> 278703637
@@ -89,10 +89,10 @@ contract test {
 // gas legacy: 23196
 // gas legacyOptimized: 22652
 // sqrt(uint256): 3141592653589793238 -> 1772453850905516027
-// gas irOptimized: 22478
+// gas irOptimized: 22475
 // gas legacy: 22803
 // gas legacyOptimized: 22439
 // benchmark(uint256): 3141592653589793238 -> 998882724338592125, 1000000000000000000, 1000000000000000000
-// gas irOptimized: 33958
-// gas legacy: 34006
-// gas legacyOptimized: 32724
+// gas irOptimized: 33925
+// gas legacy: 33973
+// gas legacyOptimized: 32691
