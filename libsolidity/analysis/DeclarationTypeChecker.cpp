@@ -279,42 +279,71 @@ void DeclarationTypeChecker::endVisit(Mapping const& _mapping)
 	_mapping.annotation().type = TypeProvider::mapping(keyType, keyName, valueType, valueName);
 
 	// Check if parameter names are conflicting.
-	if (!keyName.empty())
+	// Each mapping is visited on its own, so comparing this mapping's key name
+	// with the names nested below it also covers conflicts between nested keys
+	// and the final value name. The name of a nested mapping value (an
+	// intermediate value name) is not a key of any mapping, so compare it here
+	// with this mapping's key name and with every name nested below it.
+	if (!keyName.empty() || (!valueName.empty() && dynamic_cast<MappingType const*>(valueType)))
 	{
+		if (
+			!keyName.empty() &&
+			!valueName.empty() &&
+			keyName == valueName &&
+			dynamic_cast<MappingType const*>(valueType)
+		)
+			m_errorReporter.declarationError(
+				1809_error,
+				_mapping.location(),
+				"Conflicting parameter name \"" + keyName + "\" in mapping."
+			);
 		auto childMappingType = dynamic_cast<MappingType const*>(valueType);
 		ASTString currentValueName = valueName;
 		bool loop = true;
 		while (loop)
 		{
-			bool isError = false;
+			ASTString conflict;
 			// Value type is a mapping.
 			if (childMappingType)
 			{
 				// Compare top mapping's key name with child mapping's key name.
 				ASTString childKeyName = childMappingType->keyName();
-				if (keyName == childKeyName)
-					isError = true;
+				if (!keyName.empty() && keyName == childKeyName)
+					conflict = keyName;
+				else if (!valueName.empty() && valueName == childKeyName)
+					conflict = valueName;
 
-				auto valueType = childMappingType->valueType();
+				auto nestedValueType = childMappingType->valueType();
 				currentValueName = childMappingType->valueName();
-				childMappingType = dynamic_cast<MappingType const*>(valueType);
+				childMappingType = dynamic_cast<MappingType const*>(nestedValueType);
+
+				// currentValueName is an intermediate value name only while the
+				// nested value is itself a mapping.
+				if (conflict.empty() && childMappingType && !valueName.empty() && valueName == currentValueName)
+					conflict = valueName;
 			}
 			else
 			{
 				// Compare top mapping's key name with the value name.
-				if (keyName == currentValueName)
-					isError = true;
+				if (!keyName.empty() && keyName == currentValueName)
+					conflict = keyName;
+				else if (
+					!valueName.empty() &&
+					valueName == currentValueName &&
+					dynamic_cast<MappingType const*>(valueType)
+				)
+					conflict = valueName;
 
 				loop = false; // We arrived at the end of mapping recursion.
 			}
 
 			// Report error.
-			if (isError)
+			if (!conflict.empty())
 			{
 				m_errorReporter.declarationError(
 					1809_error,
 					_mapping.location(),
-					"Conflicting parameter name \"" + keyName + "\" in mapping."
+					"Conflicting parameter name \"" + conflict + "\" in mapping."
 				);
 			}
 		}
