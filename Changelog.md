@@ -11,6 +11,7 @@ Compiler Features:
 * Commandline Interface: Emit a deprecation warning for the `--gas` option.
 * Commandline Interface: Emit a deprecation warning for the `--machine` option.
 * Commandline Interface: Emit a deprecation warning for the `--yul-dialect` option.
+* Peephole Optimizer: Remove `iszero` after a comparison with a constant below 256 by flipping the comparison and adjusting the constant by one, which also restores the shorter function dispatch check in contracts whose fallback function is not inlined.
 * Standard JSON Interface: Emit a deprecation warning for the `evm.gasEstimates` output.
 * Yul IR Code Generation: Check for `callvalue()` only once in the dispatcher if the contract has no payable functions in order to reduce the code size.
 * Yul IR Code Generation: Omit redundant ABI decoding for external functions without parameters in order to reduce the code size.

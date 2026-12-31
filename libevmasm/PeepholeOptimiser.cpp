@@ -25,6 +25,8 @@
 #include <libevmasm/AssemblyItem.h>
 #include <libevmasm/SemanticInformation.h>
 
+#include <optional>
+
 using namespace solidity;
 using namespace solidity::evmasm;
 
@@ -466,6 +468,113 @@ struct TruthyAnd: SimplePeepholeOptimizerMethod<TruthyAnd>
 	}
 };
 
+/// Removes an ISZERO that negates a comparison with a small constant, by flipping the
+/// comparison and moving the constant by one:
+/// PUSH c X GT ISZERO -> PUSH c+1 X LT  (not X > c  <=>  X < c+1)
+/// PUSH c X LT ISZERO -> PUSH c-1 X GT  (not X < c  <=>  X > c-1)
+/// PUSH c GT ISZERO -> PUSH c-1 LT      (not c > x  <=>  c-1 < x)
+/// PUSH c LT ISZERO -> PUSH c+1 GT      (not c < x  <=>  c+1 > x)
+/// and likewise for SGT and SLT. X is a single item that pushes one value and pops none.
+/// Both the old and the new constant have to be below 0x100. The constant optimiser chooses
+/// how to encode larger constants by how often each value occurs, so changing one of them
+/// can make the code around other occurrences larger or more expensive.
+/// The rule does not apply if the other operand is a constant pushed right before, directly or
+/// through a DUP. The common subexpression eliminator folds such comparisons, but it only
+/// replaces a block if the result is shorter, which it may no longer be without the ISZERO.
+struct ComparisonIsZero
+{
+	static bool apply(OptimiserState& _state)
+	{
+		auto const& items = _state.items;
+		size_t const i = _state.i;
+		if (i + 3 > items.size() || items[i].type() != Push)
+			return false;
+
+		size_t constantsBefore = 0;
+		while (constantsBefore < i && items[i - 1 - constantsBefore].type() == Push)
+			constantsBefore++;
+
+		if (constantsBefore == 0 && applyWindow(_state, 3, std::nullopt))
+			return true;
+		if (
+			i + 4 <= items.size() &&
+			pushesOneIndependentValue(items[i + 1]) &&
+			!pushesConstant(items[i + 1], constantsBefore)
+		)
+			return applyWindow(_state, 4, items[i + 1]);
+		return false;
+	}
+
+private:
+	/// Rewrites the window PUSH c [X] COMPARISON ISZERO starting at the current position,
+	/// where X is present if and only if @a _windowSize is 4.
+	static bool applyWindow(OptimiserState& _state, size_t _windowSize, std::optional<AssemblyItem> const& _x)
+	{
+		AssemblyItems const& items = _state.items;
+		size_t const end = _state.i + _windowSize;
+		AssemblyItem const& push = items[_state.i];
+		AssemblyItem const& comparison = items[end - 2];
+		if (items[end - 1] != Instruction::ISZERO || comparison.type() != Operation)
+			return false;
+		// A second ISZERO would cancel the first one (see IsZeroIsZeroJumpI).
+		if (end < items.size() && items[end] == Instruction::ISZERO)
+			return false;
+
+		static std::map<Instruction, Instruction> const flipped{
+			{Instruction::LT, Instruction::GT},
+			{Instruction::GT, Instruction::LT},
+			{Instruction::SLT, Instruction::SGT},
+			{Instruction::SGT, Instruction::SLT}
+		};
+		auto const flippedComparison = flipped.find(comparison.instruction());
+		if (flippedComparison == flipped.end())
+			return false;
+
+		// Without X, the constant is the left-hand side of the comparison, which reverses
+		// the direction of the step. Signed and unsigned comparisons agree on small constants.
+		bool const isGreater = (comparison == Instruction::GT || comparison == Instruction::SGT);
+		bool const increment = (isGreater == _x.has_value());
+		u256 const& constant = push.data();
+		if (increment ? constant >= 0xff : (constant == 0 || constant > 0xff))
+			return false;
+		// The simplification rules turn an unsigned comparison with zero into ISZERO or a
+		// constant, which is better than this.
+		bool const isSigned = (comparison == Instruction::SLT || comparison == Instruction::SGT);
+		if (constant == 0 && !isSigned)
+			return false;
+
+		*_state.out = AssemblyItem(increment ? constant + 1 : constant - 1, push.debugData());
+		if (_x)
+			*_state.out = *_x;
+		*_state.out = AssemblyItem(flippedComparison->second, comparison.debugData());
+		_state.i = end;
+		return true;
+	}
+
+	/// @returns true if @a _item pushes a constant, either itself or by copying one of the
+	/// @a _constantsBefore constants pushed right before the constant of the comparison.
+	static bool pushesConstant(AssemblyItem const& _item, size_t _constantsBefore)
+	{
+		if (_item.type() == Push)
+			return true;
+		return
+			SemanticInformation::isDupInstruction(_item) &&
+			SemanticInformation::getDupNumber(_item) - 1 <= _constantsBefore;
+	}
+
+	/// @returns true if @a _item pushes exactly one value without popping any, and that value
+	/// does not depend on the constant pushed right before it, on the code layout or on gas.
+	static bool pushesOneIndependentValue(AssemblyItem const& _item)
+	{
+		// DUP1 would copy the constant itself.
+		if (SemanticInformation::isDupInstruction(_item))
+			return SemanticInformation::getDupNumber(_item) >= 2;
+		if (_item.arguments() != 0 || _item.returnValues() != 1)
+			return false;
+		return _item.type() != Operation || SemanticInformation::movable(_item.instruction());
+	}
+};
+
 /// Removes everything after an non-continuing instruction until the next Tag.
 struct UnreachableCode
 {
@@ -640,6 +749,7 @@ bool PeepholeOptimiser::optimise()
 			DeduplicateNextTagSize1,
 			TagConjunctions,
 			TruthyAnd,
+			ComparisonIsZero,
 			Identity
 		>(state);
 	if (m_optimisedItems.size() < m_items.size() || (
