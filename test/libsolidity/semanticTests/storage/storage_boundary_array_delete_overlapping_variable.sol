@@ -27,10 +27,10 @@ contract C {
 // y() -> 42
 // x() -> 0, 0, 0, 0, 0, 42, 0, 0, 0, 0
 // fillArray()
-// gas irOptimized: 203595
-// gas legacy: 204356
-// gas legacyOptimized: 203793
-// gas ssaCFGOptimized: 203594
+// gas irOptimized: 203565
+// gas legacy: 204326
+// gas legacyOptimized: 203763
+// gas ssaCFGOptimized: 203564
 // y() -> 5
 // x() -> 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 // clearArray()
@@ -38,4 +38,4 @@ contract C {
 // x() -> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 // gas irOptimized: 44151
 // gas legacy: 46012
-// gas legacyOptimized: 43907
+// gas legacyOptimized: 43874

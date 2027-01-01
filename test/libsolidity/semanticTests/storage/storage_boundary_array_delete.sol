@@ -23,13 +23,13 @@ contract C {
 // ----
 // x() -> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 // fillArray()
-// gas irOptimized: 220673
-// gas legacy: 221434
-// gas legacyOptimized: 220871
-// gas ssaCFGOptimized: 220672
+// gas irOptimized: 220643
+// gas legacy: 221404
+// gas legacyOptimized: 220841
+// gas ssaCFGOptimized: 220642
 // x() -> 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 // clearArray()
 // x() -> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 // gas irOptimized: 44151
 // gas legacy: 46012
-// gas legacyOptimized: 43907
+// gas legacyOptimized: 43874

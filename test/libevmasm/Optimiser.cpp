@@ -1339,6 +1339,79 @@ BOOST_AUTO_TEST_CASE(peephole_iszero_iszero_jumpi)
 	);
 }
 
+BOOST_AUTO_TEST_CASE(peephole_comparison_iszero)
+{
+	// Each pair is a window and what it becomes.
+	std::vector<std::pair<AssemblyItems, AssemblyItems>> const cases{
+		// The constant is the right-hand side: not X > c is X < c + 1, not X < c is X > c - 1.
+		{{u256(3), Instruction::CALLDATASIZE, Instruction::GT, Instruction::ISZERO}, {u256(4), Instruction::CALLDATASIZE, Instruction::LT}},
+		{{u256(4), Instruction::CALLDATASIZE, Instruction::LT, Instruction::ISZERO}, {u256(3), Instruction::CALLDATASIZE, Instruction::GT}},
+		{{u256(7), Instruction::DUP2, Instruction::SGT, Instruction::ISZERO}, {u256(8), Instruction::DUP2, Instruction::SLT}},
+		{{u256(7), Instruction::DUP2, Instruction::SLT, Instruction::ISZERO}, {u256(6), Instruction::DUP2, Instruction::SGT}},
+		{{u256(0), Instruction::DUP2, Instruction::SGT, Instruction::ISZERO}, {u256(1), Instruction::DUP2, Instruction::SLT}},
+		{{u256(1), Instruction::DUP2, Instruction::LT, Instruction::ISZERO}, {u256(0), Instruction::DUP2, Instruction::GT}},
+		{{u256(0xfe), Instruction::DUP2, Instruction::GT, Instruction::ISZERO}, {u256(0xff), Instruction::DUP2, Instruction::LT}},
+		{{u256(0xff), Instruction::DUP2, Instruction::LT, Instruction::ISZERO}, {u256(0xfe), Instruction::DUP2, Instruction::GT}},
+		// DUP3 reaches past the constant pushed before, so its value is not known here.
+		{
+			{u256(5), u256(7), Instruction::DUP3, Instruction::GT, Instruction::ISZERO},
+			{u256(5), u256(8), Instruction::DUP3, Instruction::LT}
+		},
+		// The constant is the left-hand side: not c > x is c - 1 < x, not c < x is c + 1 > x.
+		{{u256(10), Instruction::GT, Instruction::ISZERO}, {u256(9), Instruction::LT}},
+		{{u256(10), Instruction::LT, Instruction::ISZERO}, {u256(11), Instruction::GT}},
+		{{u256(10), Instruction::SGT, Instruction::ISZERO}, {u256(9), Instruction::SLT}},
+		{{u256(10), Instruction::SLT, Instruction::ISZERO}, {u256(11), Instruction::SGT}},
+	};
+	for (auto const& [input, expectation]: cases)
+	{
+		AssemblyItems items = input;
+		PeepholeOptimiser peepOpt(items, solidity::test::CommonOptions::get().evmVersion());
+		BOOST_REQUIRE(peepOpt.optimise());
+		BOOST_CHECK_EQUAL_COLLECTIONS(
+			items.begin(), items.end(),
+			expectation.begin(), expectation.end()
+		);
+	}
+
+	std::vector<AssemblyItems> const unchanged{
+		// The constant would leave the range below 0x100.
+		{u256(0xff), Instruction::CALLDATASIZE, Instruction::GT, Instruction::ISZERO},
+		{u256(0x100), Instruction::CALLDATASIZE, Instruction::LT, Instruction::ISZERO},
+		{u256(0), Instruction::CALLDATASIZE, Instruction::LT, Instruction::ISZERO},
+		{u256(0), Instruction::DUP2, Instruction::SLT, Instruction::ISZERO},
+		{u256(0), Instruction::GT, Instruction::ISZERO},
+		// Unsigned comparisons with zero are left to the simplification rules.
+		{u256(0), Instruction::DUP2, Instruction::GT, Instruction::ISZERO},
+		{u256(0), Instruction::LT, Instruction::ISZERO},
+		{u256(0xff), Instruction::LT, Instruction::ISZERO},
+		// Larger constants are left to the constant optimiser.
+		{u256(0x1000), Instruction::DUP2, Instruction::GT, Instruction::ISZERO},
+		// The two ISZEROs cancel out.
+		{u256(4), Instruction::CALLDATASIZE, Instruction::LT, Instruction::ISZERO, Instruction::ISZERO},
+		// DUP1 copies the constant, so changing the constant would change both operands.
+		{u256(5), Instruction::DUP1, Instruction::GT, Instruction::ISZERO},
+		// The value of GAS depends on the code before it.
+		{u256(5), Instruction::GAS, Instruction::GT, Instruction::ISZERO},
+		// The other operand is a constant, which the common subexpression eliminator folds.
+		{u256(5), u256(7), Instruction::GT, Instruction::ISZERO},
+		{u256(5), u256(7), Instruction::DUP2, Instruction::GT, Instruction::ISZERO},
+		{u256(5), u256(7), Instruction::LT, Instruction::ISZERO},
+		// Not a comparison.
+		{u256(5), Instruction::CALLDATASIZE, Instruction::EQ, Instruction::ISZERO},
+	};
+	for (auto const& input: unchanged)
+	{
+		AssemblyItems items = input;
+		PeepholeOptimiser peepOpt(items, solidity::test::CommonOptions::get().evmVersion());
+		BOOST_CHECK(!peepOpt.optimise());
+		BOOST_CHECK_EQUAL_COLLECTIONS(
+			items.begin(), items.end(),
+			input.begin(), input.end()
+		);
+	}
+}
+
 BOOST_AUTO_TEST_CASE(jumpdest_removal)
 {
 	AssemblyItems items{

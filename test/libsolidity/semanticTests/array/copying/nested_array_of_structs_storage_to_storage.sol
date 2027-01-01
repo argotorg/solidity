@@ -63,9 +63,9 @@ contract C {
 // compileViaYul: true
 // ----
 // test1()
-// gas irOptimized: 123163
-// gas ssaCFGOptimized: 123369
+// gas irOptimized: 123151
+// gas ssaCFGOptimized: 123357
 // test2()
-// gas irOptimized: 122986
-// gas ssaCFGOptimized: 123101
+// gas irOptimized: 122962
+// gas ssaCFGOptimized: 123069
 // test3()

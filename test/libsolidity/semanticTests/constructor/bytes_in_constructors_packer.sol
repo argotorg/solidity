@@ -26,9 +26,9 @@ contract Creator {
 // f(uint256,bytes): 7, 0x40, 78, "abcdefghijklmnopqrstuvwxyzabcdef", "ghijklmnopqrstuvwxyzabcdefghijkl", "mnopqrstuvwxyz" -> 7, "h"
 // gas irOptimized: 169245
 // gas irOptimized code: 95200
-// gas legacy: 172946
+// gas legacy: 172943
 // gas legacy code: 239800
-// gas legacyOptimized: 169823
+// gas legacyOptimized: 169820
 // gas legacyOptimized code: 118600
 // gas ssaCFGOptimized: 169170
 // gas ssaCFGOptimized code: 93000

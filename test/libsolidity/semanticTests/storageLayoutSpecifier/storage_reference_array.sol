@@ -15,8 +15,8 @@ contract C layout at 42 {
 // ----
 // initUsingReference() ->
 // gas irOptimized: 273524
-// gas legacy: 274795
-// gas legacyOptimized: 271954
+// gas legacy: 274729
+// gas legacyOptimized: 271888
 // gas ssaCFGOptimized: 273404
 // array(uint256): 0 -> 1
 // array(uint256): 9 -> 10

@@ -12,7 +12,7 @@ contract c {
 }
 // ----
 // test(uint256[2][]): 32, 3, 7, 8, 9, 10, 11, 12 -> 10
-// gas irOptimized: 689536
+// gas irOptimized: 689512
 // gas legacy: 713478
-// gas legacyOptimized: 690424
-// gas ssaCFGOptimized: 689692
+// gas legacyOptimized: 690154
+// gas ssaCFGOptimized: 689641

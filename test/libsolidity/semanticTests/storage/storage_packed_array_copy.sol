@@ -30,7 +30,7 @@ contract C {
 // copy()
 // gas irOptimized: 190778
 // gas legacy: 195580
-// gas legacyOptimized: 190906
+// gas legacyOptimized: 190868
 // gas ssaCFGOptimized: 191157
 // getXAsUint() -> 0, 1, 2, 3, 4, 5, 6, 7, 8
 // getYAsUint() -> 0, 1, 2, 3, 4, 5, 6, 7, 8, 0

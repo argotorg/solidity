@@ -88,10 +88,10 @@ contract C {
 // arrayLength() -> 0
 // canaryValue() -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 // fillArray()
-// gas irOptimized: 197320
-// gas legacy: 220574
-// gas legacyOptimized: 206839
-// gas ssaCFGOptimized: 197220
+// gas irOptimized: 196840
+// gas legacy: 220283
+// gas legacyOptimized: 206548
+// gas ssaCFGOptimized: 196740
 // arrayLength() -> 96
 // canaryValue() -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 // getArrayBytes(uint256,uint256): 0, 5 -> 0x20, 5, 0x0102030405000000000000000000000000000000000000000000000000000000

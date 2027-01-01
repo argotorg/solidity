@@ -16,9 +16,9 @@ contract B {
 // f() -> FAILURE, hex"92bbf6e8"
 // gas irOptimized: 221854
 // gas irOptimized code: 40600
-// gas legacy: 233752
-// gas legacy code: 38000
-// gas legacyOptimized: 224863
-// gas legacyOptimized code: 34200
+// gas legacy: 233449
+// gas legacy code: 37800
+// gas legacyOptimized: 224560
+// gas legacyOptimized code: 34000
 // gas ssaCFGOptimized: 222141
 // gas ssaCFGOptimized code: 39600

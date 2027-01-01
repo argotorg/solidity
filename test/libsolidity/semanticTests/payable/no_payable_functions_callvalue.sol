@@ -55,14 +55,14 @@ contract Test {
 }
 // ----
 // constructor(), 100 wei ->
-// gas irOptimized: 351035
-// gas irOptimized code: 225000
+// gas irOptimized: 351019
+// gas irOptimized code: 224800
 // gas legacy: 398095
 // gas legacy code: 676200
-// gas legacyOptimized: 358238
+// gas legacyOptimized: 358204
 // gas legacyOptimized code: 300000
-// gas ssaCFGOptimized: 349322
-// gas ssaCFGOptimized code: 218000
+// gas ssaCFGOptimized: 349306
+// gas ssaCFGOptimized code: 217800
 // callF(uint256,uint256): 0, 0 -> true
 // callF(uint256,uint256): 0, 1 -> false
 // callGetter(uint256,uint256): 0, 0 -> true

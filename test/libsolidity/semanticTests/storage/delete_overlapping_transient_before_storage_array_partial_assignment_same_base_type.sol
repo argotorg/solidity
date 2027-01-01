@@ -23,6 +23,6 @@ contract C {
 // setAndClear() ->
 // gas irOptimized: 124657
 // gas legacy: 127807
-// gas legacyOptimized: 124828
-// gas ssaCFGOptimized: 124735
+// gas legacyOptimized: 124794
+// gas ssaCFGOptimized: 124716
 // getLarge() -> 10, 20, 0, 0

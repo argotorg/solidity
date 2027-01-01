@@ -26,8 +26,8 @@ contract C layout at 42 is A {
 // ----
 // setup() ->
 // gas irOptimized: 159050
-// gas legacy: 161738
-// gas legacyOptimized: 160218
+// gas legacy: 161726
+// gas legacyOptimized: 160206
 // gas ssaCFGOptimized: 159131
 // open(uint256): 3 -> 0x20, 5, "Empty"
 // open(uint256): 2 -> 0x20, 6, "Locked"

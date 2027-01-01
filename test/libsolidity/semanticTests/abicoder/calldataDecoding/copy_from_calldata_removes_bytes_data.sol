@@ -8,8 +8,8 @@ contract c {
 // ----
 // (): 1, 2, 3, 4, 5 ->
 // gas irOptimized: 155119
-// gas legacy: 155473
-// gas legacyOptimized: 155296
+// gas legacy: 155470
+// gas legacyOptimized: 155293
 // gas ssaCFGOptimized: 155115
 // checkIfDataIsEmpty() -> false
 // sendMessage() -> true, 0x40, 0

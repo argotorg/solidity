@@ -35,14 +35,14 @@ contract c {
 }
 // ----
 // test() -> 0x02000202
-// gas irOptimized: 4560436
-// gas legacy: 4536539
-// gas legacyOptimized: 4456732
-// gas ssaCFGOptimized: 4558731
+// gas irOptimized: 4560406
+// gas legacy: 4536515
+// gas legacyOptimized: 4455307
+// gas ssaCFGOptimized: 4558701
 // storageEmpty -> 1
 // clear() -> 0, 0
-// gas irOptimized: 4488687
-// gas legacy: 4407759
-// gas legacyOptimized: 4385068
-// gas ssaCFGOptimized: 4488530
+// gas irOptimized: 4488681
+// gas legacy: 4407735
+// gas legacyOptimized: 4385044
+// gas ssaCFGOptimized: 4488524
 // storageEmpty -> 1

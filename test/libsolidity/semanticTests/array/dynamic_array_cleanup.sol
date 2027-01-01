@@ -15,14 +15,14 @@ contract c {
 // storageEmpty -> 1
 // fill() ->
 // gas irOptimized: 519462
-// gas legacy: 518943
-// gas legacyOptimized: 515555
+// gas legacy: 518877
+// gas legacyOptimized: 515489
 // gas ssaCFGOptimized: 519335
 // storageEmpty -> 0
 // halfClear() ->
-// gas irOptimized: 91445
+// gas irOptimized: 91404
 // gas legacy: 90567
-// gas legacyOptimized: 90457
+// gas legacyOptimized: 90416
 // storageEmpty -> 0
 // fullClear() ->
 // storageEmpty -> 1

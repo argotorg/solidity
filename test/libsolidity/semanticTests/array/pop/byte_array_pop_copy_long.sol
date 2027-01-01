@@ -9,6 +9,6 @@ contract c {
 }
 // ----
 // test() -> 0x20, 29, 0x0303030303030303030303030303030303030303030303030303030303000000
-// gas irOptimized: 85752
-// gas legacy: 97666
-// gas legacyOptimized: 96874
+// gas irOptimized: 85673
+// gas legacy: 97572
+// gas legacyOptimized: 96780

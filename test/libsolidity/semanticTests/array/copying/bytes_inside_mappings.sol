@@ -6,13 +6,13 @@ contract c {
 // ----
 // set(uint256): 1, 2 -> true
 // gas irOptimized: 110557
-// gas legacy: 111310
-// gas legacyOptimized: 110741
+// gas legacy: 111307
+// gas legacyOptimized: 110738
 // gas ssaCFGOptimized: 110549
 // set(uint256): 2, 2, 3, 4, 5 -> true
 // gas irOptimized: 177508
-// gas legacy: 178312
-// gas legacyOptimized: 177716
+// gas legacy: 178309
+// gas legacyOptimized: 177713
 // gas ssaCFGOptimized: 177491
 // storageEmpty -> 0
 // copy(uint256,uint256): 1, 2 -> true

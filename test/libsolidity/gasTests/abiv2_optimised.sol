@@ -18,9 +18,9 @@ contract C {
 // optimize-yul: true
 // ----
 // creation:
-//   codeDepositCost: 618200
+//   codeDepositCost: 618000
 //   executionCost: 649
-//   totalCost: 618849
+//   totalCost: 618649
 // external:
 //   a(): 2283
 //   b(uint256): 4649

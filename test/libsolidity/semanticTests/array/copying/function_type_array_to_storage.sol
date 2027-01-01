@@ -46,13 +46,13 @@ contract C {
 }
 // ----
 // test() -> 0x20, 0x14, "[a called][b called]"
-// gas irOptimized: 116410
-// gas legacy: 120226
-// gas legacyOptimized: 116941
-// gas ssaCFGOptimized: 116377
+// gas irOptimized: 116404
+// gas legacy: 120217
+// gas legacyOptimized: 116932
+// gas ssaCFGOptimized: 116371
 // test2() -> 0x20, 0x14, "[b called][a called]"
 // test3() -> 0x20, 0x14, "[b called][a called]"
-// gas irOptimized: 103040
-// gas legacy: 105192
-// gas legacyOptimized: 103752
-// gas ssaCFGOptimized: 103064
+// gas irOptimized: 103037
+// gas legacy: 105183
+// gas legacyOptimized: 103743
+// gas ssaCFGOptimized: 103061

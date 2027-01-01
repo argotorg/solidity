@@ -25,8 +25,8 @@ contract C {
 // ----
 // f() -> 0xcdb56c384a9682c600315e3470157a4cf7638d0d33e9dae5c40ffd2644fc5a80
 // gas irOptimized: 22180
-// gas legacy: 23378
-// gas legacyOptimized: 23089
+// gas legacy: 23315
+// gas legacyOptimized: 23026
 // g() -> 0xcdb56c384a9682c600315e3470157a4cf7638d0d33e9dae5c40ffd2644fc5a80
 // gas irOptimized: 21207
 // gas legacy: 21456

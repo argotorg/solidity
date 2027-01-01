@@ -49,15 +49,15 @@ contract C {
 }
 // ----
 // test_f() -> true
-// gas irOptimized: 122079
+// gas irOptimized: 122073
 // gas legacy: 126159
 // gas legacyOptimized: 122742
-// gas ssaCFGOptimized: 122041
+// gas ssaCFGOptimized: 122035
 // test_g() -> true
-// gas irOptimized: 106212
+// gas irOptimized: 106200
 // gas legacy: 111821
 // gas legacyOptimized: 106591
-// gas ssaCFGOptimized: 106141
+// gas ssaCFGOptimized: 106129
 // addresses(uint256): 0 -> 0x18
 // addresses(uint256): 1 -> 0x19
 // addresses(uint256): 3 -> 0x1b

@@ -35,17 +35,17 @@ contract C layout at 2**256 - 5 {
 // ----
 // x() -> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 // fillArray()
-// gas irOptimized: 220717
-// gas legacy: 221473
-// gas legacyOptimized: 220915
-// gas ssaCFGOptimized: 220716
+// gas irOptimized: 220687
+// gas legacy: 221443
+// gas legacyOptimized: 220885
+// gas ssaCFGOptimized: 220686
 // partialAssignArrayBeforeStorageBoundary()
 // x() -> 11, 12, 13, 0, 0, 0, 0, 0, 0, 0
 // fillArray()
-// gas irOptimized: 186517
-// gas legacy: 187273
-// gas legacyOptimized: 186715
-// gas ssaCFGOptimized: 186516
+// gas irOptimized: 186487
+// gas legacy: 187243
+// gas legacyOptimized: 186685
+// gas ssaCFGOptimized: 186486
 // x() -> 11, 1, 2, 3, 4, 5, 6, 7, 8, 9
 // partialAssignArrayCrossStorageBoundary()
 // x() -> 14, 15, 16, 17, 18, 19, 20, 0, 0, 0
@@ -53,4 +53,4 @@ contract C layout at 2**256 - 5 {
 // x() -> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 // gas irOptimized: 44151
 // gas legacy: 46007
-// gas legacyOptimized: 43907
+// gas legacyOptimized: 43874

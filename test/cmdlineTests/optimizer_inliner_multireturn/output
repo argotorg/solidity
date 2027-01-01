@@ -55,13 +55,12 @@ sub_0: assembly {
         /* "input.sol":214:290  for((uint x, uint y) = (0, 1); x < 10; (x, y) = test(x))... */
     tag_7:
         /* "input.sol":249:251  10 */
-      0x0a
+      0x09
         /* "input.sol":245:246  x */
       dup3
         /* "input.sol":245:251  x < 10 */
-      lt
+      gt
         /* "input.sol":214:290  for((uint x, uint y) = (0, 1); x < 10; (x, y) = test(x))... */
-      iszero
       tag_8
       jumpi
       pop

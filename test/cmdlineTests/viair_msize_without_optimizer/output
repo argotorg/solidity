@@ -44,7 +44,7 @@ sub_0: assembly {
       jump	// in
     tag_9:
     tag_8:
-      jumpi(tag_10, iszero(gt(calldatasize, 0x03)))
+      jumpi(tag_10, lt(calldatasize, 0x04))
       tag_11
       calldataload(0x00)
       tag_3

@@ -16,12 +16,12 @@ contract C {
 }
 // ----
 // constructor()
-// gas irOptimized: 89157
-// gas irOptimized code: 137800
-// gas legacy: 100902
-// gas legacy code: 271400
-// gas legacyOptimized: 83062
-// gas legacyOptimized code: 91800
-// gas ssaCFGOptimized: 88269
-// gas ssaCFGOptimized code: 132600
+// gas irOptimized: 89141
+// gas irOptimized code: 137600
+// gas legacy: 100886
+// gas legacy code: 271200
+// gas legacyOptimized: 83030
+// gas legacyOptimized code: 91400
+// gas ssaCFGOptimized: 88189
+// gas ssaCFGOptimized code: 131600
 // f() -> 0

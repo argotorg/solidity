@@ -85,10 +85,10 @@ contract Test {
 }
 // ----
 // test1() -> true
-// gas irOptimized: 152933
+// gas irOptimized: 152906
 // gas legacy: 155952
 // gas legacyOptimized: 152864
-// gas ssaCFGOptimized: 152990
+// gas ssaCFGOptimized: 152963
 // test2() -> true
 // test3() -> true
 // test4() -> true

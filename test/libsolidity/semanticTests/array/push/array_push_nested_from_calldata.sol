@@ -13,6 +13,6 @@ contract C {
 // ----
 // f(uint120[]): 0x20, 3, 1, 2, 3 -> 1
 // gas irOptimized: 112849
-// gas legacy: 114404
-// gas legacyOptimized: 113087
-// gas ssaCFGOptimized: 112785
+// gas legacy: 114395
+// gas legacyOptimized: 113078
+// gas ssaCFGOptimized: 112776
