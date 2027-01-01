@@ -1,7 +1,11 @@
 #!/usr/bin/env python
 
+import subprocess
+import sys
 import unittest
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from textwrap import dedent, indent
 
 from unittest_helpers import FIXTURE_DIR, load_fixture
@@ -19,6 +23,18 @@ CODE_BLOCK_WITH_DIRECTIVES_RST_CONTENT = load_fixture(CODE_BLOCK_WITH_DIRECTIVES
 def formatCase(text):
     """Formats code to contain only one indentation and terminate with a \n"""
     return indent(dedent(text.lstrip("\n")), "    ") + "\n"
+
+class TestLanguageFilter(unittest.TestCase):
+    def test_cpp_input(self):
+        script = Path(__file__).resolve().parents[2] / 'scripts' / 'isolate_tests.py'
+        for args, expected in [([], ['.sol']), (['-l', 'solidity'], ['.sol']), (['-l', 'yul'], [])]:
+            with self.subTest(args=args), TemporaryDirectory() as tmp_dir:
+                source = Path(tmp_dir) / 'example.cpp'
+                source.write_text('auto code = R"(\ncontract C {}\n)";\n', encoding='utf8')
+                subprocess.run([sys.executable, script, *args, source], cwd=tmp_dir, check=True)
+                outputs = [path.suffix for path in Path(tmp_dir).iterdir() if path != source]
+                self.assertEqual(outputs, expected)
+
 
 class TestExtractDocsCases(unittest.TestCase):
     def setUp(self):
