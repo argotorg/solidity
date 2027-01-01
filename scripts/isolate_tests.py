@@ -126,7 +126,7 @@ def extract_and_write(path, language):
         if language in ("solidity", ""):
             with open(path, mode='r', encoding='utf8', newline='') as f:
                 cases = [f.read()]
-    else:
+    elif language in ("solidity", ""):
         cases = extract_test_cases(path)
 
     write_cases(basename(path), cases, yulCases)
