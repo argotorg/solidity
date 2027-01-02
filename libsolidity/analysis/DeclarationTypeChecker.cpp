@@ -27,6 +27,8 @@
 #include <libsolutil/Algorithms.h>
 #include <libsolutil/Visitor.h>
 
+#include <vector>
+
 #include <range/v3/view/transform.hpp>
 
 using namespace solidity::langutil;
@@ -286,17 +288,14 @@ void DeclarationTypeChecker::endVisit(Mapping const& _mapping)
 	// with this mapping's key name and with every name nested below it.
 	if (!keyName.empty() || (!valueName.empty() && dynamic_cast<MappingType const*>(valueType)))
 	{
+		std::vector<ASTString> conflicts;
 		if (
 			!keyName.empty() &&
 			!valueName.empty() &&
 			keyName == valueName &&
 			dynamic_cast<MappingType const*>(valueType)
 		)
-			m_errorReporter.declarationError(
-				1809_error,
-				_mapping.location(),
-				"Conflicting parameter name \"" + keyName + "\" in mapping."
-			);
+			conflicts.push_back(keyName);
 		auto childMappingType = dynamic_cast<MappingType const*>(valueType);
 		ASTString currentValueName = valueName;
 		bool loop = true;
@@ -339,14 +338,14 @@ void DeclarationTypeChecker::endVisit(Mapping const& _mapping)
 
 			// Report error.
 			if (!conflict.empty())
-			{
-				m_errorReporter.declarationError(
-					1809_error,
-					_mapping.location(),
-					"Conflicting parameter name \"" + conflict + "\" in mapping."
-				);
-			}
+				conflicts.push_back(conflict);
 		}
+		for (ASTString const& conflict: conflicts)
+			m_errorReporter.declarationError(
+				1809_error,
+				_mapping.location(),
+				"Conflicting parameter name \"" + conflict + "\" in mapping."
+			);
 	}
 }
 
